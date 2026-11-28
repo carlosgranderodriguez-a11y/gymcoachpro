@@ -1573,7 +1573,7 @@ function relojCardHtml(){
   if(!activas.length){
     h+='<div class="rl-sub">Conecta tu reloj y tu sueño, tu variabilidad cardiaca (HRV) y tu pulso en reposo llegarán solos cada mañana.</div><div class="rl-btns">';
     relojActivos().forEach(function(m){h+='<button class="rl-con" onclick="relojConectar(\''+m+'\')">Conectar '+(RELOJ_MARCAS[m]||m)+'</button>';});
-    h+='</div>';
+    h+='</div><div class="rl-pie">Al conectar aceptas que tu entrenador vea estos datos. <a href="privacidad.html" target="_blank">Privacidad</a></div>';
     var exp=RELOJ.con.filter(function(c){return c.estado!=='active';});
     if(exp.length)h+='<div class="rl-sub" style="color:var(--red)">La conexión con '+exp.map(function(c){return RELOJ_MARCAS[c.proveedor]||c.proveedor;}).join(', ')+' ha caducado: vuelve a conectarla.</div>';
     return h+'</div>';
@@ -1591,7 +1591,7 @@ function relojCardHtml(){
     var ult=RELOJ.datos.slice(-7).reverse();
     if(ult.length>1)h+='<div class="rl-hist">'+ult.map(function(d){return '<div><span>'+new Date(d.fecha+'T12:00:00').toLocaleDateString('es-ES',{weekday:'short',day:'numeric'})+'</span><span>😴 '+relojFmtSueno(d.sueno_min)+'</span><span>💓 '+(d.hrv_rmssd!=null?Math.round(d.hrv_rmssd):'—')+'</span><span>❤️ '+(d.fc_reposo!=null?Math.round(d.fc_reposo):'—')+'</span></div>';}).join('')+'</div>';
   }
-  h+='<div class="rl-pie">'+activas.map(function(c){return (RELOJ_MARCAS[c.proveedor]||c.proveedor)+' conectado <a href="#" onclick="relojDesconectar(\''+c.proveedor+'\');return false;">desconectar</a>';}).join(' · ')+'</div>';
+  h+='<div class="rl-pie"><a href="privacidad.html" target="_blank">Privacidad</a> · '+activas.map(function(c){return (RELOJ_MARCAS[c.proveedor]||c.proveedor)+' conectado <a href="#" onclick="relojDesconectar(\''+c.proveedor+'\');return false;">desconectar</a>';}).join(' · ')+'</div>';
   return h+'</div>';
 }
 async function relojConectar(m){
