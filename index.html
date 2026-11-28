@@ -948,7 +948,7 @@ function aplicarCodigoAcceso(){
     <div class="sb-group">Sistema</div>
     <div class="tab" onclick="switchTab('ajustes',this)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Ajustes</span></div>
   </nav>
-  <div class="sb-foot"><div id="auth-chip" style="display:none;font-size:12px;color:#cbd5e1;margin-bottom:10px;line-height:1.4"></div><div style="font-size:10px;color:#64748b;margin-bottom:6px">versión 117</div><div class="status-badge" id="status">⏳ Conectando...</div></div>
+  <div class="sb-foot"><div id="auth-chip" style="display:none;font-size:12px;color:#cbd5e1;margin-bottom:10px;line-height:1.4"></div><div style="font-size:10px;color:#64748b;margin-bottom:6px">versión 118</div><div class="status-badge" id="status">⏳ Conectando...</div></div>
 </aside>
 <div class="sb-backdrop" onclick="closeSidebar()"></div>
 <div class="main">
@@ -1194,10 +1194,13 @@ function aplicarCodigoAcceso(){
               <select id="pe-assign-equipo" onchange="onPeAssignEquipoChange()" style="padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;outline:none;"></select>
             </div>
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-              <input id="pe-assign-fecha" type="date" style="padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;outline:none;">
-              <button class="btn btn-primary btn-sm" onclick="assignPrograma()"><i class=gi-cal></i> Asignar al calendario</button>
+              <label style="display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--text-muted)">Empieza el
+              <input id="pe-assign-fecha" type="date" style="padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;outline:none;"></label>
+              <label style="display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--text-muted)">en la semana
+              <select id="pe-assign-semana" onfocus="peFillSemanas()" onchange="peAssignAviso()" style="padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;outline:none;"><option value="0">Semana 1</option></select></label>
+              <button class="btn btn-primary btn-sm" style="align-self:flex-end" onclick="assignPrograma()"><i class=gi-cal></i> Asignar al calendario</button>
             </div>
-            <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">La fecha marca el lunes de la semana 1. Se crea una sesión por cada día con plantilla asignada, para el atleta elegido o para cada atleta del equipo elegido.</div>
+            <div id="pe-assign-aviso" style="font-size:11px;color:var(--text-muted);margin-top:6px;">La fecha marca el lunes de la semana elegida. Elige otra semana si el atleta entra con el programa ya empezado (por ejemplo, semana 5): solo se crean las sesiones desde esa semana. Cada atleta puede ir en una semana distinta: asígnalos por separado.</div>
           </div>
         </div>
       </div>
@@ -5385,6 +5388,21 @@ function selectPrograma(i){
   currentPrograma=JSON.parse(JSON.stringify(DB.programas[i]));isDirtyPrograma=false;psWeek=0;psOpen={};psExOpen={};
   renderProgramaList();showProgramaEditor();
 }
+// Selector «empezar en la semana N» de la asignación
+function peFillSemanas(){
+  var sel=document.getElementById('pe-assign-semana');if(!sel||!currentPrograma)return;
+  var prev=parseInt(sel.value,10)||0,n=(currentPrograma.weeks||[]).length;
+  sel.innerHTML=(currentPrograma.weeks||[]).map(function(w,i){var f=(typeof psFaseDeSemana==='function'?psFaseDeSemana(i):null);return '<option value="'+i+'">Semana '+(i+1)+(f&&f.name?' · '+escapeHtml(f.name):'')+'</option>';}).join('')||'<option value="0">Semana 1</option>';
+  sel.value=String(Math.min(prev,Math.max(n-1,0)));
+  peAssignAviso();
+}
+function peAssignAviso(){
+  var sel=document.getElementById('pe-assign-semana'),av=document.getElementById('pe-assign-aviso');if(!sel||!av||!currentPrograma)return;
+  var si=parseInt(sel.value,10)||0;
+  av.textContent=si>0
+    ?'Entra en la semana '+(si+1)+': la fecha marca el lunes de esa semana y no se crean las semanas 1–'+si+'. Cada atleta puede ir en una semana distinta: asígnalos por separado.'
+    :'La fecha marca el lunes de la semana 1. Si el atleta entra con el programa ya empezado, elige su semana (por ejemplo, semana 5): solo se crean las sesiones desde esa semana.';
+}
 function showProgramaEditor(){
   document.getElementById('pe-placeholder').style.display='none';
   document.getElementById('pe-content').style.display='block';
@@ -5399,6 +5417,8 @@ function showProgramaEditor(){
       return '<option value="'+eq.id+'">'+escapeHtml(eq.nombre)+' ('+(eq.jugadores||[]).length+')</option>';
     }).join('');
   }
+  var ss=document.getElementById('pe-assign-semana');if(ss)ss.value='0';
+  peFillSemanas();
 }
 // ── Atletas que tienen asignado el plan abierto ──
 // Se calcula con las sesiones ya cargadas (nombre "<Plan> · S<n> · …") y el servidor
@@ -6232,20 +6252,21 @@ function deletePrograma(){
   document.getElementById('pe-content').style.display='none';
   renderProgramaList();toast('Eliminado');
 }
-async function crearSesionesProgramaParaAtleta(atleta,fechaInicio){
+async function crearSesionesProgramaParaAtleta(atleta,fechaInicio,semIni){
+  semIni=semIni||0;
   var start=new Date(fechaInicio+'T12:00:00');
   var dow=start.getDay();
   var offsetToMonday=(dow===0)?-6:(1-dow);
   var monday=new Date(start);monday.setDate(monday.getDate()+offsetToMonday);
   var ok=0,fail=0;
-  for(var wi=0;wi<currentPrograma.weeks.length;wi++){
+  for(var wi=semIni;wi<currentPrograma.weeks.length;wi++){
     var semana=currentPrograma.weeks[wi];
     var diasActivos=psDiasActivos(semana);
     for(var di2=0;di2<diasActivos.length;di2++){
       var dayKey=diasActivos[di2];
       var tpl=psSesion(wi,dayKey);
       if(!tpl)continue;
-      var fecha=new Date(monday);fecha.setDate(fecha.getDate()+wi*7+(parseInt(dayKey,10)-1));
+      var fecha=new Date(monday);fecha.setDate(fecha.getDate()+(wi-semIni)*7+(parseInt(dayKey,10)-1));
       var fechaStr=fecha.getFullYear()+'-'+String(fecha.getMonth()+1).padStart(2,'0')+'-'+String(fecha.getDate()).padStart(2,'0');
       var ejercicios=[];
       Object.keys(tpl.bloques||{}).forEach(function(bId){
@@ -6270,8 +6291,11 @@ async function assignPrograma(){
   var equipoId=document.getElementById('pe-assign-equipo').value;
   var fechaInicio=document.getElementById('pe-assign-fecha').value;
   if(!fechaInicio){toast('Selecciona la fecha de inicio','err');return;}
-  var totalSesionesPorAtleta=currentPrograma.weeks.reduce(function(acc,w){return acc+psDiasActivos(w).length;},0);
-  if(!totalSesionesPorAtleta){toast('El programa no tiene ninguna sesión asignada','err');return;}
+  var semIni=parseInt((document.getElementById('pe-assign-semana')||{}).value,10)||0;
+  if(semIni>=currentPrograma.weeks.length)semIni=0;
+  var totalSesionesPorAtleta=currentPrograma.weeks.slice(semIni).reduce(function(acc,w){return acc+psDiasActivos(w).length;},0);
+  if(!totalSesionesPorAtleta){toast(semIni?'Desde la semana '+(semIni+1)+' no hay ninguna sesión':'El programa no tiene ninguna sesión asignada','err');return;}
+  var desdeTxt=semIni?' desde la semana '+(semIni+1)+' (semanas 1–'+semIni+' no se crean)':'';
 
   var atletas,equipoNombre='';
   if(equipoId){
@@ -6286,13 +6310,13 @@ async function assignPrograma(){
   }
 
   var confirmMsg=atletas.length>1
-    ? 'Se crearán '+totalSesionesPorAtleta+' sesiones para cada uno de los '+atletas.length+' atletas de "'+equipoNombre+'" ('+(totalSesionesPorAtleta*atletas.length)+' en total). Puede tardar un poco. ¿Continuar?'
-    : 'Se crearán '+totalSesionesPorAtleta+' sesiones en el calendario de '+atletas[0]+'. ¿Continuar?';
+    ? 'Se crearán '+totalSesionesPorAtleta+' sesiones'+desdeTxt+' para cada uno de los '+atletas.length+' atletas de "'+equipoNombre+'" ('+(totalSesionesPorAtleta*atletas.length)+' en total). Puede tardar un poco. ¿Continuar?'
+    : 'Se crearán '+totalSesionesPorAtleta+' sesiones'+desdeTxt+' en el calendario de '+atletas[0]+'. ¿Continuar?';
   if(!confirm(confirmMsg))return;
 
   var okTotal=0,failTotal=0;
   for(var ai=0;ai<atletas.length;ai++){
-    var res=await crearSesionesProgramaParaAtleta(atletas[ai],fechaInicio);
+    var res=await crearSesionesProgramaParaAtleta(atletas[ai],fechaInicio,semIni);
     okTotal+=res.ok;failTotal+=res.fail;
   }
   renderCalendar();renderAssignPanel();renderPeAsignados();
