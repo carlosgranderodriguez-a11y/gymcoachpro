@@ -950,7 +950,7 @@ function aplicarCodigoAcceso(){
     <div class="sb-group">Sistema</div>
     <div class="tab" onclick="switchTab('ajustes',this)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Ajustes</span></div>
   </nav>
-  <div class="sb-foot"><div id="auth-chip" style="display:none;font-size:12px;color:#cbd5e1;margin-bottom:10px;line-height:1.4"></div><div style="font-size:10px;color:#64748b;margin-bottom:6px">versión 120</div><div class="status-badge" id="status">⏳ Conectando...</div></div>
+  <div class="sb-foot"><div id="auth-chip" style="display:none;font-size:12px;color:#cbd5e1;margin-bottom:10px;line-height:1.4"></div><div style="font-size:10px;color:#64748b;margin-bottom:6px">versión 121</div><div class="status-badge" id="status">⏳ Conectando...</div></div>
 </aside>
 <div class="sb-backdrop" onclick="closeSidebar()"></div>
 <div class="main">
@@ -5183,6 +5183,9 @@ function serieEditar(ev,btn){
 // ═══ TABLA DE SERIES (estilo Bridge): una fila por serie, columnas = parámetros por serie ═══
 var SET_PARAMS=['reps','kg','pct_rm','pct_dif','tiempo','duracion','distancia','ritmo','rpe','rir','descanso'];
 var STB={ref:[]};
+// ejercicio unilateral/unipodal (casilla «Unilateral» de su ficha) → reps por lado
+function exUnilateral(ex){var d=(DB.ejercicios||{})[ex&&ex.id]||{};return /^s/i.test(String(d.unilateral||'').trim());}
+function repsLado(v,ex){v=String(v==null?'':v);return (v&&exUnilateral(ex)&&!/lado/i.test(v))?v+'/lado':v;}
 function stbEsSerie(pid){return SET_PARAMS.indexOf(pid)>=0||/dificultad/i.test(String(pid||''));}
 function stbOrden(pid){var i=SET_PARAMS.indexOf(pid);return i>=0?i:SET_PARAMS.indexOf('pct_dif');}
 function stbN(ex){var s=parseInt(getParamVal(ex,'series'),10);if(s>0)return Math.min(s,20);var m=1;(ex.params||[]).forEach(function(p){if(stbEsSerie(p.id))m=Math.max(m,String(p.val||'').split('/').length);});return m;}
@@ -5194,7 +5197,7 @@ function stbHtml(ex,ctx){
   cols.sort(function(a,b){return stbOrden(a.p.id)-stbOrden(b.p.id);});
   var cat=getParamsCatalog();
   var h='<div class="stb" onclick="event.stopPropagation()"><table><tr><th class="stb-n">Serie</th>'+cols.map(function(o){var c=cat.find(function(x){return x.id===o.p.id;})||{label:o.p.id};
-    var corto={reps:'Reps',kg:'Kg',pct_rm:'% dif.',pct_dif:'% dif.',rpe:'RPE',rir:'RIR',tiempo:'Tiempo',duracion:'Seg.',distancia:'Dist.',ritmo:'Ritmo',descanso:'Desc.'}[o.p.id]||(/dificultad/i.test(o.p.id)?'% dif.':c.label);
+    var corto={reps:(exUnilateral(ex)?'Reps/lado':'Reps'),kg:'Kg',pct_rm:'% dif.',pct_dif:'% dif.',rpe:'RPE',rir:'RIR',tiempo:'Tiempo',duracion:'Seg.',distancia:'Dist.',ritmo:'Ritmo',descanso:'Desc.'}[o.p.id]||(/dificultad/i.test(o.p.id)?'% dif.':c.label);
     return '<th title="'+escAttr(c.label+(c.unidad?' ('+c.unidad+')':''))+'">'+escapeHtml(corto)+'<span class="stb-x" title="Quitar columna" onclick="stbDelCol('+k+',\''+o.p.id+'\')">✕</span></th>';}).join('')
     +stbKgCab(ex,ctx)+'</tr>';
   for(var i=0;i<n;i++){
@@ -5722,7 +5725,7 @@ function psBlockHtml(wi,dk,ses,bid){
       var resumen=[];
       var se=getParamVal(ex,'series'),re=getParamVal(ex,'reps'),kg=getParamVal(ex,'kg'),de=getParamVal(ex,'descanso');
       var ti=getParamVal(ex,'tiempo'),di=getParamVal(ex,'distancia'),ri=getParamVal(ex,'ritmo');
-      if(re||(se&&!ti&&!di))resumen.push((se||'–')+' × '+(re||'–'));else if(se&&se!=='1')resumen.push(se+' ×');
+      if(re||(se&&!ti&&!di))resumen.push((se||'–')+' × '+(repsLado(re,ex)||'–'));else if(se&&se!=='1')resumen.push(se+' ×');
       if(di)resumen.push(di+(/[a-z]/i.test(di)?'':' m'));
       if(ti)resumen.push(ti+(/[:a-z']/i.test(ti)?'':' min'));
       if(ri)resumen.push(ri+'/km');
