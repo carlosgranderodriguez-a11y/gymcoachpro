@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="carga.js"></script>
+<script src="carrera.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 <script>try{if(localStorage.getItem('gc_tema_atleta')==='claro')document.documentElement.setAttribute('data-tema','claro');}catch(e){}</script>
 <style>
@@ -748,7 +749,7 @@ function semEstado(txt,tipo){
 function semCacheKey(){return 'gc_semana_v1_'+String(ATLETA||'').trim().toLowerCase();}
 function semCacheGuardar(){
   try{
-    var cfg={};Object.keys(CONFIG_ALL||{}).forEach(function(k){if(k==='bloques_ejercicio'||k==='tipos_actividad'||k==='relojes_activos'||(k.indexOf('rm::')===0&&mismoAtleta(k.slice(4),ATLETA)))cfg[k]=CONFIG_ALL[k];});
+    var cfg={};Object.keys(CONFIG_ALL||{}).forEach(function(k){if(k==='bloques_ejercicio'||k==='tipos_actividad'||k==='relojes_activos'||(k.indexOf('rm::')===0&&mismoAtleta(k.slice(4),ATLETA))||(k.indexOf('carrera::')===0&&mismoAtleta(k.slice(9),ATLETA)))cfg[k]=CONFIG_ALL[k];});
     localStorage.setItem(semCacheKey(),JSON.stringify({t:Date.now(),F:FUERZA_SESIONES,R:RES_SESIONES,G:REGISTROS,E:EJERCICIOS_DB,W:WELLNESS,P:PLAN_EXTERNO,V:EVENTOS,D:EV_DEPORTE,B:BLOQUES,A:ACT_TIPOS,C:cfg}));
   }catch(e){}
 }
@@ -1773,6 +1774,8 @@ function renderProgreso(){
     +'<div class="pstat" style="--c:var(--blue)"><div class="pico">🏃</div><b>'+cargaResistencia+' UA</b><span>Carga resistencia</span></div>'
   +'</div>';
 
+  try{html+=progCarreraHtml();}catch(e){console.warn('carrera',e);}
+
   var stats=calcExerciseStats(sinceISO);
   var lista=Object.keys(stats).map(function(k){return stats[k];});
 
@@ -1825,6 +1828,37 @@ function renderProgreso(){
     +'<div id="sync-garmin-status" style="font-size:12px;color:var(--text-muted);margin-top:6px;text-align:center;"></div>'
     +'</div>'
     +html;
+}
+
+// ── MI CARRERA: zonas, forma, predicciones y km (cálculos en carrera.js) ──
+function progCarreraHtml(){
+  if(!window.CARRERA)return '';
+  var A=CARRERA.analisis(RES_SESIONES,ATLETA,CONFIG_ALL||{},fechaLocalISO()),p=A.p;
+  if(!A.runs.length&&!p)return '';
+  var e=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+  var k=function(v){return (Math.round((v||0)*10)/10).toLocaleString('es-ES');};
+  var F=A.forma.hoy,est=CARRERA.estadoForma(F?F.tsb:null),K=A.km;
+  var h='<div class="sec-h cond" style="font-size:17px;">🏃 Mi carrera</div>';
+  h+='<div class="prog-stats">'
+    +'<div class="pstat" style="--c:var(--blue)"><div class="pico">📅</div><b>'+k(K.semana)+' km</b><span>Esta semana'+(K.previstoSemana?' · +'+k(K.previstoSemana)+' previstos':'')+'</span></div>'
+    +'<div class="pstat" style="--c:var(--blue)"><div class="pico">🗓️</div><b>'+k(K.mes)+' km</b><span>Este mes</span></div>'
+    +'<div class="pstat" style="--c:var(--blue)"><div class="pico">📈</div><b>'+k(K.ano)+' km</b><span>Este año</span></div>'
+    +'<div class="pstat" style="--c:var(--orange)"><div class="pico">⚡</div><b style="color:'+est.color+'">'+(F?Math.round(F.tsb):'—')+'</b><span>Forma · '+e(est.txt)+'</span></div>'
+  +'</div>';
+  if(F)h+='<div class="card" style="font-size:12.5px;color:var(--text-dim)">Fitness <b style="color:var(--text)">'+Math.round(F.ctl)+'</b> · Fatiga <b style="color:var(--text)">'+Math.round(F.atl)+'</b> · Forma <b style="color:var(--text)">'+Math.round(F.tsb)+'</b><br>La forma es fitness menos fatiga: negativa mientras cargas, positiva cuando estás fresco para competir.</div>';
+  if(p){
+    h+='<div class="card"><div style="font-weight:700;margin-bottom:8px">Mis zonas · umbral '+CARRERA.fmtRitmo(p.ritmo_umbral)+'/km'+(p.fc_umbral?' · '+p.fc_umbral+' ppm':'')+'</div>'
+      +A.zonas.map(function(z){return '<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--border);font-size:13px"><span><span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:'+z.color+';margin-right:6px"></span><b>'+z.z+'</b> '+z.nombre+'</span><span style="text-align:right">'+e(z.pace||'—')+(z.hr?'<br><span style="color:var(--text-muted);font-size:11.5px">'+e(z.hr)+'</span>':'')+'</span></div>';}).join('')
+      +'<div style="font-size:11.5px;color:var(--text-muted);margin-top:6px">Test del '+new Date(p.fecha+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'})+' ('+e(CARRERA.METODOS[p.metodo]||p.metodo)+')</div></div>';
+  }
+  if(A.pred){
+    h+='<div class="card"><div style="font-weight:700;margin-bottom:8px">Mis tiempos estimados</div>'
+      +A.pred.lista.map(function(x){return '<div style="display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid var(--border);font-size:13px"><span>'+x.nombre+'</span><span><b>'+CARRERA.fmtTiempo(x.sec)+'</b> <span style="color:var(--text-muted)">'+CARRERA.fmtRitmo(x.pace)+'/km</span></span></div>';}).join('')
+      +(A.pred.mejor?'<div style="display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid var(--border);font-size:13px"><span>Mejor ritmo medio</span><b>'+CARRERA.fmtRitmo(A.pred.mejor.pace)+'/km</b></div>':'')
+      +(A.tend?'<div style="font-size:12px;margin-top:6px;color:'+(A.tend.dif<-2?'var(--green)':A.tend.dif>2?'var(--red,#ef4444)':'var(--text-dim)')+'">'+(A.tend.dif<-2?'▲ Vas más rápido':A.tend.dif>2?'▼ Algo más lento':'= Ritmo estable')+' que en tus carreras anteriores ('+CARRERA.fmtRitmo(A.tend.paceUlt)+' vs '+CARRERA.fmtRitmo(A.tend.paceAnt)+'/km)</div>':'')
+      +'<div style="font-size:11px;color:var(--text-muted);margin-top:4px">Calculado con tu mejor carrera (fórmula de Riegel).</div></div>';
+  }
+  return h;
 }
 
 // Botón "Sincronizar ahora" — dispara el sync de Garmin para este atleta
