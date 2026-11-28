@@ -17,6 +17,9 @@
   function numRir(v){var m=String(v==null?'':v).replace(',','.').match(/\d+(\.\d+)?/g);if(!m)return null;var a=m.map(Number);return a.reduce(function(x,y){return x+y;},0)/a.length;}
   function serie(v,i){var a=String(v==null?'':v).split('/').map(function(x){return x.trim();}).filter(function(x){return x!=='';});if(!a.length)return '';return a[Math.min(i,a.length-1)];}
   function pv(ex,id){var p=((ex&&ex.params)||[]).find(function(q){return q.id===id;});return p?String(p.val==null?'':p.val):'';}
+  // cualquier parámetro de «dificultad» creado en Ajustes (p. ej. _dificultad_de_la_carga) cuenta como % de dificultad
+  function esDif(id){return id==='pct_dif'||/dificultad/i.test(String(id||''));}
+  function pvDif(ex){var p=((ex&&ex.params)||[]).find(function(q){return esDif(q.id)&&String(q.val==null?'':q.val).trim()!=='';});return p?String(p.val):'';}
 
   function pct(reps,rir){
     var r=numReps(reps),q=numRir(rir);
@@ -56,7 +59,7 @@
   // «% de dificultad» que pone el entrenador (pct_rm / pct_dif). Los kg puestos a mano mandan.
   function numPct(v){var m=String(v==null?'':v).replace(',','.').match(/\d+(\.\d+)?/);if(!m)return null;var x=parseFloat(m[0]);return (x>0&&x<=110)?x:null;}
   function calc(ex,ctx){
-    var rirV=pv(ex,'rir'),pctV=pv(ex,'pct_rm')||pv(ex,'pct_dif'),conRir=String(rirV).trim()!=='';
+    var rirV=pv(ex,'rir'),pctV=pv(ex,'pct_rm')||pvDif(ex),conRir=String(rirV).trim()!=='';
     if(!conRir&&String(pctV).trim()==='')return null;
     var repsV=pv(ex,'reps')||(ex&&ex.reps)||'',n=parseInt(pv(ex,'series')||(ex&&ex.sets),10)||Math.max(1,String(repsV).split('/').length,String(pctV).split('/').length);
     n=Math.min(n,20);
@@ -70,6 +73,6 @@
   // «62,5» o «60/62,5/65» (mismo formato que el resto de parámetros por serie)
   function juntar(arr){var a=arr.map(function(x){return x==null?'':String(x).replace('.',',');});if(a.every(function(x){return x===a[0];}))return a[0]||'';return a.join('/');}
 
-  root.CARGA={pct:pct,rm:rm,calc:calc,juntar:juntar,numReps:numReps,numRir:numRir};
+  root.CARGA={esDif:esDif,pct:pct,rm:rm,calc:calc,juntar:juntar,numReps:numReps,numRir:numRir};
   if(typeof module!=='undefined')module.exports=root.CARGA;
 })(typeof window!=='undefined'?window:this);
