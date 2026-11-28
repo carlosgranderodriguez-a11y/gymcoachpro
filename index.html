@@ -837,6 +837,8 @@ i.gi-list{--gi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 .stb{margin:8px 0 6px;overflow-x:auto}.stb table{border-collapse:collapse;width:100%;font-size:12.5px;background:var(--surface)}
 .stb th{font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.02em;padding:5px 2px;text-align:center;background:var(--surface2);border-bottom:1px solid var(--border);white-space:nowrap}
 .stb td{border-bottom:1px solid var(--border);padding:2px 3px;text-align:center}
+.stb th.stb-kgh{background:#e6f6ec;color:#146c3b}.stb td.stb-kgc,.stb td.stb-kgc0{background:#f3fbf6}
+.stb-kgv{font-size:13px;font-weight:700;color:#146c3b;white-space:nowrap}.stb-kgv.mut{font-weight:500;font-size:11px;color:var(--text-muted)}
 .stb td input{width:auto;min-width:34px;max-width:none;border:1px solid transparent;background:transparent;text-align:center;padding:5px 2px;font-size:13px;font-weight:600;color:var(--text);border-radius:5px}
 .stb td input:hover{border-color:var(--border)}.stb td input:focus{border-color:var(--accent);background:var(--surface);outline:none}
 .stb .stb-n{width:30px;color:var(--text-muted);font-weight:600}
@@ -948,7 +950,7 @@ function aplicarCodigoAcceso(){
     <div class="sb-group">Sistema</div>
     <div class="tab" onclick="switchTab('ajustes',this)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Ajustes</span></div>
   </nav>
-  <div class="sb-foot"><div id="auth-chip" style="display:none;font-size:12px;color:#cbd5e1;margin-bottom:10px;line-height:1.4"></div><div style="font-size:10px;color:#64748b;margin-bottom:6px">versión 118</div><div class="status-badge" id="status">⏳ Conectando...</div></div>
+  <div class="sb-foot"><div id="auth-chip" style="display:none;font-size:12px;color:#cbd5e1;margin-bottom:10px;line-height:1.4"></div><div style="font-size:10px;color:#64748b;margin-bottom:6px">versión 119</div><div class="status-badge" id="status">⏳ Conectando...</div></div>
 </aside>
 <div class="sb-backdrop" onclick="closeSidebar()"></div>
 <div class="main">
@@ -5179,7 +5181,7 @@ function serieEditar(ev,btn){
   setTimeout(function(){document.addEventListener('click',function c(){var pp=document.getElementById('serie-pop');if(pp)pp.remove();document.removeEventListener('click',c);});},0);
 }
 // ═══ TABLA DE SERIES (estilo Bridge): una fila por serie, columnas = parámetros por serie ═══
-var SET_PARAMS=['reps','kg','pct_rm','tiempo','duracion','distancia','ritmo','rpe','rir','descanso'];
+var SET_PARAMS=['reps','kg','pct_rm','pct_dif','tiempo','duracion','distancia','ritmo','rpe','rir','descanso'];
 var STB={ref:[]};
 function stbEsSerie(pid){return SET_PARAMS.indexOf(pid)>=0;}
 function stbN(ex){var s=parseInt(getParamVal(ex,'series'),10);if(s>0)return Math.min(s,20);var m=1;(ex.params||[]).forEach(function(p){if(stbEsSerie(p.id))m=Math.max(m,String(p.val||'').split('/').length);});return m;}
@@ -5191,10 +5193,11 @@ function stbHtml(ex,ctx){
   cols.sort(function(a,b){return SET_PARAMS.indexOf(a.p.id)-SET_PARAMS.indexOf(b.p.id);});
   var cat=getParamsCatalog();
   var h='<div class="stb" onclick="event.stopPropagation()"><table><tr><th class="stb-n">Serie</th>'+cols.map(function(o){var c=cat.find(function(x){return x.id===o.p.id;})||{label:o.p.id};
-    var corto={reps:'Reps',kg:'Kg',pct_rm:'% dif.',rpe:'RPE',rir:'RIR',tiempo:'Tiempo',duracion:'Seg.',distancia:'Dist.',ritmo:'Ritmo',descanso:'Desc.'}[o.p.id]||c.label;
-    return '<th title="'+escAttr(c.label+(c.unidad?' ('+c.unidad+')':''))+'">'+escapeHtml(corto)+'<span class="stb-x" title="Quitar columna" onclick="stbDelCol('+k+',\''+o.p.id+'\')">✕</span></th>';}).join('')+'</tr>';
+    var corto={reps:'Reps',kg:'Kg',pct_rm:'% dif.',pct_dif:'% dif.',rpe:'RPE',rir:'RIR',tiempo:'Tiempo',duracion:'Seg.',distancia:'Dist.',ritmo:'Ritmo',descanso:'Desc.'}[o.p.id]||c.label;
+    return '<th title="'+escAttr(c.label+(c.unidad?' ('+c.unidad+')':''))+'">'+escapeHtml(corto)+'<span class="stb-x" title="Quitar columna" onclick="stbDelCol('+k+',\''+o.p.id+'\')">✕</span></th>';}).join('')
+    +stbKgCab(ex,ctx)+'</tr>';
   for(var i=0;i<n;i++){
-    h+='<tr><td class="stb-n">'+(i+1)+(n>1&&cols.length?'<span class="stb-all" title="Aplicar esta serie a todas" onclick="stbAplicarTodas('+k+','+i+')">⇊</span>':'')+'</td>'+cols.map(function(o){return '<td><input data-stb="'+k+'|'+o.p.id+'|'+i+'" style="width:'+Math.max(3,String(valSerie(o.p.val,i)).length+1)+'ch" value="'+escAttr(valSerie(o.p.val,i))+'" oninput="this.style.width=Math.max(3,this.value.length+1)+\'ch\';stbSet('+k+',\''+o.p.id+'\','+i+',this.value)" onclick="this.select()"></td>';}).join('')+'</tr>';
+    h+='<tr><td class="stb-n">'+(i+1)+(n>1&&cols.length?'<span class="stb-all" title="Aplicar esta serie a todas" onclick="stbAplicarTodas('+k+','+i+')">⇊</span>':'')+'</td>'+cols.map(function(o){return '<td><input data-stb="'+k+'|'+o.p.id+'|'+i+'" style="width:'+Math.max(3,String(valSerie(o.p.val,i)).length+1)+'ch" value="'+escAttr(valSerie(o.p.val,i))+'" oninput="this.style.width=Math.max(3,this.value.length+1)+\'ch\';stbSet('+k+',\''+o.p.id+'\','+i+',this.value)" onclick="this.select()"></td>';}).join('')+stbKgCeldas(ex,ctx,k,i)+'</tr>';
   }
   h+='</table><div class="stb-acc"><button type="button" class="btn btn-secondary btn-xs" onclick="stbSeries('+k+',1)">+ serie</button>'+(n>1?'<button type="button" class="btn btn-secondary btn-xs" onclick="stbSeries('+k+',-1)">− serie</button>':'')+(n>1&&cols.length?'<button type="button" class="btn btn-secondary btn-xs" title="Copia reps, kg, RIR… de la serie 1 en todas las series" onclick="stbAplicarTodas('+k+',0)">⇊ Aplicar serie 1 a todas</button>':'')+(cols.length?'':'<span style="font-size:11px;color:var(--text-muted)">Añade reps, kg, RPE… con «+ param»</span>')+'</div>'
     +'<div class="stb-carga" data-k="'+k+'">'+cargaHint(ex,ctx,k)+'</div></div>';
@@ -5206,7 +5209,7 @@ function stbSet(k,pid,i,v){
   var arr=[];for(var j=0;j<n;j++)arr.push(valSerie(p.val,j));arr[i]=v;
   p.val=stbJoin(arr);
   if(pid==='tiempo'||pid==='distancia')cardioRitmo(ex,k);
-  if(pid==='reps'||pid==='rir'||pid==='kg'){cargaPctAuto(ex,k);cargaRefresca(k);}
+  if(pid==='reps'||pid==='rir'||pid==='kg'||pid==='pct_rm'||pid==='pct_dif'){cargaPctAuto(ex,k);cargaRefresca(k);}
   c.dirty();
 }
 
@@ -5237,7 +5240,9 @@ function cargaHint(ex,ctx,k){
   var base=CARGA.calc(ex,{});if(!base)return '';
   var uniq=function(a){return a.filter(function(x,i){return a.indexOf(x)===i;});};
   var pcts=uniq(base.series.map(function(x){return x.pct==null?'—':String(x.pct).replace('.',',')+'%';}));
-  var h='<span class="stb-c-t">🎯 RIR '+escapeHtml(getParamVal(ex,'rir'))+' → '+pcts.join(' · ')+' del máximo</span>';
+  var h=base.origen==='pct'
+    ?'<span class="stb-c-t">Dificultad '+pcts.join(' · ')+' del máximo de cada atleta</span>'
+    :'<span class="stb-c-t">RIR '+escapeHtml(getParamVal(ex,'rir'))+' → '+pcts.join(' · ')+' del máximo</span>';
   var atl=cargaAtletas(ctx),fecha=cargaFecha(ctx);
   if(String(getParamVal(ex,'kg')||'').trim()!=='')h+='<span class="stb-c-m">Los kg puestos a mano mandan sobre el cálculo.</span>';
   atl.slice(0,8).forEach(function(n){
@@ -5245,7 +5250,7 @@ function cargaHint(ex,ctx,k){
     var r=CARGA.calc(ex,{config:DB.config,nombre:n,fecha:fecha,registros:reg||[]});
     if(!r||!r.rm){
       if(!reg&&!CARGA_REG_PEND[n]){CARGA_REG_PEND[n]=1;infRegistros(n).then(function(){cargaRefresca();}).catch(function(){});}
-      h+='<span class="stb-c-a"><b>'+escapeHtml(n.split(' ')[0])+'</b> '+(reg?'sin máximo ni series registradas':'buscando sus series…')+'</span>';return;
+      h+='<span class="stb-c-a"><b>'+escapeHtml(n.split(' ')[0])+'</b> '+(reg?'primera vez: elegirá él la carga buscando esa dificultad':'buscando sus series…')+'</span>';return;
     }
     var kgs=CARGA.juntar(r.series.map(function(x){return x.kg;}));
     h+='<span class="stb-c-a" title="Máximo '+(r.rm.estimado?'estimado':'registrado')+': '+String(r.rm.kg).replace('.',',')+' kg'+(r.rm.fecha?' ('+r.rm.fecha+')':'')+'"><b>'+escapeHtml(n.split(' ')[0])+'</b> '+(r.rm.estimado?'≈':'')+kgs+' kg'
@@ -5254,7 +5259,41 @@ function cargaHint(ex,ctx,k){
   });
   return h;
 }
+// ── Columnas «Kg» calculadas: lo que verá cada atleta según el % de dificultad (o reps + RIR) ──
+function stbKgAplica(ex){return !!(window.CARGA&&CARGA.calc(ex,{}));}
+function stbKgNombres(ctx){var a=cargaAtletas(ctx)||[];return a.slice(0,3);}
+function stbKgCab(ex,ctx){
+  if(!stbKgAplica(ex))return '';
+  var a=stbKgNombres(ctx);
+  if(!a.length)return '<th class="stb-kgh" title="Asigna el plan a un atleta para ver sus kg">Kg atleta</th>';
+  return a.map(function(n){return '<th class="stb-kgh" title="Kg que verá '+escAttr(n)+'">Kg '+escapeHtml(a.length>1?n.split(' ')[0]:'')+'</th>';}).join('');
+}
+function stbKgAtleta(ex,ctx,n){
+  var reg=(INF.reg&&INF.reg[n])||((typeof paAtletaActual!=='undefined'&&paAtletaActual&&cxMismo(paAtletaActual,n)&&CX.reg&&CX.reg.length)?CX.reg:null);
+  if(!reg){if(!CARGA_REG_PEND[n]){CARGA_REG_PEND[n]=1;infRegistros(n).then(function(){cargaRefresca();}).catch(function(){});}return {estado:'cargando'};}
+  var r=CARGA.calc(ex,{config:DB.config,nombre:n,fecha:cargaFecha(ctx),registros:reg});
+  if(!r||!r.rm)return {estado:'primera'};
+  return {estado:'ok',r:r};
+}
+function stbKgTxt(v,i){
+  if(!v||v.estado==='cargando')return '<span class="stb-kgv mut">…</span>';
+  if(v.estado==='primera')return i===0?'<span class="stb-kgv mut" title="Primera vez con este ejercicio: el atleta elegirá la carga buscando esa dificultad">1ª vez</span>':'<span class="stb-kgv mut">·</span>';
+  var s=v.r.series[i]||v.r.series[v.r.series.length-1];
+  if(s&&s.kgMano)return '<span class="stb-kgv" title="Kg puestos a mano">'+escapeHtml(s.kgMano)+'</span>';
+  if(!s||s.kg==null)return '<span class="stb-kgv mut">—</span>';
+  return '<span class="stb-kgv" title="Máximo '+(v.r.rm.estimado?'estimado':'registrado')+': '+String(v.r.rm.kg).replace('.',',')+' kg">'+(v.r.rm.estimado?'≈':'')+String(s.kg).replace('.',',')+'</span>';
+}
+function stbKgCeldas(ex,ctx,k,i){
+  if(!stbKgAplica(ex))return '';
+  var a=stbKgNombres(ctx);
+  if(!a.length)return '<td class="stb-kgc0"><span class="stb-kgv mut" title="Asigna el plan a un atleta para ver sus kg">—</span></td>';
+  return a.map(function(n){return '<td class="stb-kgc" data-kgc="'+k+'|'+escAttr(n)+'|'+i+'">'+stbKgTxt(stbKgAtleta(ex,ctx,n),i)+'</td>';}).join('');
+}
 function cargaRefresca(k){
+  document.querySelectorAll('td.stb-kgc').forEach(function(td){
+    var p=td.dataset.kgc.split('|'),kk=+p[0];if(k!=null&&kk!==k)return;var c=STB.ref[kk];if(!c)return;var ex=c.get();if(!ex)return;
+    var v=stbKgAtleta(ex,c,p[1]);td.innerHTML=stbKgTxt(v,+p[2]);
+  });
   document.querySelectorAll('.stb-carga').forEach(function(el){
     var kk=+el.dataset.k;if(k!=null&&kk!==k)return;var c=STB.ref[kk];if(!c)return;var ex=c.get();if(!ex)return;el.innerHTML=cargaHint(ex,c,kk);
   });

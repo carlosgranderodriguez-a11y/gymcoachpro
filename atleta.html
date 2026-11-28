@@ -1264,12 +1264,12 @@ function renderDetalleFuerza(s,activo){
         +'<div class="ex-opt-extra" id="alt-extra-'+globalIdx+'"><input type="text" class="ex-alt-input" placeholder="¿Qué ejercicio has hecho en su lugar?"></div>';
         html+='<div class="ex-card" style="align-items:flex-start;" id="exsets-'+globalIdx+'" data-exid="'+ex.id+'" data-exnombre="'+db.nombre.replace(/"/g,'&quot;')+'">'+img
           +'<div style="flex:1;"><div class="ex-name">'+exNombreHtml(ex,db,globalIdx)+videoLink+'</div><div class="ex-meta">Objetivo: '+(cardio?escHtmlE(pautaCardio(ex)):(plannedReps+' '+repsLabel+(plannedKg?' · '+plannedKg+'kg':'')+escHtmlE(cargaTxt(ex,s.fecha))+' · Descanso '+(ex.rest||'—')))+'</div>'
-          +exExplicacionHtml(ex,db)+rows+applyAllBtn+optRow+'</div></div>';
+          +exExplicacionHtml(ex,db)+(cardio?'':cargaAvisoPrimera(ex,s.fecha))+rows+applyAllBtn+optRow+'</div></div>';
       } else {
         var esUnilateral2=String(db.unilateral||'').toLowerCase().indexOf('s')===0;
         html+='<div class="ex-card">'+img+'<div style="flex:1;min-width:0"><div class="ex-name">'+exNombreHtml(ex,db,globalIdx)+'</div><div class="ex-meta">'
           +(esCardioEx(ex)?escHtmlE(pautaCardio(ex)):((ex.sets||'—')+'×'+(ex.reps||'—')+(esUnilateral2?'/lado':'')+(ex.load&&ex.load!=='—'?' · '+ex.load:'')+escHtmlE(cargaTxt(ex,s.fecha))+' · Descanso '+(ex.rest||'—')))
-        +'</div>'+exExplicacionHtml(ex,db)+'</div></div>';
+        +'</div>'+exExplicacionHtml(ex,db)+(esCardioEx(ex)?'':cargaAvisoPrimera(ex,s.fecha))+'</div></div>';
       }
     });
   });
@@ -1851,7 +1851,18 @@ function cargaEx(ex,fecha){try{return window.CARGA?CARGA.calc(ex,{config:CONFIG_
 function cargaTxt(ex,fecha){
   var c=cargaEx(ex,fecha);if(!c)return '';var rir=gpv(ex,'rir');
   var kgs=c.rm?CARGA.juntar(c.series.map(function(x){return x.kg;})):'';
-  return (kgs&&!(ex.load&&ex.load!=='—')?' · '+(c.rm.estimado?'≈':'')+kgs+' kg':'')+' · RIR '+rir;
+  var dif=c.origen==='pct'?' · dificultad '+CARGA.juntar(c.series.map(function(x){return x.pct;}))+'%':' · RIR '+rir;
+  return (kgs&&!(ex.load&&ex.load!=='—')?' · '+(c.rm.estimado?'≈':'')+kgs+' kg':'')+dif;
+}
+// Primera vez con un ejercicio que lleva % de dificultad: no hay máximo ni series registradas
+function cargaAvisoPrimera(ex,fecha){
+  var c=cargaEx(ex,fecha);if(!c||c.rm||(ex.load&&ex.load!=='—'))return '';
+  var pcs=CARGA.juntar(c.series.map(function(x){return x.pct;}));
+  if(!pcs)return '';
+  return '<div style="margin:8px 0 2px;padding:9px 11px;border-radius:10px;background:#fff7e6;border:1px solid #f5d79a;color:#6b4500;font-size:12.5px;line-height:1.45">'
+    +'<b>Primera vez con este ejercicio.</b> Todavía no tenemos tus kilos, así que elige tú la carga: busca un peso que te suponga una dificultad del <b>'+escHtmlE(pcs)+'%</b>'
+    +(c.origen==='rir'?' (dejando unas '+escHtmlE(gpv(ex,'rir'))+' repeticiones en reserva)':'')
+    +'. Apunta los kg que uses y la próxima vez te los calcularemos.</div>';
 }
 function gpv(ex,id){var p=((ex&&ex.params)||[]).find(function(q){return q.id===id;});return p?String(p.val==null?'':p.val):'';}
 function esCardioEx(ex){return !!(ex&&((ex.params||[]).some(function(q){return q&&(q.id==='tiempo'||q.id==='distancia'||q.id==='ritmo');})));}

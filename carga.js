@@ -52,17 +52,20 @@
     return best>0?{kg:Math.round(best*10)/10,estimado:true,origen:'series',fecha:fEst}:null;
   }
 
-  // ejercicio → una fila por serie con %, kg y RIR (solo si tiene RIR; los kg puestos a mano mandan)
+  // ejercicio → una fila por serie con %, kg y RIR. El % sale de reps + RIR o, si no hay RIR, del
+  // «% de dificultad» que pone el entrenador (pct_rm / pct_dif). Los kg puestos a mano mandan.
+  function numPct(v){var m=String(v==null?'':v).replace(',','.').match(/\d+(\.\d+)?/);if(!m)return null;var x=parseFloat(m[0]);return (x>0&&x<=110)?x:null;}
   function calc(ex,ctx){
-    var rirV=pv(ex,'rir');if(String(rirV).trim()==='')return null;
-    var repsV=pv(ex,'reps')||(ex&&ex.reps)||'',n=parseInt(pv(ex,'series')||(ex&&ex.sets),10)||Math.max(1,String(repsV).split('/').length);
+    var rirV=pv(ex,'rir'),pctV=pv(ex,'pct_rm')||pv(ex,'pct_dif'),conRir=String(rirV).trim()!=='';
+    if(!conRir&&String(pctV).trim()==='')return null;
+    var repsV=pv(ex,'reps')||(ex&&ex.reps)||'',n=parseInt(pv(ex,'series')||(ex&&ex.sets),10)||Math.max(1,String(repsV).split('/').length,String(pctV).split('/').length);
     n=Math.min(n,20);
     var m=ctx&&ctx.nombre?rm(ctx,ex.id):null,kgMano=pv(ex,'kg'),series=[];
     for(var i=0;i<n;i++){
-      var p=pct(serie(repsV,i),serie(rirV,i)),km=serie(kgMano,i);
-      series.push({reps:serie(repsV,i),rir:serie(rirV,i),pct:p,kg:(m&&p!=null)?redondea(m.kg*p/100):null,kgMano:km});
+      var p=conRir?pct(serie(repsV,i),serie(rirV,i)):numPct(serie(pctV,i)),km=serie(kgMano,i);
+      series.push({reps:serie(repsV,i),rir:conRir?serie(rirV,i):'',pct:p,kg:(m&&p!=null)?redondea(m.kg*p/100):null,kgMano:km});
     }
-    return {rm:m,series:series};
+    return {rm:m,series:series,origen:conRir?'rir':'pct'};
   }
   // «62,5» o «60/62,5/65» (mismo formato que el resto de parámetros por serie)
   function juntar(arr){var a=arr.map(function(x){return x==null?'':String(x).replace('.',',');});if(a.every(function(x){return x===a[0];}))return a[0]||'';return a.join('/');}
