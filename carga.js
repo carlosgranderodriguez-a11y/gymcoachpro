@@ -26,7 +26,7 @@
     if(!(r>0)||q==null||q<0)return null;
     var t=r+q;if(t<1||t>20)return null;
     var lo=Math.floor(t),hi=Math.ceil(t),p=lo===hi?PCT[lo]:PCT[lo]+(PCT[hi]-PCT[lo])*(t-lo);
-    return Math.round(p*10)/10;
+    return Math.round(p); // % entero: 73,9 → 74
   }
   function redondea(kg){return Math.round(kg*2)/2;} // al medio kilo
   function epley(kg,reps){return (kg>0&&reps>0&&reps<=12)?kg*(1+reps/30):0;}
