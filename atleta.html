@@ -1548,7 +1548,11 @@ function wellnessPromedios(n){
 
 /* ── RELOJ (Open Wearables): sueño, HRV, FC en reposo y recuperación ── */
 var RELOJ={cargado:false,cargando:false,datos:[],con:[],err:''};
-var RELOJ_MARCAS={polar:'Polar',garmin:'Garmin',oura:'Oura',whoop:'Whoop',suunto:'Suunto'};
+var RELOJ_MARCAS={polar:'Polar',garmin:'Garmin',oura:'Oura',whoop:'Whoop',suunto:'Suunto',apple:'Apple Watch'};
+// Apple Watch llega por un Atajo de iPhone (no hay conexión en la nube): enlace para instalarlo
+function relojAtajoApple(){return (CONFIG_ALL&&CONFIG_ALL.apple_atajo_url)||'';}
+// Apple da la VFC como SDNN: si no hay RMSSD se usa esa para mostrar y comparar
+function relojNormaliza(l){(l||[]).forEach(function(d){if((d.hrv_rmssd==null||d.hrv_rmssd==='')&&d.hrv_sdnn!=null&&d.hrv_sdnn!=='')d.hrv_rmssd=d.hrv_sdnn;});return l||[];}
 // Marcas que se pueden conectar (config «relojes_activos», p. ej. ["polar"]). Vacío = la tarjeta no se muestra.
 function relojActivos(){var a=CONFIG_ALL&&CONFIG_ALL.relojes_activos;return Array.isArray(a)?a:[];}
 function relojVolver(){return location.origin+location.pathname;}
@@ -1556,7 +1560,8 @@ async function relojCargar(forzar){
   if(!ATLETA||RELOJ.cargando||(RELOJ.cargado&&!forzar))return;
   RELOJ.cargando=true;
   try{var r=await api({action:'getRelojes',atleta:ATLETA,dias:30,estado:1});
-    if(r&&r.ok){RELOJ.datos=r.datos||[];RELOJ.con=r.conexiones||[];RELOJ.err=r.avisoServidor||'';}else RELOJ.err=(r&&r.error)||'';
+    if(r&&r.ok){RELOJ.datos=relojNormaliza(r.datos);RELOJ.con=r.conexiones||[];RELOJ.err=r.avisoServidor||'';
+      if(RELOJ.datos.some(function(d){return /apple/.test(String(d.fuente||''));})&&!RELOJ.con.some(function(c){return c.proveedor==='apple';}))RELOJ.con.push({proveedor:'apple',estado:'active',atajo:true});}else RELOJ.err=(r&&r.error)||'';
   }catch(e){RELOJ.err='Sin conexión';}
   RELOJ.cargando=false;RELOJ.cargado=true;
   if(document.getElementById('page-wellness').classList.contains('active'))renderWellness();
@@ -1568,13 +1573,14 @@ function relojDelta(k,v,inv){var m=relojMedia(k,7,true);if(v==null||v===''||m==n
 function relojCardHtml(){
   var activas=RELOJ.con.filter(function(c){return c.estado==='active';});
   var h='<div class="card rl-card"><div class="rl-h"><span>⌚ Mi reloj</span>';
-  if(activas.length)h+='<button class="mini" onclick="relojSincronizar()">↻ Actualizar</button>';
+  if(activas.some(function(c){return !c.atajo;}))h+='<button class="mini" onclick="relojSincronizar()">↻ Actualizar</button>';
   h+='</div>';
   if(!RELOJ.cargado){return h+'<div class="rl-sub">Cargando…</div></div>';}
   if(!activas.length){
     h+='<div class="rl-sub">Conecta tu reloj y tu sueño, tu variabilidad cardiaca (HRV) y tu pulso en reposo llegarán solos cada mañana.</div><div class="rl-btns">';
     relojActivos().forEach(function(m){h+='<button class="rl-con" onclick="relojConectar(\''+m+'\')">Conectar '+(RELOJ_MARCAS[m]||m)+'</button>';});
-    h+='</div><div class="rl-pie">Al conectar aceptas que tu entrenador vea estos datos. <a href="privacidad.html" target="_blank">Privacidad</a></div>';
+    if(relojAtajoApple())h+='<a class="rl-con" style="text-decoration:none" href="'+relojAtajoApple()+'" target="_blank" rel="noopener">Apple Watch: instalar el Atajo</a>';
+    h+='</div>'+(relojAtajoApple()?'<div class="rl-pie">Apple Watch: instala el Atajo en tu iPhone, escribe tu email y tu PIN de esta app y crea una automatización diaria por la mañana en Atajos.</div>':'')+'<div class="rl-pie">Al conectar aceptas que tu entrenador vea estos datos. <a href="privacidad.html" target="_blank">Privacidad</a></div>';
     var exp=RELOJ.con.filter(function(c){return c.estado!=='active';});
     if(exp.length)h+='<div class="rl-sub" style="color:var(--red)">La conexión con '+exp.map(function(c){return RELOJ_MARCAS[c.proveedor]||c.proveedor;}).join(', ')+' ha caducado: vuelve a conectarla.</div>';
     return h+'</div>';
@@ -1592,7 +1598,7 @@ function relojCardHtml(){
     var ult=RELOJ.datos.slice(-7).reverse();
     if(ult.length>1)h+='<div class="rl-hist">'+ult.map(function(d){return '<div><span>'+new Date(d.fecha+'T12:00:00').toLocaleDateString('es-ES',{weekday:'short',day:'numeric'})+'</span><span>😴 '+relojFmtSueno(d.sueno_min)+'</span><span>💓 '+(d.hrv_rmssd!=null?Math.round(d.hrv_rmssd):'—')+'</span><span>❤️ '+(d.fc_reposo!=null?Math.round(d.fc_reposo):'—')+'</span></div>';}).join('')+'</div>';
   }
-  h+='<div class="rl-pie"><a href="privacidad.html" target="_blank">Privacidad</a> · '+activas.map(function(c){return (RELOJ_MARCAS[c.proveedor]||c.proveedor)+' conectado <a href="#" onclick="relojDesconectar(\''+c.proveedor+'\');return false;">desconectar</a>';}).join(' · ')+'</div>';
+  h+='<div class="rl-pie"><a href="privacidad.html" target="_blank">Privacidad</a> · '+activas.map(function(c){return c.atajo?'Apple Watch (Atajo de iPhone)':(RELOJ_MARCAS[c.proveedor]||c.proveedor)+' conectado <a href="#" onclick="relojDesconectar(\''+c.proveedor+'\');return false;">desconectar</a>';}).join(' · ')+'</div>';
   return h+'</div>';
 }
 async function relojConectar(m){

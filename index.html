@@ -950,7 +950,7 @@ function aplicarCodigoAcceso(){
     <div class="sb-group">Sistema</div>
     <div class="tab" onclick="switchTab('ajustes',this)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Ajustes</span></div>
   </nav>
-  <div class="sb-foot"><div id="auth-chip" style="display:none;font-size:12px;color:#cbd5e1;margin-bottom:10px;line-height:1.4"></div><div style="font-size:10px;color:#64748b;margin-bottom:6px">versión 121</div><div class="status-badge" id="status">⏳ Conectando...</div></div>
+  <div class="sb-foot"><div id="auth-chip" style="display:none;font-size:12px;color:#cbd5e1;margin-bottom:10px;line-height:1.4"></div><div style="font-size:10px;color:#64748b;margin-bottom:6px">versión 123</div><div class="status-badge" id="status">⏳ Conectando...</div></div>
 </aside>
 <div class="sb-backdrop" onclick="closeSidebar()"></div>
 <div class="main">
@@ -3915,7 +3915,7 @@ async function panelBandeja(forzar){
   var atls=[];ses.forEach(function(s){if(s.atleta&&atls.indexOf(s.atleta)<0)atls.push(s.atleta);});
   var cola=atls.slice();
   var pW=(BDJ.well&&!forzar)?Promise.resolve(BDJ.well):api({action:'getWellness'}).then(function(r){BDJ.well=(r&&r.ok)?(r.items||[]):[];return BDJ.well;}).catch(function(){return [];});
-  var pR=api({action:'getRelojes',dias:10}).then(function(r){var g={};((r&&r.ok&&r.datos)||[]).forEach(function(x){(g[x.atleta]=g[x.atleta]||[]).push(x);});BDJ.reloj=Object.keys(g).map(function(a){return {a:a,d:g[a]};});}).catch(function(){BDJ.reloj=[];});
+  var pR=api({action:'getRelojes',dias:10}).then(function(r){var g={};((r&&r.ok&&r.datos)||[]).forEach(function(x){if((x.hrv_rmssd==null||x.hrv_rmssd==='')&&x.hrv_sdnn!=null&&x.hrv_sdnn!=='')x.hrv_rmssd=x.hrv_sdnn;(g[x.atleta]=g[x.atleta]||[]).push(x);});BDJ.reloj=Object.keys(g).map(function(a){return {a:a,d:g[a]};});}).catch(function(){BDJ.reloj=[];});
   await Promise.all([0,1,2,3].map(async function(){while(cola.length){await infRegistros(cola.shift(),forzar);}}).concat([pW,pR]));
   var it=[],atlNom=function(n){return String(n||'').trim();};
   // 1) Sesiones registradas (últimos 7 días)
@@ -7448,7 +7448,7 @@ function paRenderWellness(wellItems){
 
 
 // ── Reloj del atleta (Open Wearables → hoja Relojes) ──
-var RL_MARCAS={polar:'Polar',garmin:'Garmin',oura:'Oura',whoop:'Whoop',suunto:'Suunto'};
+var RL_MARCAS={apple:'Apple Watch',polar:'Polar',garmin:'Garmin',oura:'Oura',whoop:'Whoop',suunto:'Suunto'};
 function rlSueno(m){m=Number(m)||0;return m?Math.floor(m/60)+'h'+String(Math.round(m%60)).padStart(2,'0'):'—';}
 function rlMedia(l,k,n){l=l.filter(function(d){return d[k]!=null&&d[k]!=='';}).slice(-(n||7));return l.length?l.reduce(function(a,d){return a+Number(d[k]);},0)/l.length:null;}
 async function paRenderReloj(nombre){
@@ -7456,8 +7456,9 @@ async function paRenderReloj(nombre){
   var r;try{r=await api({action:'getRelojes',atleta:nombre,dias:60,estado:1});}catch(e){r=null;}
   if(paAtletaActual!==nombre)return;
   if(!r||!r.ok){el.innerHTML='<div class="pa-ct">⌚ Reloj</div><div class="pa-empty">'+(r&&/no reconocida/i.test(r.error||'')?'Falta desplegar la nueva versión del servidor (Relojes.gs).':'No se pudo cargar.')+'</div>';return;}
-  var con=r.conexiones||[],act=con.filter(function(c){return c.estado==='active';}),D=r.datos||[];
-  var h='<div class="pa-ct">⌚ Reloj <span style="font-weight:500;color:var(--text-muted);font-size:12px">'+(act.length?act.map(function(c){return (RL_MARCAS[c.proveedor]||c.proveedor)+' conectado';}).join(' · '):con.length?'conexión caducada':'sin reloj conectado')+'</span></div>';
+  var con=r.conexiones||[],act=con.filter(function(c){return c.estado==='active';}),D=(r.datos||[]).map(function(d){if((d.hrv_rmssd==null||d.hrv_rmssd==='')&&d.hrv_sdnn!=null&&d.hrv_sdnn!=='')d.hrv_rmssd=d.hrv_sdnn;return d;});
+  var esApple=D.some(function(d){return /apple/.test(String(d.fuente||''));});
+  var h='<div class="pa-ct">⌚ Reloj <span style="font-weight:500;color:var(--text-muted);font-size:12px">'+(act.length?act.map(function(c){return (RL_MARCAS[c.proveedor]||c.proveedor)+' conectado';}).join(' · ')+(esApple?' · Apple Watch (Atajo)':''):esApple?'Apple Watch (Atajo de iPhone)':con.length?'conexión caducada':'sin reloj conectado')+'</span></div>';
   if(!D.length){el.innerHTML=h+'<div class="pa-empty">'+(act.length?'Conectado. Los datos llegarán tras su próxima noche con el reloj.':'El atleta puede conectar su reloj desde su app → Wellness → «⌚ Mi reloj».')+'</div>';return;}
   var u=D[D.length-1],prev=D.slice(0,-1);
   var kpi=function(t,v,k,inv,fmt){var m=rlMedia(prev,k,7),d='';if(v!=null&&v!==''&&m){var p=Math.round((v-m)/m*100);d=Math.abs(p)<3?'= media 7 d':((p>0?'▲ ':'▼ ')+Math.abs(p)+'% vs 7 d');d='<div style="font-size:11px;font-weight:700;color:'+(Math.abs(p)<3?'var(--text-muted)':((inv?p<0:p>0)?'#16a34a':'#dc2626'))+'">'+d+'</div>';}
