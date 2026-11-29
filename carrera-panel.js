@@ -48,15 +48,6 @@ function paRenderCarrera(nombre){
   // ── Km por semana ──
   h+='<div class="pa-card pa-mb"><div class="pa-ct">Km por semana (12 semanas)</div><div class="pa-cw" style="height:170px"><canvas id="car-km"></canvas></div></div>';
 
-  // ── Últimas carreras ──
-  var hechas=A.runs.filter(function(r){return r.hecha;}).slice(-15).reverse();
-  h+='<div class="pa-card pa-mb"><div class="pa-ct">Últimas carreras</div>';
-  if(!hechas.length)h+='<div class="pa-empty">Sin carreras registradas todavía (sesiones de resistencia con disciplina Carrera, hechas o del reloj).</div>';
-  else h+='<div style="overflow-x:auto"><table class="pa-tbl" style="min-width:640px"><thead><tr><th>Fecha</th><th>Sesión</th><th>Km</th><th>Tiempo</th><th>Ritmo</th><th>Zona</th><th>FC</th><th>TSS</th></tr></thead><tbody>'
-    +hechas.map(function(r){var t=A.tssDe(r),z=CARRERA.zonaDeRitmo(p,r.pace);return '<tr><td>'+carFechaCorta(r.fecha)+'</td><td>'+carEsc(r.nombre)+'</td><td>'+(r.km?carKm(r.km):'—')+'</td><td>'+CARRERA.fmtTiempo(r.sec)+'</td><td>'+CARRERA.fmtRitmo(r.pace)+'</td><td>'+(z||'—')+'</td><td>'+(r.fc||'—')+'</td><td>'+(t.tss||'—')+(t.fuente?' <span class="pa-ms">'+t.fuente+'</span>':'')+'</td></tr>';}).join('')
-    +'</tbody></table></div>';
-  h+='</div>';
-
   // ── Historial de tests ──
   if(A.perfil.historial.length>1||p){
     h+='<div class="pa-card"><div class="pa-ct">Historial de tests</div>'+A.perfil.historial.slice().reverse().map(function(t,i){
