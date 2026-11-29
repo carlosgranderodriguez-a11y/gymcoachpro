@@ -1525,6 +1525,7 @@ function aplicarCodigoAcceso(){
         <div class="pa-av" id="pa-av"></div>
         <div><div class="pa-st" id="pa-name">Atleta</div><div class="pa-ss" id="pa-sub" style="margin-bottom:0;">—</div></div>
       </div>
+      <div id="pa-semana"></div>
       <div class="pa-g4">
         <div class="pa-card pa-card-sm"><div class="pa-ct">Momento de temporada</div><div class="pa-mv pa-bl" id="pa-fase" style="font-size:20px;">—</div><div class="pa-ms">fase de la semana actual</div></div>
         <div class="pa-card pa-card-sm"><div class="pa-ct">Fatiga (último)</div><div class="pa-mv pa-wn" id="pa-fat">—</div><div class="pa-ms">escala 1–5</div></div>
@@ -6998,6 +6999,7 @@ async function openAtletaPerfil(nombre){
   cxRender();paRenderPartidos(nombre);
   try{paRenderPlanes(nombre);}catch(e){}
   try{paRenderComentarios(nombre);}catch(e){}
+  var _ps=document.getElementById('pa-semana');if(_ps)_ps.innerHTML='<div class="pa-card sem-card"><div class="pa-empty">⏳ Cargando su semana…</div></div>';
 
   var [rw,rt,rh,rev]=await Promise.all([
     api({action:'getWellness',atleta:nombre}),
@@ -7013,6 +7015,7 @@ async function openAtletaPerfil(nombre){
   var wellItems=(rw&&rw.ok)?(rw.items||[]):[];
   var tempItems=(rt&&rt.ok)?(rt.items||[]):[];
   paRenderResumen(nombre,f,dep,wellItems,tempItems);
+  try{paRenderSemana(nombre,wellItems);}catch(e){console.warn('semana',e);}
   paRenderWellness(wellItems);
   paRenderReloj(nombre);
   if(paTabActiva==='pla')paRenderPlan(nombre);
@@ -10197,5 +10200,6 @@ if('serviceWorker' in navigator){
 handleImageSelect=conSubida(handleImageSelect);handleVideoSelect=conSubida(handleVideoSelect);handleQuickImageSelect=conSubida(handleQuickImageSelect);handleQuickVideoSelect=conSubida(handleQuickVideoSelect);
 </script>
 <script src="carrera-panel.js"></script>
+<script src="semana-panel.js"></script>
 </body>
 </html>
