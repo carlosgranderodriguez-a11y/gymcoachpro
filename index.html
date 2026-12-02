@@ -6563,14 +6563,22 @@ function cxBloques(s){
     if(!map[key]){var def=defs.find(function(b){return b.id===bid;})||{name:bid,color:'#888'};map[key]={id:bid,nombre:def.name,color:def.color,ex:[]};orden.push(key);}
     map[key].ex.push(ex);
   });
-  var todos=(s.ejercicios||[]).map(function(ex){return parseFloat(getParamVal(ex,'rpe'))||0;}).filter(Boolean);
+  // Fórmula acordada (carga.js): UA del bloque = minutos × RPE × factor del tipo de bloque.
+  // RPE por ejercicio: el escrito manda; si no, 10 − RIR; si no, % del máximo + reps. La movilidad no cuenta.
+  var C=window.CARGA||{};
+  function rpeEx(ex){return C.rpeEjercicio?C.rpeEjercicio(ex):(parseFloat(getParamVal(ex,'rpe'))||null);}
+  function esMov(ex){var db=DB.ejercicios[ex.id];return db?esEjercicioMovilidad(db):false;}
+  var todos=(s.ejercicios||[]).filter(function(ex){return !esMov(ex);}).map(rpeEx).filter(Boolean);
   var rpeSes=todos.length?todos.reduce(function(a,b){return a+b;},0)/todos.length:null;
   return orden.map(function(k){
-    var b=map[k],rp=b.ex.map(function(ex){return parseFloat(getParamVal(ex,'rpe'))||0;}).filter(Boolean);
+    var b=map[k],exC=b.ex.filter(function(ex){return !esMov(ex);}),rp=exC.map(rpeEx).filter(Boolean);
     b.dur=Math.max(1,Math.round(b.ex.reduce(function(a,ex){return a+cxDurEx(ex);},0)));
+    var durC=exC.reduce(function(a,ex){return a+cxDurEx(ex);},0);
     b.rpe=rp.length?rp.reduce(function(a,c){return a+c;},0)/rp.length:(rpeSes||6);
     b.est=!rp.length;
-    b.ua=Math.round(b.dur*b.rpe);
+    b.factor=C.factorBloque?C.factorBloque(b.id):1;
+    b.ua=Math.round(durC*b.rpe*b.factor);
+    b.volRel=Math.round(exC.reduce(function(a,ex){return a+(C.volumenRelativo?C.volumenRelativo(ex):0);},0)*10)/10;
     return b;
   });
 }
@@ -6685,7 +6693,7 @@ function cxDiaHTML(iso,fuera,hoy){
     +d.ext.map(function(p){return cxChip(p.disciplina||'Plan externo','📋',(p.texto||'').slice(0,60),null,true,'Plan externo');}).join('');
   var fisCh=d.ses.map(function(x){
     return '<div class="cx-sh">'+(x.hecha?'✅ ':'🏋️ ')+escapeHtml(x.s.nombre||'Sesión')+'</div>'+x.bl.map(function(b){
-      return cxChip(b.nombre,'💪',b.ex.length+' ej · '+b.dur+"' × "+cxRpe1(b.rpe)+(b.est?'*':'')+' · '+b.ua+' UA',b.color,false);}).join('');
+      return cxChip(b.nombre,'💪',b.ex.length+' ej · '+b.dur+"' × "+cxRpe1(b.rpe)+(b.est?'*':'')+(b.factor!=null&&b.factor!==1?' × '+String(b.factor).replace('.',','):'')+' · '+b.ua+' UA'+(b.volRel?' · vol. '+String(b.volRel).replace('.',','):''),b.color,false);}).join('');
   }).join('')+d.fz.map(function(f){
     return '<div class="cx-sh">🏋️ '+escapeHtml(f.sesion||'Fuerza')+'</div>'+(f.bloques||[]).map(function(b){return cxChip(b.n,'💪',(b.series?b.series+' series · ':'')+b.ej.length+' ej',null,false);}).join('');
   }).join('')+cont.filter(function(x){return x.t==='fis';}).map(cxManChip).join('')

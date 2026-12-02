@@ -308,7 +308,11 @@
   function resumenBloques(doc,d,y){
     var gs=(d.grupos||[]).filter(function(g){return g.filas&&g.filas.length;});if(!gs.length)return y;
     var tot={series:0,reps:0,kg:0,m:0,ej:0};
-    var items=gs.map(function(g){var c={series:0,reps:0,kg:0,m:0,ej:g.filas.length};
+    // UA planificadas del bloque con la fórmula acordada (carga.js): minutos × RPE × factor del bloque
+    function uaFila(f,tipo){var C=window.CARGA;if(!C||!C.rpeEjercicio)return 0;var ex=f.ex||{},rpe=C.rpeEjercicio(ex);if(!rpe)return 0;
+      var d=parseFloat(gp(ex,'duracion'));var se=parseInt(gp(ex,'series')||ex.sets,10)||3,de=parseInt(gp(ex,'descanso')||ex.rest,10)||90;
+      var min=d>0?d:se*(45+de)/60;return min*rpe*C.factorBloque(tipo);}
+    var items=gs.map(function(g){var c={series:0,reps:0,kg:0,m:0,ua:0,ej:g.filas.length};g.filas.forEach(function(f){c.ua+=uaFila(f,g.tipo||claveBloque(g.nombre));});c.ua=Math.round(c.ua);
       g.filas.forEach(function(f){var k=cargaFila(f);c.series+=k.series;c.reps+=k.reps;c.kg+=k.kg;c.m+=k.m;});
       ['series','reps','kg','m','ej'].forEach(function(k){tot[k]+=c[k];});
       var col=hex(g.color);
@@ -320,7 +324,7 @@
     // con 6 o más se reparten en filas iguales (6 → 3 + 3, 8 → 4 + 4, 10 → 5 + 5…)
     var nF=Math.ceil(lista.length/5),porFila=Math.ceil(lista.length/nF),g=porFila>=5?2.8:3.5,w=(W-2*M-g*(porFila-1))/porFila;
     var K=porFila>=5?0.86:1;
-    function detTxt(c){var det=[c.ej+' ej.'];if(c.reps)det.push(fmtN(c.reps)+' reps');if(c.kg)det.push(fmtN(c.kg)+' kg');if(c.m)det.push((c.m/1000).toFixed(1).replace('.',',')+' km');return det.join(' · ');}
+    function detTxt(c){var det=[c.ej+' ej.'];if(c.ua)det.push(fmtN(c.ua)+' UA');if(c.reps)det.push(fmtN(c.reps)+' reps');if(c.kg)det.push(fmtN(c.kg)+' kg');if(c.m)det.push((c.m/1000).toFixed(1).replace('.',',')+' km');return det.join(' · ');}
     var extraMax=0;
     lista.forEach(function(it){if(it.global)return;
       font(doc,'bold',7*K);var nl=Math.min(2,doc.splitTextToSize(String(it.nombre||'').toUpperCase(),w-8).length);

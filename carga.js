@@ -73,6 +73,32 @@
   // «62,5» o «60/62,5/65» (mismo formato que el resto de parámetros por serie)
   function juntar(arr){var a=arr.map(function(x){return x==null?'':String(x).replace('.',',');});if(a.every(function(x){return x===a[0];}))return a[0]||'';return a.join('/');}
 
-  root.CARGA={esDif:esDif,pct:pct,rm:rm,calc:calc,juntar:juntar,numReps:numReps,numRir:numRir};
+  // ── FÓRMULA DE CARGA DE LA SESIÓN (acordada con Carlos, dic 2026) ──
+  // Carga del bloque (UA) = minutos × RPE del bloque × factor del tipo de bloque
+  //  · RPE de cada ejercicio: el escrito a mano manda; si no, 10 − RIR; si no, se saca de % del máximo + reps
+  //    (tabla RTS: reps al fallo con ese % − reps hechas = RIR).
+  //  · Factor por tipo de bloque (movilidad no cuenta).
+  // Volumen relativo (solo fuerza/potencia): series × reps × % del máximo / 100.
+  var FACTOR_BLOQUE={'vuelta-calma':0,movilidad:0,activacion:0.5,desplazamientos:0.7,especifico:0.8,fuerza:1,potencia:1,pliometria:1,'pot-resistida':1,resistencia:1};
+  function factorBloque(tipo){tipo=String(tipo||'').split('::')[0];return FACTOR_BLOQUE.hasOwnProperty(tipo)?FACTOR_BLOQUE[tipo]:1;}
+  // % del máximo → repeticiones al fallo (inverso de la tabla)
+  function repsAlFallo(p){if(!(p>0))return null;if(p>=100)return 1;for(var r=1;r<20;r++){if(p<=PCT[r]&&p>=PCT[r+1])return r+(PCT[r]-p)/(PCT[r]-PCT[r+1]);}return 20;}
+  function pctEj(ex){
+    var rirV=pv(ex,'rir'),repsV=pv(ex,'reps')||(ex&&ex.reps)||'';
+    if(String(rirV).trim()!==''){var q=pct(repsV,rirV);if(q)return q;}
+    return numPct(pv(ex,'pct_rm')||pvDif(ex));
+  }
+  function rpeEjercicio(ex){
+    var r=parseFloat(String(pv(ex,'rpe')).replace(',','.'));if(r>0)return Math.min(10,r);
+    var q=numRir(pv(ex,'rir'));if(q!=null)return Math.max(1,Math.min(10,10-q));
+    var p=pctEj(ex),reps=numReps(pv(ex,'reps')||(ex&&ex.reps));
+    if(p&&reps){var f=repsAlFallo(p);if(f!=null){var rir=Math.max(0,f-reps);return Math.max(1,Math.min(10,Math.round((10-rir)*10)/10));}}
+    return null;
+  }
+  function volumenRelativo(ex){
+    var p=pctEj(ex),se=parseInt(pv(ex,'series')||(ex&&ex.sets),10)||0,re=numReps(pv(ex,'reps')||(ex&&ex.reps))||0;
+    return (p&&se&&re)?se*re*p/100:0;
+  }
+  root.CARGA={esDif:esDif,pct:pct,rm:rm,calc:calc,juntar:juntar,numReps:numReps,numRir:numRir,factorBloque:factorBloque,FACTOR_BLOQUE:FACTOR_BLOQUE,rpeEjercicio:rpeEjercicio,volumenRelativo:volumenRelativo,repsAlFallo:repsAlFallo,pctEj:pctEj};
   if(typeof module!=='undefined')module.exports=root.CARGA;
 })(typeof window!=='undefined'?window:this);
