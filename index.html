@@ -8947,58 +8947,8 @@ function computeMuscleLoadTemplate(tpl,metodo){
 }
 // Añade una página al PDF con la ilustración de carga muscular + leyenda de barras. No hace nada si no hay datos.
 async function addMuscleReportPageToDoc(doc,zoneLoads,metodo){
-  var hasAny=Object.keys(zoneLoads).some(function(k){return zoneLoads[k]>0;});
-  if(!hasAny) return;
-  var W=210,H=297,M=15;
-  var INK=[20,23,31],INK_SOFT=[107,112,121],INK_FAINT=[163,167,174],CARD_LINE=[230,231,226];
-  var maxVal=Math.max(1,Object.values(zoneLoads).reduce(function(a,b){return Math.max(a,b);},0));
-  var imgDataUrl=await renderMuscleSVGDataURL(zoneLoads,maxVal);
-
-  doc.addPage();
-  var y=M;
-  doc.setFont('helvetica','bold');doc.setFontSize(15);doc.setTextColor(INK[0],INK[1],INK[2]);
-  doc.text('Carga muscular de la sesión',M,y+6);
-  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(INK_SOFT[0],INK_SOFT[1],INK_SOFT[2]);
-  doc.text(metodo==='series'?'Criterio: nº de series efectivas por grupo muscular':'Criterio: tonelaje (series × reps × kg) con reparto principal/secundario',M,y+12);
-  y+=20;
-
-  var imgW=95,imgH=95;
-  if(imgDataUrl){
-    try{
-      var props=doc.getImageProperties(imgDataUrl);
-      imgH=imgW*(props.height/props.width);
-      doc.setFillColor(36,36,36);
-      doc.roundedRect(M,y,imgW,imgH,4,4,'F');
-      doc.addImage(imgDataUrl,'PNG',M,y,imgW,imgH);
-    }catch(e){console.warn('muscle report image error:',e);}
-  }
-
-  var entries=Object.keys(zoneLoads).map(function(z){return {zone:z,label:MUSCLE_ZONE_LABELS[z]||z,val:zoneLoads[z]};});
-  entries.sort(function(a,b){return b.val-a.val;});
-  var lx=M+imgW+10, lw=W-2*M-imgW-10, ly=y+2;
-  doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(INK_FAINT[0],INK_FAINT[1],INK_FAINT[2]);
-  doc.text('CARGA POR GRUPO MUSCULAR',lx,ly);
-  ly+=8;
-  entries.forEach(function(e){
-    var pct=Math.max(0.04,e.val/maxVal);
-    var col=hexToRgb('#'+muscleHeatColorHex(e.val/maxVal));
-    var valTxt=metodo==='series'?Math.round(e.val)+' series':Math.round(e.val)+' kg·rep';
-    doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(INK[0],INK[1],INK[2]);
-    doc.text(e.label,lx,ly);
-    doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(INK_SOFT[0],INK_SOFT[1],INK_SOFT[2]);
-    doc.text(valTxt,lx+lw-doc.getTextWidth(valTxt),ly);
-    doc.setFillColor(238,239,241);
-    doc.roundedRect(lx,ly+2,lw,3,1.5,1.5,'F');
-    doc.setFillColor(col.r,col.g,col.b);
-    doc.roundedRect(lx,ly+2,Math.max(3,lw*pct),3,1.5,1.5,'F');
-    ly+=11;
-  });
-
-  y+=Math.max(imgH,ly-y)+8;
-  doc.setDrawColor(CARD_LINE[0],CARD_LINE[1],CARD_LINE[2]);doc.setLineWidth(0.3);
-  doc.line(M,H-14,W-M,H-14);
-  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(INK_FAINT[0],INK_FAINT[1],INK_FAINT[2]);
-  doc.text(TRAINER_BRAND+'  ·  '+TRAINER_EMAIL,M,H-9);
+  // Infografía nueva (pdf-fichas.js): reparto por regiones, los más trabajados y mapa de tarjetas por músculo
+  window.pdfMusculosPagina(doc,zoneLoads,{metodo:metodo,labels:MUSCLE_ZONE_LABELS});
 }
 // Versión hex del degradado de calor (para usar con hexToRgb en el PDF)
 function muscleHeatColorHex(t){
