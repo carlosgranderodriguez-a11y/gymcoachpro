@@ -658,7 +658,9 @@ var DEFAULT_BLOQUES=[
   {id:'resistencia',   name:'Resistencia',         color:'#06b6d4'},
   {id:'vuelta-calma',  name:'Vuelta a la Calma',   color:'#4ade80'}
 ];
-var BLOQUES=DEFAULT_BLOQUES;
+// Colores oficiales de los bloques (los mismos que el PDF y el panel; ver pdf-fichas.js)
+function canonColores(l){return (l||[]).map(function(b){var c=window.colorBloqueTipo&&window.colorBloqueTipo(b.id);return c?Object.assign({},b,{color:c}):b;});}
+var BLOQUES=canonColores(DEFAULT_BLOQUES);
 
 async function api(p){var qs=Object.keys(p).map(function(k){return k+'='+encodeURIComponent(p[k]);}).join('&');return(await fetch(API+'?'+qs)).json();}
 async function apiPost(b){return(await fetch(API,{method:'POST',body:JSON.stringify(b)})).json();}
@@ -758,7 +760,7 @@ function semCacheCargar(){
   try{
     var c=JSON.parse(localStorage.getItem(semCacheKey())||'null');if(!c||!c.t)return 0;
     FUERZA_SESIONES=c.F||[];RES_SESIONES=c.R||[];REGISTROS=c.G||[];EJERCICIOS_DB=c.E||{};WELLNESS=c.W||[];PLAN_EXTERNO=c.P||[];EVENTOS=c.V||[];
-    if(c.D)EV_DEPORTE=c.D;if(c.B&&c.B.length)BLOQUES=c.B;if(c.A&&c.A.length)ACT_TIPOS=c.A;CONFIG_ALL=c.C||{};
+    if(c.D)EV_DEPORTE=c.D;if(c.B&&c.B.length)BLOQUES=canonColores(c.B);if(c.A&&c.A.length)ACT_TIPOS=c.A;CONFIG_ALL=c.C||{};
     return c.t;
   }catch(e){return 0;}
 }
@@ -768,6 +770,7 @@ function semAplicarConfig(rC){
     BLOQUES=rC.config.bloques_ejercicio.slice();
     // Solo para mostrar nombre y color: si falta algún bloque base (p. ej. Desplazamientos), se usa el de por defecto
     DEFAULT_BLOQUES.forEach(function(d){if(!BLOQUES.some(function(b){return b.id===d.id;}))BLOQUES.push(d);});
+    BLOQUES=canonColores(BLOQUES);
   }
   if(rC.config.tipos_actividad&&rC.config.tipos_actividad.length) ACT_TIPOS=rC.config.tipos_actividad;
   CONFIG_ALL=rC.config||{};
@@ -1947,7 +1950,7 @@ async function descargarPdfSesion(){
   var logo=await apdfImg(APDF_LOGO,200);
   var grupos=[],gk={};
   exs.forEach(function(ex,i){var b=ex.bloque||'otros',k=b+'::'+(ex.bloqueInstancia||'');
-    if(!gk[k]){var bd=BLOQUES.find(function(x){return x.id===b;})||{name:b};gk[k]={nombre:ex.bloqueNombre||bd.name,color:bd.color||'#8a8f98',filas:[]};grupos.push(gk[k]);}
+    if(!gk[k]){var bd=BLOQUES.find(function(x){return x.id===b;})||{name:b};gk[k]={tipo:b,nombre:ex.bloqueNombre||bd.name,color:bd.color||'#8a8f98',filas:[]};grupos.push(gk[k]);}
     var db=EJERCICIOS_DB[ex.id]||{};
     gk[k].filas.push({nombre:db.nombre||String(ex.id||'').replace(/[-_]+/g,' '),img:db.imagen?imgs[db.imagen]:null,ex:ex,reg:regEx[i],unilateral:/^s/i.test(String(db.unilateral||'').trim())});});
   var hechos=regEx.filter(function(e){return e&&e.sets&&e.sets.some(function(x){return x&&(x.reps||x.load||x.tiempo||x.distancia);});}).length;

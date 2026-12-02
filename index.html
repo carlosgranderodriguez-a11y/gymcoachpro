@@ -2126,7 +2126,11 @@ function asegurarBloquesNuevos(){
     apiPost({action:'saveConfig',key:b.marca,value:true}).catch(function(){});
   });
 }
-function getBloques(){return (DB.config.bloques_ejercicio&&DB.config.bloques_ejercicio.length)?DB.config.bloques_ejercicio:DEFAULT_BLOQUES;}
+function getBloques(){
+  var l=(DB.config.bloques_ejercicio&&DB.config.bloques_ejercicio.length)?DB.config.bloques_ejercicio:DEFAULT_BLOQUES;
+  // Los bloques estándar usan siempre los colores oficiales (los mismos que el PDF); los bloques propios conservan el suyo
+  return l.map(function(b){var c=window.colorBloqueTipo&&window.colorBloqueTipo(b.id);return c?Object.assign({},b,{color:c}):b;});
+}
 async function persistBloques(list){
   try{
     var r=await apiPost({action:'saveConfig',key:'bloques_ejercicio',value:list});
@@ -5122,7 +5126,10 @@ function baseTipoName(bloqueId){
   return found?found.name:tipoDeBloqueKey(bloqueId);
 }
 function resolveBloqueMeta(bloqueId, container){
-  if(container&&container.bloqueMeta&&container.bloqueMeta[bloqueId])return container.bloqueMeta[bloqueId];
+  if(container&&container.bloqueMeta&&container.bloqueMeta[bloqueId]){
+    var mm=container.bloqueMeta[bloqueId],cc=window.colorBloqueTipo&&window.colorBloqueTipo(tipoDeBloqueKey(bloqueId));
+    return cc?{name:mm.name,color:cc}:mm;
+  }
   var found=getBloques().find(function(b){return b.id===tipoDeBloqueKey(bloqueId);});
   if(found)return {name:found.name,color:found.color};
   return {name:tipoDeBloqueKey(bloqueId),color:'#a3a3a3'};
@@ -6040,7 +6047,7 @@ function psCeldaHtml(wi,di,compacto){
   if(!ses)return '<div'+dz+' style="min-height:'+(compacto?'34':'64')+'px;border:1px dashed var(--border);border-radius:8px;opacity:.45;font-size:10px;display:flex;align-items:center;justify-content:center;color:var(--text-muted)">—</div>';
   var bls=Object.keys(ses.bloques||{}),tot=bls.reduce(function(a,b){return a+(ses.bloques[b]||[]).length;},0);
   var col=psColFase(wi);
-  var chips=compacto?'':'<div style="display:flex;gap:3px;flex-wrap:wrap;margin-top:5px">'+bls.map(function(b){var m=(ses.bloqueMeta||{})[b]||{},bt=getBloques().find(function(x){return x.id===tipoDeBloqueKey(b);})||{color:'#aaa'};return '<span title="'+escAttr(m.name||bt.name||b)+'" style="width:9px;height:9px;border-radius:50%;background:'+(m.color||bt.color)+'"></span>';}).join('')+'</div>';
+  var chips=compacto?'':'<div style="display:flex;gap:3px;flex-wrap:wrap;margin-top:5px">'+bls.map(function(b){var m=(ses.bloqueMeta||{})[b]||{},bt=getBloques().find(function(x){return x.id===tipoDeBloqueKey(b);})||{color:'#aaa'};return '<span title="'+escAttr(m.name||bt.name||b)+'" style="width:9px;height:9px;border-radius:50%;background:'+((window.colorBloqueTipo&&window.colorBloqueTipo(b))||m.color||bt.color)+'"></span>';}).join('')+'</div>';
   return '<div'+dz+' draggable="true" ondragstart="psDragStart(event,'+wi+','+dk+')" ondragend="psDragEnd(event)" onclick="psWeek='+wi+';psVista=\'semana\';renderProgramaBoard()" style="cursor:grab;border:1px solid var(--border);border-left:4px solid '+col+';border-radius:8px;padding:'+(compacto?'4px 6px':'8px 10px')+';background:var(--surface);min-width:0" title="'+escAttr(ses.nombre||'')+'">'
     +'<div style="font-size:'+(compacto?'10':'12')+'px;font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;'+(compacto?'white-space:nowrap':'display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical')+'">'+escapeHtml((ses.nombre||'Sesión').replace(/^Pubis /,''))+'</div>'
     +(compacto?(psFechaISO(wi,dk)?'<div style="font-size:9px;color:var(--text-muted)">'+psFechaCorta(psFechaISO(wi,dk))+'</div>':''):'<div style="font-size:11px;color:var(--text-muted);margin-top:2px">'+(psFechaISO(wi,dk)?'<i class=gi-cal></i> '+psFechaCorta(psFechaISO(wi,dk))+' · ':'')+tot+' ejercicios</div>'+chips)+'</div>';
@@ -8296,7 +8303,7 @@ async function buildFichasPDFDoc(d,imgCache,opts,muscleFn){
     marca:TRAINER_BRAND,pie:TRAINER_BRAND+'  ·  '+TRAINER_EMAIL,logo:LOGO_BASE64,
     resumen:opts.showSummary!==false?d.resumen:null,comentarios:opts.showExec!==false?d.comentarios:'',
     opts:{cols:opts.maxCols||3,imgH:opts.imgSize||'grande',dens:opts.density||'normal',notas:opts.showNotes!==false,hecho:opts.showExec!==false},
-    grupos:d.grupos.map(function(g){return {nombre:g.nombre,color:g.color,filas:g.filas.map(function(f){
+    grupos:d.grupos.map(function(g){return {tipo:g.tipo||g.bid,nombre:g.nombre,color:g.color,filas:g.filas.map(function(f){
       var db=DB.ejercicios[f.ex.id]||{};
       return {nombre:pdfNombreEj(f.ex),img:db.imagen?imgCache[db.imagen]:null,ex:f.ex,reg:f.reg,unilateral:exUnilateral(f.ex)};
     })};})
@@ -8574,7 +8581,7 @@ async function buildSesionPDFDoc(ses,registro,imgCache,opts){
     var gr={},orden=[];
     (ses.ejercicios||[]).forEach(function(ex,i){
       var bid=ex.bloque||'otros',key=bid+'::'+(ex.bloqueInstancia||'');
-      if(!gr[key]){var bDef=getBloques().find(function(b){return b.id===bid;})||{name:bid,color:'#999'};gr[key]={bid:bid,nombre:ex.bloqueNombre||bDef.name,color:bDef.color,filas:[]};orden.push(key);}
+      if(!gr[key]){var bDef=getBloques().find(function(b){return b.id===bid;})||{name:bid,color:'#999'};gr[key]={bid:bid,tipo:bid,nombre:ex.bloqueNombre||bDef.name,color:bDef.color,filas:[]};orden.push(key);}
       gr[key].filas.push({ex:ex,reg:regD[ex._origIdx!==undefined?ex._origIdx:i]});
     });
     var bo=opts.blockOrder||[];
@@ -9110,7 +9117,7 @@ async function buildTemplatePDFDoc(tpl,imgCache,opts){
   if(opts.formato!=='tarjetas'){
     var ids=(opts.blockOrder&&opts.blockOrder.length?opts.blockOrder:[]).filter(function(k){return tpl.bloques[k];});
     Object.keys(tpl.bloques).forEach(function(k){if(ids.indexOf(k)<0)ids.push(k);});
-    var grupos=ids.map(function(bid){var m=resolveBloqueMeta(bid,tpl);return {nombre:m.name,color:m.color,filas:(tpl.bloques[bid]||[]).map(function(ex){return {ex:ex};})};});
+    var grupos=ids.map(function(bid){var m=resolveBloqueMeta(bid,tpl);return {tipo:tipoDeBloqueKey(bid),nombre:m.name,color:m.color,filas:(tpl.bloques[bid]||[]).map(function(ex){return {ex:ex};})};});
     var nEj=grupos.reduce(function(a,g){return a+g.filas.length;},0);
     if(opts.formato==='fichas'){
       return buildFichasPDFDoc({titulo:tpl.name||'Plantilla',atleta:tpl._pdfSub||'',fecha:nEj+' ejercicios',estado:'plantilla',estadoTxt:tpl._pdfEstado?String(tpl._pdfEstado).toUpperCase():'',grupos:grupos},imgCache,opts,function(){return computeMuscleLoadTemplate(tpl,opts.muscleMetodo||'tonelaje');});

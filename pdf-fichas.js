@@ -483,7 +483,11 @@
   PALETAS.pastel_lavanda={activacion:'#E6D5F0',desplazamientos:'#F5E3C3',fuerza:'#B5B9E8',potencia:'#F0C4CF',pliometria:'#C9E4DE',potenciaresistida:'#D9CBB8',resistencia:'#BFD9EE',vueltaalacalma:'#E3E3E3',_:['#B5B9E8','#E6D5F0','#BFD9EE','#F0C4CF','#C9E4DE','#F5E3C3']};
   PALETAS.calida1={activacion:'#F2D27A',desplazamientos:'#E9C46A',fuerza:'#C2553D',potencia:'#E07A3F',pliometria:'#E9A46A',potenciaresistida:'#B5654A',resistencia:'#6FA39A',vueltaalacalma:'#9DBFA8',_:['#C2553D','#F2D27A','#6FA39A','#E07A3F','#E9A46A','#9DBFA8']};
   PALETAS.calida2={activacion:'#F2D27A',desplazamientos:'#E9C46A',fuerza:'#6FA39A',potencia:'#C2553D',pliometria:'#E9A46A',potenciaresistida:'#E07A3F',resistencia:'#8FB8AE',vueltaalacalma:'#C9D9B8',_:['#6FA39A','#F2D27A','#C2553D','#E9A46A','#E07A3F','#8FB8AE']};
-  PALETAS.calida3={activacion:'#7FA99B',desplazamientos:'#EBC86A',fuerza:'#E07A3F',potencia:'#C2553D',pliometria:'#EBC86A',potenciaresistida:'#B5654A',resistencia:'#5E8F80',vueltaalacalma:'#A9C4B5',_:['#E07A3F','#7FA99B','#C2553D','#EBC86A','#5E8F80','#A9C4B5']};
+  // Colores oficiales de los bloques (paleta «opción 3» elegida por Carlos, dic 2026). Los usan el PDF, el panel y la app del atleta.
+  // Desplazamientos (ocre oscuro) y Pliometría (amarillo claro) van separados a propósito.
+  window.COLORES_BLOQUE={activacion:'#7FA99B',desplazamientos:'#C8952F',fuerza:'#E07A3F',especifico:'#9C7A5B',potencia:'#C2553D',pliometria:'#F0D27A','pot-resistida':'#B5654A',resistencia:'#5E8F80','vuelta-calma':'#A9C4B5'};
+  window.colorBloqueTipo=function(tipo){tipo=String(tipo||'').split('::')[0];return window.COLORES_BLOQUE[tipo]||null;};
+  PALETAS.calida3={activacion:'#7FA99B',desplazamientos:'#C8952F',fuerza:'#E07A3F',potencia:'#C2553D',pliometria:'#F0D27A',potenciaresistida:'#B5654A',resistencia:'#5E8F80',vueltaalacalma:'#A9C4B5',trabajoespecifico:'#9C7A5B',especifico:'#9C7A5B',_:['#E07A3F','#7FA99B','#C2553D','#F0D27A','#5E8F80','#A9C4B5']};
   PALETAS.calida4={activacion:'#F4DC8C',desplazamientos:'#B9CF8E',fuerza:'#D9694A',potencia:'#EE9B5A',pliometria:'#F2BE7A',potenciaresistida:'#C98A6B',resistencia:'#7BAE9F',vueltaalacalma:'#C2D6C4',_:['#D9694A','#F4DC8C','#7BAE9F','#EE9B5A','#F2BE7A','#B9CF8E']};
   PALETAS.calida5={activacion:'#E8C35A',desplazamientos:'#D4C07A',fuerza:'#B84A3A',potencia:'#D9822B',pliometria:'#F0B35E',potenciaresistida:'#9C5B3F',resistencia:'#7D9B6A',vueltaalacalma:'#B9C4A0',_:['#B84A3A','#E8C35A','#7D9B6A','#D9822B','#F0B35E','#D4C07A']};
   PALETAS.calida6={activacion:'#F6E3A1',desplazamientos:'#A8CBB7',fuerza:'#E3735E',potencia:'#F2A65A',pliometria:'#F7C873',potenciaresistida:'#D58C6E',resistencia:'#5FA38E',vueltaalacalma:'#CFE0D3',_:['#E3735E','#F6E3A1','#5FA38E','#F2A65A','#F7C873','#A8CBB7']};
@@ -494,7 +498,7 @@
     var P=PALETAS[nombre];
     (d.grupos||[]).forEach(function(g,i){
       if(g._colOrig==null)g._colOrig=g.color;
-      if(P){var k=claveBloque(g.nombre),c=P[k];
+      if(P){var k=claveBloque(g.nombre),c=(nombre==='calida3'&&g.tipo&&window.colorBloqueTipo(g.tipo))||P[k];
         if(!c)Object.keys(P).forEach(function(kk){if(!c&&kk!=='_'&&k.indexOf(kk)===0)c=P[kk];});
         g.color=c||P._[i%P._.length];
       }else{var col=hex(g._colOrig);if(lum(col)>0.7)col=dark(col,0.18);else if(lum(col)>0.6)col=dark(col,0.08);
