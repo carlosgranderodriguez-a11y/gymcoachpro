@@ -5501,8 +5501,23 @@ function newPrograma(){
 function selectPrograma(i){
   if(isDirtyPrograma&&!confirm('Hay cambios sin guardar. ¿Continuar?'))return false;
   peVolverA=null;var _pv=document.getElementById('pe-volver');if(_pv)_pv.style.display='none';
-  currentPrograma=JSON.parse(JSON.stringify(DB.programas[i]));isDirtyPrograma=false;psWeek=0;psOpen={};psExOpen={};
+  currentPrograma=JSON.parse(JSON.stringify(DB.programas[i]));isDirtyPrograma=false;psOpen={};psExOpen={};
+  psWeek=psSemanaActualIdx();
   renderProgramaList();showProgramaEditor();
+  // Bajar hasta el planificador para que se vea que el plan ya está abierto
+  setTimeout(function(){try{document.getElementById('pe-content').scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}},60);
+}
+// Semana del plan que corresponde a HOY según la fecha de inicio del atleta (si el plan está asignado).
+// Si hay varios atletas, se usa el que está seleccionado o, si no, el primero con el plan en curso.
+function psSemanaActualIdx(){
+  if(!currentPrograma)return 0;
+  var l=psCalAtletas(),n=(currentPrograma.weeks||[]).length||1;if(!l.length)return 0;
+  var hoy=fechaLocalISO();
+  function act(a){return Math.floor((new Date(hoy+'T12:00:00')-new Date(a.inicio+'T12:00:00'))/864e5/7)+1;}
+  var sel=l.find(function(a){return a.nombre===PS_CAL_ATLETA;});
+  if(!sel){sel=l.find(function(a){var k=act(a);return k>=1&&k<=n;})||l[0];PS_CAL_ATLETA=sel.nombre;}
+  var k=act(sel);
+  return k<1?0:Math.min(k,n)-1;
 }
 // Selector «empezar en la semana N» de la asignación
 function peFillSemanas(){
@@ -6059,7 +6074,8 @@ function renderProgramaBoard(){
   var n=currentPrograma.weeks.length;
   if(psWeek>=n)psWeek=n-1;if(psWeek<0)psWeek=0;
   var week=currentPrograma.weeks[psWeek];if(!week.dias)week.dias={};
-  var opts='';for(var i=0;i<n;i++)opts+='<option value="'+i+'"'+(i===psWeek?' selected':'')+'>Semana '+(i+1)+' de '+n+(psRangoSemana(i)?' · '+psRangoSemana(i):'')+(psFaseDe(currentPrograma.weeks[i])?' · '+psFaseDe(currentPrograma.weeks[i]):'')+'</option>';
+  var psActIdx=(function(){var a=psCalSel();if(!a)return -1;var k=Math.floor((new Date(fechaLocalISO()+'T12:00:00')-new Date(a.inicio+'T12:00:00'))/864e5/7)+1;return k>=1&&k<=n?k-1:-1;})();
+  var opts='';for(var i=0;i<n;i++)opts+='<option value="'+i+'"'+(i===psWeek?' selected':'')+'>'+(i===psActIdx?'● ':'')+'Semana '+(i+1)+' de '+n+(i===psActIdx?' (actual)':'')+(psRangoSemana(i)?' · '+psRangoSemana(i):'')+(psFaseDe(currentPrograma.weeks[i])?' · '+psFaseDe(currentPrograma.weeks[i]):'')+'</option>';
   if(psVista!=='semana'){c.innerHTML=psVistaTabs()+psFaseHtml()+psCalBarHtml()+psVistaGrid();return;}
   var h=psVistaTabs()+psFaseHtml()+'<div class="ps-toolbar">'
     +'<button class="btn btn-secondary btn-sm" onclick="psGoWeek('+(psWeek-1)+')"'+(psWeek===0?' disabled':'')+'>‹</button>'
