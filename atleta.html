@@ -659,7 +659,7 @@ var DEFAULT_BLOQUES=[
   {id:'vuelta-calma',  name:'Vuelta a la Calma',   color:'#4ade80'}
 ];
 // Colores oficiales de los bloques (los mismos que el PDF y el panel; ver pdf-fichas.js)
-function canonColores(l){return (l||[]).map(function(b){var c=window.colorBloqueTipo&&window.colorBloqueTipo(b.id);return c?Object.assign({},b,{color:c}):b;});}
+function canonColores(l){var L=['#8E7CC3','#4F86A6','#B07AA1','#6B8E4E','#D08C60','#7A8B99','#A2845E','#5C9EAD'];return (l||[]).map(function(b){var c=window.colorBloqueTipo&&window.colorBloqueTipo(b.id);if(!c&&(!b.color||/^#(a3a3a3|aaa|aaaaaa|999|999999|888|888888)$/i.test(b.color))){var h=0;String(b.id||'').split('').forEach(function(ch){h=(h*31+ch.charCodeAt(0))>>>0;});c=L[h%L.length];}return c?Object.assign({},b,{color:c}):b;});}
 var BLOQUES=canonColores(DEFAULT_BLOQUES);
 
 async function api(p){var qs=Object.keys(p).map(function(k){return k+'='+encodeURIComponent(p[k]);}).join('&');return(await fetch(API+'?'+qs)).json();}

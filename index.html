@@ -2129,7 +2129,10 @@ function asegurarBloquesNuevos(){
 function getBloques(){
   var l=(DB.config.bloques_ejercicio&&DB.config.bloques_ejercicio.length)?DB.config.bloques_ejercicio:DEFAULT_BLOQUES;
   // Los bloques estándar usan siempre los colores oficiales (los mismos que el PDF); los bloques propios conservan el suyo
-  return l.map(function(b){var c=window.colorBloqueTipo&&window.colorBloqueTipo(b.id);return c?Object.assign({},b,{color:c}):b;});
+  return l.map(function(b){var c=(window.colorBloqueTipo&&window.colorBloqueTipo(b.id))||(colorSinDefinir(b.color)?colorFijoBloque(b.id):null);return c?Object.assign({},b,{color:c}):b;});
+}
+// Color estable para un bloque sin color (siempre el mismo para el mismo bloque)
+function colorFijoBloque(id){var h=0;String(id||'').split('').forEach(function(ch){h=(h*31+ch.charCodeAt(0))>>>0;});var L=['#8E7CC3','#4F86A6','#B07AA1','#6B8E4E','#D08C60','#7A8B99','#A2845E','#5C9EAD'];return L[h%L.length];
 }
 async function persistBloques(list){
   try{
@@ -4881,9 +4884,16 @@ function openBloqueAjuste(){
   document.getElementById('ba-modal-title').textContent='Nuevo bloque';
   document.getElementById('btn-del-bloqueajuste').style.display='none';
   document.getElementById('ba-name').value='';
-  document.getElementById('ba-color').value='#a3a3a3';
+  document.getElementById('ba-color').value=colorLibreBloque();
   openModal('bloqueajuste');
 }
+// Todo bloque tiene color: a los nuevos se les da uno de la paleta que no esté en uso (se puede cambiar).
+var COLORES_BLOQUE_EXTRA=['#8E7CC3','#4F86A6','#B07AA1','#6B8E4E','#D08C60','#7A8B99','#A2845E','#5C9EAD'];
+function colorLibreBloque(excluirId){
+  var usados=getBloques().filter(function(b){return b.id!==excluirId;}).map(function(b){return String(b.color||'').toLowerCase();});
+  return COLORES_BLOQUE_EXTRA.find(function(c){return usados.indexOf(c.toLowerCase())<0;})||COLORES_BLOQUE_EXTRA[usados.length%COLORES_BLOQUE_EXTRA.length];
+}
+function colorSinDefinir(c){c=String(c||'').toLowerCase();return !c||c==='#a3a3a3'||c==='#aaaaaa'||c==='#aaa'||c==='#999'||c==='#999999'||c==='#888'||c==='#888888'||c==='#000000'||c==='#ffffff';}
 function openEditBloqueAjuste(id){
   var b=getBloques().find(function(x){return x.id===id;});
   if(!b) return;
@@ -4898,6 +4908,7 @@ async function saveBloqueAjuste(){
   var name=document.getElementById('ba-name').value.trim();
   var color=document.getElementById('ba-color').value;
   if(!name){toast('El nombre es obligatorio','err');return;}
+  if(colorSinDefinir(color))color=colorLibreBloque(editingBloqueId);
   var list=getBloques().slice();
   var newBloque={id:editingBloqueId||('custom-'+Date.now()),name:name,color:color};
   if(editingBloqueId){
@@ -5128,11 +5139,12 @@ function baseTipoName(bloqueId){
 function resolveBloqueMeta(bloqueId, container){
   if(container&&container.bloqueMeta&&container.bloqueMeta[bloqueId]){
     var mm=container.bloqueMeta[bloqueId],cc=window.colorBloqueTipo&&window.colorBloqueTipo(tipoDeBloqueKey(bloqueId));
+    if(!cc&&colorSinDefinir(mm.color)){var fb=getBloques().find(function(b){return b.id===tipoDeBloqueKey(bloqueId);});cc=fb?fb.color:colorFijoBloque(tipoDeBloqueKey(bloqueId));}
     return cc?{name:mm.name,color:cc}:mm;
   }
   var found=getBloques().find(function(b){return b.id===tipoDeBloqueKey(bloqueId);});
-  if(found)return {name:found.name,color:found.color};
-  return {name:tipoDeBloqueKey(bloqueId),color:'#a3a3a3'};
+  if(found)return {name:found.name,color:colorSinDefinir(found.color)?colorFijoBloque(found.id):found.color};
+  return {name:tipoDeBloqueKey(bloqueId),color:colorFijoBloque(tipoDeBloqueKey(bloqueId))};
 }
 function renameBloqueTemplate(bloqueId,value){
   if(!currentTemplate.bloqueMeta)currentTemplate.bloqueMeta={};
