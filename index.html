@@ -8078,7 +8078,22 @@ function flattenEditingSesionEjercicios(){
   return ejercicios;
 }
 // Resumen muscular en vivo mientras se edita la sesión (mismo motor que el informe y el PDF)
+function renderSesionCargaSummary(){
+  var host=document.getElementById('sesion-muscle-summary-wrap');if(!host||!window.CARGA)return;
+  var el=document.getElementById('sesion-carga-summary');
+  if(!el){el=document.createElement('div');el.id='sesion-carga-summary';el.style.cssText='margin-bottom:14px';host.insertBefore(el,host.firstChild);}
+  var c=CARGA.cargaSesion(flattenEditingSesionEjercicios(),function(ex){var db=DB.ejercicios[ex.id];return db?esEjercicioMovilidad(db):false;});
+  if(!c.bloques.length){el.innerHTML='';return;}
+  var defs=getBloques();
+  el.innerHTML='<div style="font-size:12px;font-weight:700;margin-bottom:8px">⚡ Carga prevista de la sesión</div>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">'
+    +'<div style="background:#c6ec4a;color:#14171f;border-radius:10px;padding:7px 12px"><b style="font-size:16px">'+c.bloques.length+'</b> <span style="font-size:11px">'+(c.bloques.length===1?'bloque':'bloques')+' · '+c.series+' series</span></div>'
+    +'<div style="background:#14171f;color:#c6ec4a;border-radius:10px;padding:7px 12px"><b style="font-size:16px">'+(c.ua||'—')+' UA</b> <span style="font-size:11px;color:#a0a6b0">'+(c.ua?'':'pon RPE, RIR o % para calcularla')+(c.vol?' · vol. '+String(c.vol).replace('.',','):'')+'</span></div></div>'
+    +'<div style="display:flex;gap:6px;flex-wrap:wrap">'+c.bloques.map(function(b){var d=defs.find(function(x){return x.id===b.tipo;})||{name:b.tipo,color:'#8E7CC3'};
+      return '<span style="border-left:4px solid '+d.color+';background:var(--surface2);border-radius:6px;padding:4px 8px;font-size:11.5px">'+escapeHtml(b.nombre||d.name)+' · '+b.series+' series'+(b.ua?' · <b>'+b.ua+' UA</b>':'')+(CARGA.factorBloque(b.tipo)!==1?' <span style="color:var(--text-muted)">×'+String(CARGA.factorBloque(b.tipo)).replace('.',',')+'</span>':'')+'</span>';}).join('')+'</div>';
+}
 function renderSesionMuscleSummary(){
+  try{renderSesionCargaSummary();}catch(e){}
   var wrap=document.getElementById('sesion-muscle-summary');
   if(!wrap)return;
   var zoneLoads=computeMuscleLoad({ejercicios:flattenEditingSesionEjercicios()},null,'tonelaje');

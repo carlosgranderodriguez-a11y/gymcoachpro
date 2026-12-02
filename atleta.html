@@ -381,6 +381,17 @@ html[data-tema="claro"] .day-card.today .day-head{background:rgba(163,230,53,.22
 .rl-hist{margin-top:10px;font-size:12px}.rl-hist div{display:grid;grid-template-columns:1.1fr 1fr .8fr .8fr;padding:5px 0;border-top:1px solid var(--border)}
 .rl-pie{margin-top:10px;font-size:11.5px;color:var(--text-dim)}.rl-pie a{color:var(--text-dim)}
 .rl-hint{font-size:11.5px;color:var(--accent);margin:-4px 0 10px}
+.rc-wrap{margin:10px 0 14px}
+.rc-top{display:flex;gap:8px;margin-bottom:8px}
+.rc-tile{flex:1;background:#14171f;color:#c6ec4a;border-radius:12px;padding:9px 12px;display:flex;flex-direction:column;gap:2px}
+.rc-tile b{font-size:18px;line-height:1.1}
+.rc-tile span{font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:#a0a6b0}
+.rc-tile.rc-lima{background:#c6ec4a;color:#14171f}.rc-tile.rc-lima span{color:#3c461e}
+.rc-bl{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px}
+.rc-b{background:var(--surface,#fff);border:1px solid var(--border,#e2e4df);border-top:4px solid #ccc;border-radius:10px;padding:7px 9px}
+.rc-bn{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-bv{font-size:14px;font-weight:700;margin:2px 0 4px}.rc-bv small{font-size:10px;font-weight:600;opacity:.7}
+.rc-bar{height:4px;border-radius:2px;background:rgba(0,0,0,.08);overflow:hidden}.rc-bar i{display:block;height:100%}
 </style>
 </head>
 <body>
@@ -1210,6 +1221,22 @@ function abrirDetalle(kind,id){
   showPage('detalle',null);
 }
 
+// Resumen de la sesión: nº de bloques, carga prevista (UA) y una ficha por bloque con su color y su carga
+function resumenCargaHtml(s){
+  if(!window.CARGA||!CARGA.cargaSesion)return '';
+  var c=CARGA.cargaSesion(s.ejercicios||[],function(ex){var db=EJERCICIOS_DB[ex.id]||{};var cat=String(db.categoria||'').toLowerCase();return cat==='movilidad'||String(db.patron||'').toUpperCase()==='MOV';});
+  if(!c.bloques.length)return '';
+  var nEj=(s.ejercicios||[]).length;
+  var h='<div class="rc-wrap"><div class="rc-top"><div class="rc-tile rc-lima"><b>'+c.bloques.length+'</b><span>'+(c.bloques.length===1?'bloque':'bloques')+' · '+nEj+' ej. · '+c.series+' series</span></div>';
+  if(c.ua)h+='<div class="rc-tile"><b>'+c.ua+' UA</b><span>carga prevista'+(c.vol?' · vol. '+String(c.vol).replace('.',','):'')+'</span></div>';
+  h+='</div><div class="rc-bl">';
+  var totS=c.series||1;
+  c.bloques.forEach(function(b){var def=BLOQUES.find(function(x){return x.id===b.tipo;})||{name:b.tipo,color:'#8E7CC3'};
+    var pct=Math.round(b.series/totS*100);
+    h+='<div class="rc-b" style="border-top-color:'+def.color+'"><div class="rc-bn">'+escHtmlRC(b.nombre||def.name)+'</div><div class="rc-bv">'+b.series+' <small>series</small>'+(b.ua?' · <b>'+b.ua+' UA</b>':'')+'</div><div class="rc-bar"><i style="width:'+pct+'%;background:'+def.color+'"></i></div></div>';});
+  return h+'</div></div>';
+}
+function escHtmlRC(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function renderDetalleFuerza(s,activo){
   var done=fuerzaCompletada(s.id);
   var fecha=new Date(s.fecha+'T12:00:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
@@ -1217,6 +1244,7 @@ function renderDetalleFuerza(s,activo){
   if(done)html+='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div class="done-badge">✅ Sesión completada</div><button onclick="descargarPdfSesion()" style="margin-bottom:12px;background:transparent;border:1px solid var(--border);color:var(--text);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer">📄 PDF con mis cargas</button></div>';
   html+='<div class="det-title cond">'+(s.nombre||'Sesión de fuerza')+'</div>';
   html+='<div class="det-sub">'+fecha+'</div>';
+  html+=resumenCargaHtml(s);
   html+='<div class="ex-tap-hint">👆 Toca un ejercicio para ver el vídeo y cómo se hace</div>';
   SES_DETALLE_EX=s.ejercicios||[];
   var bloques={};

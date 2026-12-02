@@ -92,13 +92,31 @@
     var r=parseFloat(String(pv(ex,'rpe')).replace(',','.'));if(r>0)return Math.min(10,r);
     var q=numRir(pv(ex,'rir'));if(q!=null)return Math.max(1,Math.min(10,10-q));
     var p=pctEj(ex),reps=numReps(pv(ex,'reps')||(ex&&ex.reps));
-    if(p&&reps){var f=repsAlFallo(p);if(f!=null){var rir=Math.max(0,f-reps);return Math.max(1,Math.min(10,Math.round((10-rir)*10)/10));}}
+    // con cargas ligeras y pocas reps (potencia) la tabla daría RPE muy bajos: mínimo 5, porque se ejecuta a máxima intención
+    if(p&&reps){var f=repsAlFallo(p);if(f!=null){var rir=Math.max(0,f-reps);return Math.max(5,Math.min(10,Math.round((10-rir)*10)/10));}}
     return null;
   }
   function volumenRelativo(ex){
     var p=pctEj(ex),se=parseInt(pv(ex,'series')||(ex&&ex.sets),10)||0,re=numReps(pv(ex,'reps')||(ex&&ex.reps))||0;
     return (p&&se&&re)?se*re*p/100:0;
   }
-  root.CARGA={esDif:esDif,pct:pct,rm:rm,calc:calc,juntar:juntar,numReps:numReps,numRir:numRir,factorBloque:factorBloque,FACTOR_BLOQUE:FACTOR_BLOQUE,rpeEjercicio:rpeEjercicio,volumenRelativo:volumenRelativo,repsAlFallo:repsAlFallo,pctEj:pctEj};
+  // Minutos estimados de un ejercicio (igual que el panel): duración, o series × (45 s + descanso)
+  function minutosEj(ex){var d=parseInt(pv(ex,'duracion'),10);if(d>0)return d;var se=parseInt(pv(ex,'series')||(ex&&ex.sets),10)||3,de=parseInt(pv(ex,'descanso')||(ex&&ex.rest),10)||90;return se*(45+de)/60;}
+  // Carga prevista de una sesión: {ua, vol, series, bloques:[{key,tipo,ua,series,ej}]}. esMov(ex) → true si es movilidad (no cuenta)
+  function cargaSesion(ejercicios,esMov){
+    var map={},orden=[],out={ua:0,vol:0,series:0,bloques:[]};
+    (ejercicios||[]).forEach(function(ex){
+      var tipo=String(ex.bloque||'fuerza').split('::')[0],key=tipo+(ex.bloqueInstancia?'::'+ex.bloqueInstancia:'');
+      if(!map[key]){map[key]={key:key,tipo:tipo,nombre:ex.bloqueNombre||'',ua:0,series:0,ej:0,conIntensidad:false};orden.push(key);}
+      var b=map[key];b.ej++;var se=parseInt(pv(ex,'series')||(ex&&ex.sets),10)||0;b.series+=se;out.series+=se;
+      if(esMov&&esMov(ex))return;
+      var f=factorBloque(tipo),rpe=rpeEjercicio(ex);
+      if(rpe&&f>0){b.ua+=minutosEj(ex)*rpe*f;b.conIntensidad=true;}
+      if(f>0)out.vol+=volumenRelativo(ex);
+    });
+    orden.forEach(function(k){var b=map[k];b.ua=Math.round(b.ua);out.ua+=b.ua;out.bloques.push(b);});
+    out.vol=Math.round(out.vol*10)/10;return out;
+  }
+  root.CARGA={esDif:esDif,pct:pct,rm:rm,calc:calc,juntar:juntar,numReps:numReps,numRir:numRir,factorBloque:factorBloque,FACTOR_BLOQUE:FACTOR_BLOQUE,rpeEjercicio:rpeEjercicio,volumenRelativo:volumenRelativo,repsAlFallo:repsAlFallo,pctEj:pctEj,minutosEj:minutosEj,cargaSesion:cargaSesion};
   if(typeof module!=='undefined')module.exports=root.CARGA;
 })(typeof window!=='undefined'?window:this);
