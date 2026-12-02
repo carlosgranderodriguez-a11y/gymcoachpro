@@ -1939,6 +1939,7 @@ function aplicarCodigoAcceso(){
           <div class="form-group">
             <label>Formato</label>
             <select id="pdfopt-formato" onchange="refreshPdfPreview()">
+              <option value="fichas">Fichas (tarjetas con chips)</option>
               <option value="resumen">Resumen (tabla compacta)</option>
               <option value="tarjetas">Tarjetas grandes</option>
             </select>
@@ -2040,6 +2041,7 @@ function aplicarCodigoAcceso(){
 <script src="partidos.js"></script>
 <script src="mclab.js"></script>
 <script src="carga.js"></script>
+<script src="pdf-fichas.js"></script>
 <script src="carrera.js"></script>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbzqXBcIAhrrXHXs2u1_jk8137QI17VxC_IKA3z15cm4ZKwlkTYFbB96zjKpoxk07B4yUA/exec';
@@ -8229,7 +8231,7 @@ async function preloadExerciseImages(ejercicios){
     try{
       var raw=await fetchDriveImageBase64(db.imagen);
       if(!raw){ failed.push(db.nombre+' (no se pudo descargar desde Drive)'); return; }
-      cache[db.imagen]=await dataUrlToCompressedJpeg(raw,500,0.82);
+      cache[db.imagen]=await dataUrlToCompressedJpeg(raw,700,0.85);
     }catch(e){
       console.warn('PDF img error:',db.imagen,e);
       failed.push(db.nombre+' (formato no compatible)');
@@ -8259,12 +8261,34 @@ var PDF_IMG_SIZE = {
   pequeno: {single:18, grid:16},
   oculta:  {single:0,  grid:0}
 };
-var DEFAULT_PDF_OPTS = {formato:'resumen', imgSize:'grande', density:'normal', maxCols:3, showNotes:true, showExec:true, showSummary:true, showMuscleReport:true};
+var DEFAULT_PDF_OPTS = {formato:'fichas', imgSize:'grande', density:'normal', maxCols:3, showNotes:true, showExec:true, showSummary:true, showMuscleReport:true};
 function loadSavedPdfOpts(){
-  try{ return Object.assign({},DEFAULT_PDF_OPTS,JSON.parse(localStorage.getItem('gc_pdf_opts')||'{}')); }
+  try{
+    var sv=JSON.parse(localStorage.getItem('gc_pdf_opts')||'{}');
+    // Dic 2026: el formato por defecto pasa a «Fichas». Quien tenía guardado el de tabla lo recibe una vez.
+    if(!sv.fichasV1){sv.formato='fichas';sv.fichasV1=1;try{localStorage.setItem('gc_pdf_opts',JSON.stringify(sv));}catch(e){}}
+    return Object.assign({},DEFAULT_PDF_OPTS,sv);
+  }
   catch(e){ return Object.assign({},DEFAULT_PDF_OPTS); }
 }
-function savePdfOpts(opts){ try{ localStorage.setItem('gc_pdf_opts',JSON.stringify(opts)); }catch(e){} }
+function savePdfOpts(opts){ try{ opts=Object.assign({},opts,{fichasV1:1}); localStorage.setItem('gc_pdf_opts',JSON.stringify(opts)); }catch(e){} }
+// ── PDF EN FORMATO FICHAS (tarjetas con ilustración grande y chips) — ver pdf-fichas.js ──
+// d = {titulo, atleta, fecha, estado, resumen, comentarios, grupos:[{nombre,color,filas:[{ex,reg}]}]}
+async function buildFichasPDFDoc(d,imgCache,opts,muscleFn){
+  var doc=window.pdfFichasDoc({
+    titulo:d.titulo,atleta:d.atleta,fecha:d.fecha,estado:d.estado,estadoTxt:d.estadoTxt,
+    marca:TRAINER_BRAND,pie:TRAINER_BRAND+'  ·  '+TRAINER_EMAIL,logo:LOGO_BASE64,
+    resumen:opts.showSummary!==false?d.resumen:null,comentarios:opts.showExec!==false?d.comentarios:'',
+    opts:{cols:opts.maxCols||3,imgH:opts.imgSize||'grande',notas:opts.showNotes!==false,hecho:opts.showExec!==false},
+    grupos:d.grupos.map(function(g){return {nombre:g.nombre,color:g.color,filas:g.filas.map(function(f){
+      var db=DB.ejercicios[f.ex.id]||{};
+      return {nombre:pdfNombreEj(f.ex),img:db.imagen?imgCache[db.imagen]:null,ex:f.ex,reg:f.reg,unilateral:exUnilateral(f.ex)};
+    })};})
+  });
+  if(opts.showMuscleReport!==false&&muscleFn){await addMuscleReportPageToDoc(doc,muscleFn(),opts.muscleMetodo||'tonelaje');}
+  doc._fichasPie();
+  return doc;
+}
 
 function measureMetric(doc,label,value,dens){
   doc.setFont('helvetica','bold');doc.setFontSize(dens.metricSize);
@@ -8540,6 +8564,13 @@ async function buildSesionPDFDoc(ses,registro,imgCache,opts){
     var bo=opts.blockOrder||[];
     orden.sort(function(a,b){var ia=bo.indexOf(gr[a].bid),ib=bo.indexOf(gr[b].bid);return (ia<0?99:ia)-(ib<0?99:ib);});
     var fecha=new Date(ses.fecha+'T12:00:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+    if(opts.formato==='fichas'){
+      var rd=(registro&&registro.datos)||{},tot=(ses.ejercicios||[]).length;
+      var hechos=regD.filter(function(r){return r&&r.sets&&r.sets.some(function(x){return x&&(x.reps||x.load||x.tiempo||x.distancia);});}).length;
+      var res=registro?[{v:rd.rpe||'—',l:'RPE sesión'},{v:rd.duracion?rd.duracion+' min':'—',l:'Duración'},{v:hechos+' / '+tot,l:'Ejercicios hechos'}]:null;
+      var fechaL=new Date(ses.fecha+'T12:00:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+      return buildFichasPDFDoc({titulo:ses.nombre,atleta:ses.atleta,fecha:fechaL,estado:registro?'completada':'planificada',resumen:res,comentarios:rd.notas||'',grupos:orden.map(function(k){return gr[k];})},imgCache,opts,function(){return computeMuscleLoad(ses,registro,opts.muscleMetodo||'tonelaje');});
+    }
     return buildResumenPDFDoc({titulo:ses.nombre,sub:ses.atleta+' · '+fecha,estado:registro?'Realizada':'Entreno',grupos:orden.map(function(k){return gr[k];})},imgCache,opts,function(){return computeMuscleLoad(ses,registro,opts.muscleMetodo||'tonelaje');});
   }
   var dens=PDF_DENSITY[opts.density]||PDF_DENSITY.normal;
@@ -9115,6 +9146,9 @@ async function buildTemplatePDFDoc(tpl,imgCache,opts){
     Object.keys(tpl.bloques).forEach(function(k){if(ids.indexOf(k)<0)ids.push(k);});
     var grupos=ids.map(function(bid){var m=resolveBloqueMeta(bid,tpl);return {nombre:m.name,color:m.color,filas:(tpl.bloques[bid]||[]).map(function(ex){return {ex:ex};})};});
     var nEj=grupos.reduce(function(a,g){return a+g.filas.length;},0);
+    if(opts.formato==='fichas'){
+      return buildFichasPDFDoc({titulo:tpl.name||'Plantilla',atleta:tpl._pdfSub||'',fecha:nEj+' ejercicios',estado:'plantilla',estadoTxt:tpl._pdfEstado?String(tpl._pdfEstado).toUpperCase():'',grupos:grupos},imgCache,opts,function(){return computeMuscleLoadTemplate(tpl,opts.muscleMetodo||'tonelaje');});
+    }
     return buildResumenPDFDoc({titulo:tpl.name||'Plantilla',sub:(tpl._pdfSub?tpl._pdfSub+' · ':'')+nEj+' ejercicios',estado:tpl._pdfEstado||'Plantilla',grupos:grupos},imgCache,opts,function(){return computeMuscleLoadTemplate(tpl,opts.muscleMetodo||'tonelaje');});
   }
   var dens=PDF_DENSITY[opts.density]||PDF_DENSITY.normal;
@@ -9354,7 +9388,7 @@ function getPdfOptsFromForm(){
   };
 }
 function setPdfOptsToForm(opts){
-  document.getElementById('pdfopt-formato').value=opts.formato||'resumen';
+  document.getElementById('pdfopt-formato').value=opts.formato||'fichas';
   document.getElementById('pdfopt-imgsize').value=opts.imgSize;
   document.getElementById('pdfopt-density').value=opts.density;
   document.getElementById('pdfopt-cols').value=String(opts.maxCols);
