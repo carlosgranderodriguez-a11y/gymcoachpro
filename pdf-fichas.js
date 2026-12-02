@@ -20,7 +20,8 @@
 
   function hex(h){h=String(h||'#8a8f98').replace('#','');if(h.length===3)h=h.split('').map(function(c){return c+c;}).join('');var n=parseInt(h,16);if(isNaN(n))n=0x8a8f98;return [(n>>16)&255,(n>>8)&255,n&255];}
   function mix(c,t,k){return [Math.round(c[0]*(1-k)+t[0]*k),Math.round(c[1]*(1-k)+t[1]*k),Math.round(c[2]*(1-k)+t[2]*k)];}
-  function tint(c,k){return mix([255,255,255],c,k);}
+  // En colores pastel (muy claros) el tinte se refuerza para que fondos y bordes se sigan viendo
+  function tint(c,k){var L=(0.299*c[0]+0.587*c[1]+0.114*c[2])/255;if(L>0.68)k=Math.min(1,k*2.2);return mix([255,255,255],c,k);}
   function dark(c,k){return mix(c,[0,0,0],k);}
   function lum(c){return (0.299*c[0]+0.587*c[1]+0.114*c[2])/255;}
   function onColor(c){return lum(c)>0.64?INK:[255,255,255];}
@@ -459,6 +460,18 @@
     marca:{activacion:'#8DB33A',desplazamientos:'#B5D36B',fuerza:'#14171F',potencia:'#3A4150',pliometria:'#5E6675',potenciaresistida:'#2B3240',resistencia:'#6E8B2A',vueltaalacalma:'#A9AFB8',_:['#14171F','#8DB33A','#5E6675','#6E8B2A','#3A4150','#B5D36B']},
     tierra:{activacion:'#E9A46A',desplazamientos:'#D9B44A',fuerza:'#C2553D',potencia:'#8C3B2E',pliometria:'#D97757',potenciaresistida:'#7A5C4A',resistencia:'#5B8C85',vueltaalacalma:'#9DB4A0',_:['#C2553D','#E9A46A','#5B8C85','#8C3B2E','#D9B44A','#9DB4A0']}
   };
+  PALETAS.pastel_tierra={activacion:'#F3C9A3',desplazamientos:'#EBD9A0',fuerza:'#A9C5A0',potencia:'#C7B3D9',pliometria:'#F2B5A7',potenciaresistida:'#BFAE9F',resistencia:'#9FC7C3',vueltaalacalma:'#C9D4C5',_:['#A9C5A0','#F3C9A3','#9FC7C3','#C7B3D9','#EBD9A0','#F2B5A7']};
+  PALETAS.pastel_mar={activacion:'#A8D5E2',desplazamientos:'#F6D8A8',fuerza:'#9DB8D9',potencia:'#B8A9D9',pliometria:'#F2C1D1',potenciaresistida:'#C4B7A6',resistencia:'#A8D8C0',vueltaalacalma:'#D6DDE4',_:['#9DB8D9','#A8D5E2','#A8D8C0','#B8A9D9','#F6D8A8','#F2C1D1']};
+  PALETAS.pastel_jardin={activacion:'#CFE3A8',desplazamientos:'#F1E1A6',fuerza:'#8FBF9F',potencia:'#A7C7E7',pliometria:'#E8C6A5',potenciaresistida:'#B7B3D6',resistencia:'#9ED2C6',vueltaalacalma:'#DCE5D3',_:['#8FBF9F','#CFE3A8','#A7C7E7','#9ED2C6','#F1E1A6','#E8C6A5']};
+  PALETAS.pastel_lavanda={activacion:'#E6D5F0',desplazamientos:'#F5E3C3',fuerza:'#B5B9E8',potencia:'#F0C4CF',pliometria:'#C9E4DE',potenciaresistida:'#D9CBB8',resistencia:'#BFD9EE',vueltaalacalma:'#E3E3E3',_:['#B5B9E8','#E6D5F0','#BFD9EE','#F0C4CF','#C9E4DE','#F5E3C3']};
+  PALETAS.calida1={activacion:'#F2D27A',desplazamientos:'#E9C46A',fuerza:'#C2553D',potencia:'#E07A3F',pliometria:'#E9A46A',potenciaresistida:'#B5654A',resistencia:'#6FA39A',vueltaalacalma:'#9DBFA8',_:['#C2553D','#F2D27A','#6FA39A','#E07A3F','#E9A46A','#9DBFA8']};
+  PALETAS.calida2={activacion:'#F2D27A',desplazamientos:'#E9C46A',fuerza:'#6FA39A',potencia:'#C2553D',pliometria:'#E9A46A',potenciaresistida:'#E07A3F',resistencia:'#8FB8AE',vueltaalacalma:'#C9D9B8',_:['#6FA39A','#F2D27A','#C2553D','#E9A46A','#E07A3F','#8FB8AE']};
+  PALETAS.calida3={activacion:'#7FA99B',desplazamientos:'#EBC86A',fuerza:'#E07A3F',potencia:'#C2553D',pliometria:'#EBC86A',potenciaresistida:'#B5654A',resistencia:'#5E8F80',vueltaalacalma:'#A9C4B5',_:['#E07A3F','#7FA99B','#C2553D','#EBC86A','#5E8F80','#A9C4B5']};
+  PALETAS.calida4={activacion:'#F4DC8C',desplazamientos:'#B9CF8E',fuerza:'#D9694A',potencia:'#EE9B5A',pliometria:'#F2BE7A',potenciaresistida:'#C98A6B',resistencia:'#7BAE9F',vueltaalacalma:'#C2D6C4',_:['#D9694A','#F4DC8C','#7BAE9F','#EE9B5A','#F2BE7A','#B9CF8E']};
+  PALETAS.calida5={activacion:'#E8C35A',desplazamientos:'#D4C07A',fuerza:'#B84A3A',potencia:'#D9822B',pliometria:'#F0B35E',potenciaresistida:'#9C5B3F',resistencia:'#7D9B6A',vueltaalacalma:'#B9C4A0',_:['#B84A3A','#E8C35A','#7D9B6A','#D9822B','#F0B35E','#D4C07A']};
+  PALETAS.calida6={activacion:'#F6E3A1',desplazamientos:'#A8CBB7',fuerza:'#E3735E',potencia:'#F2A65A',pliometria:'#F7C873',potenciaresistida:'#D58C6E',resistencia:'#5FA38E',vueltaalacalma:'#CFE0D3',_:['#E3735E','#F6E3A1','#5FA38E','#F2A65A','#F7C873','#A8CBB7']};
+  PALETAS.calida7={activacion:'#F9D976',desplazamientos:'#B8D3A3',fuerza:'#F3904F',potencia:'#D7443E',pliometria:'#FBB46B',potenciaresistida:'#B5543A',resistencia:'#4F8A7B',vueltaalacalma:'#C5D8C9',_:['#F3904F','#F9D976','#4F8A7B','#D7443E','#FBB46B','#B8D3A3']};
+  PALETAS.calida8={activacion:'#E6CC8A',desplazamientos:'#B7B48A',fuerza:'#A85A44',potencia:'#C9824E',pliometria:'#DDA76A',potenciaresistida:'#8E5E48',resistencia:'#6E9C88',vueltaalacalma:'#C3CDB8',_:['#A85A44','#E6CC8A','#6E9C88','#C9824E','#DDA76A','#B7B48A']};
   function claveBloque(n){return String(n||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z]/g,'');}
   function aplicarPaleta(d,nombre){
     var P=PALETAS[nombre];
@@ -484,7 +497,7 @@
     var GAP=4.5*S,cw=(W-2*M-GAP*(cols-1))/cols,P=3*S,iw=cw-2*P;
     var NS=(cols>=4?8.6:9.6)*S;
     var BOTTOM=H-14;
-    aplicarPaleta(d,o.paleta||'app');
+    aplicarPaleta(d,o.paleta||'calida3');   // Paleta elegida por Carlos (dic 2026): Fuerza naranja, Potencia rojo, Activación verde, Pliometría amarillo
     var cab=o.cab||'int-bloques',y;
     if(cab==='clara')y=cabClara(doc,d);
     else if(cab==='integrada')y=cabIntegrada(doc,d);
