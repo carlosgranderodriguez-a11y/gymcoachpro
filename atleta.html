@@ -16,6 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="carga.js"></script>
 <script src="carrera.js"></script>
+<script src="partidos.js"></script>
 <script src="pdf-fichas.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 <script>try{if(localStorage.getItem('gc_tema_atleta')==='claro')document.documentElement.setAttribute('data-tema','claro');}catch(e){}</script>
@@ -392,6 +393,16 @@ html[data-tema="claro"] .day-card.today .day-head{background:rgba(163,230,53,.22
 .rc-bn{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rc-bv{font-size:14px;font-weight:700;margin:2px 0 4px}.rc-bv small{font-size:10px;font-weight:600;opacity:.7}
 .rc-bar{height:4px;border-radius:2px;background:rgba(0,0,0,.08);overflow:hidden}.rc-bar i{display:block;height:100%}
+.pm-list{padding:6px 12px}.pm-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}.pm-row:last-child{border:0}
+.pm-n{font-size:13px;font-weight:600}.pm-n small{display:block;font-size:10.5px;color:var(--text-dim);font-weight:500}.pm-v{font-size:15px;font-weight:800;text-align:right}
+.pm-dif{display:block;font-size:10.5px;font-weight:700}.pm-dif.up{color:var(--green,#4ade80)}.pm-dif.down{color:#f87171}
+.mu-reg{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}.mu-rh{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:3px}.mu-rh i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}
+.mu-bar{height:7px;border-radius:4px;background:var(--surface2);overflow:hidden}.mu-bar i{display:block;height:100%}
+.mu-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}.mu-t{border-radius:10px;padding:8px;color:#fff}.mu-t b{display:block;font-size:12.5px}.mu-t span{font-size:10.5px}
+.mu-note{font-size:10.5px;color:var(--text-dim);margin-top:8px}
+.wp-t{width:100%;border-collapse:collapse;font-size:12px;text-align:center}.wp-t th{font-size:10.5px;color:var(--text-dim);font-weight:600;padding:4px 2px}.wp-t td{padding:6px 2px;border-top:1px solid var(--border)}.wp-t td:first-child{text-align:left}
+.pp-list{padding:6px 12px}.pp-row{padding:9px 0;border-bottom:1px solid var(--border)}.pp-row:last-child{border:0}.pp-top{display:flex;justify-content:space-between;gap:8px;font-size:13px}.pp-top span{font-size:11.5px;color:var(--text-dim)}
+.pp-ms{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px}.pp-ms span{font-size:12px}.pp-ms small{display:block;font-size:9.5px;color:var(--text-dim)}
 </style>
 </head>
 <body>
@@ -1726,6 +1737,7 @@ var CADENA_INFO={
   otro:{label:'Otros',icon:'⚪',color:'#888'}
 };
 function clasificarCadena(grupos){
+  if(typeof grupos==='string')grupos=grupos.split(',').map(function(x){return x.trim();}).filter(Boolean);
   grupos=grupos||[];
   if(!grupos.length) return 'otro';
   var post=grupos.some(function(g){return POSTERIOR_GROUPS.indexOf(g)>-1;});
@@ -1768,6 +1780,86 @@ function progSinceISO(p){
   return fechaLocalISO(d);
 }
 
+
+// ═══ MÉTRICAS DEL ATLETA EN «PROGRESO»: máximos, carga muscular, wellness y partidos ═══
+function progH(t){return '<div class="sec-h cond" style="font-size:17px;">'+t+'</div>';}
+function progEsc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function progNomEj(id){return (EJERCICIOS_DB[id]&&EJERCICIOS_DB[id].nombre)||String(id||'').replace(/[-_]+/g,' ');}
+// 1) Mis máximos: los que guarda el entrenador (pestaña Máximos) y, si no hay, la estimación con tus series
+function progMaximosHtml(){
+  var key=Object.keys(CONFIG_ALL||{}).find(function(k){return k.indexOf('rm::')===0&&mismoAtleta(k.slice(4),ATLETA);});
+  var data=(key&&CONFIG_ALL[key])||{},filas=[];
+  Object.keys(data).forEach(function(ex){
+    var h=(data[ex]||[]).filter(function(x){return x&&x.kg>0;}).sort(function(a,b){return String(a.f).localeCompare(String(b.f));});
+    if(!h.length)return;var u=h[h.length-1],pr=h[0];
+    filas.push({n:progNomEj(ex),kg:+u.kg,f:u.f,est:u.t==='est',dif:h.length>1?Math.round((u.kg-pr.kg)*10)/10:null,ini:h.length>1?pr.f:null});
+  });
+  // ejercicios entrenados sin máximo guardado → estimación con las últimas series (Epley)
+  if(window.CARGA&&CARGA.rm){
+    var vistos={};filas.forEach(function(f){vistos[f.n]=1;});
+    var ids={};REGISTROS.forEach(function(r){((r.datos&&r.datos.ejercicios)||[]).forEach(function(e){if(e&&e.id&&(e.sets||[]).some(function(st){return parseFloat(st.load)>0;}))ids[e.id]=1;});});
+    Object.keys(ids).forEach(function(id){if(vistos[progNomEj(id)])return;var m=CARGA.rm({config:{},nombre:ATLETA,registros:REGISTROS},id);if(m&&m.kg)filas.push({n:progNomEj(id),kg:m.kg,f:m.fecha,est:true,dif:null});});
+  }
+  var h=progH('🏋️ Mis máximos');
+  if(!filas.length)return h+'<div class="empty">Todavía no hay máximos. Aparecerán cuando tu entrenador los registre o cuando anotes kg en tus series.</div>';
+  filas.sort(function(a,b){return b.kg-a.kg;});
+  h+='<div class="card pm-list">'+filas.slice(0,12).map(function(f){
+    var fecha=f.f?new Date(f.f+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'}):'';
+    var dif=f.dif?'<span class="pm-dif '+(f.dif>0?'up':'down')+'">'+(f.dif>0?'▲ +':'▼ ')+String(f.dif).replace('.',',')+' kg</span>':'';
+    return '<div class="pm-row"><div class="pm-n">'+progEsc(f.n)+'<small>'+(f.est?'estimado':'máximo')+(fecha?' · '+fecha:'')+'</small></div><div class="pm-v">'+String(f.kg).replace('.',',')+' kg'+dif+'</div></div>';
+  }).join('')+'</div>';
+  return h;
+}
+// 2) Carga muscular del periodo (series efectivas: principal 100 %, secundarios 50 %; la movilidad no cuenta)
+var PROG_ZONAS={pectoral:['pectoral','pecho'],dorsal:['dorsal','romboide','espalda'],triceps:['triceps','tríceps'],biceps:['biceps','bíceps'],antebrazo:['antebrazo'],deltoides:['deltoide','hombro','trapecio'],
+  abdominales:['abdominal','oblicuo','core','transverso'],lumbar:['lumbar','erector','cuadrado'],gluteo:['gluteo','glúteo'],aductores:['aductor'],cuadriceps:['cuadriceps','cuádriceps'],isquios:['isquio'],gemelo:['gemelo','soleo','sóleo','tibial']};
+var PROG_ZLAB={pectoral:'Pectoral',dorsal:'Espalda',triceps:'Tríceps',biceps:'Bíceps',antebrazo:'Antebrazo',deltoides:'Hombro',abdominales:'Core',lumbar:'Lumbar',gluteo:'Glúteo',aductores:'Aductores',cuadriceps:'Cuádriceps',isquios:'Isquios',gemelo:'Gemelo'};
+var PROG_REG=[{n:'Tren superior',c:'#3f7be0',z:['pectoral','dorsal','triceps','biceps','antebrazo','deltoides']},{n:'Core',c:'#7ca822',z:['abdominales','lumbar']},{n:'Tren inferior',c:'#ec7834',z:['gluteo','aductores','cuadriceps','isquios','gemelo']}];
+function progZona(g){var t=String(g||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');var z=null;Object.keys(PROG_ZONAS).some(function(k){return PROG_ZONAS[k].some(function(s){if(t.indexOf(s.normalize('NFD').replace(/[̀-ͯ]/g,''))>=0){z=k;return true;}});});return z;}
+function progMuscularHtml(sinceISO){
+  var zl={},tot=0;
+  REGISTROS.filter(function(r){return r.completada&&(!sinceISO||!r.fecha||r.fecha>=sinceISO);}).forEach(function(r){
+    ((r.datos&&r.datos.ejercicios)||[]).forEach(function(e){
+      if(!e||!e.id)return;var db=EJERCICIOS_DB[e.id]||{};
+      if(String(db.categoria||'').toLowerCase()==='movilidad'||String(db.patron||'').toUpperCase()==='MOV')return;
+      var gr=db.grupos_musculares;if(typeof gr==='string')gr=gr.split(',');gr=(gr||[]).map(function(x){return String(x).trim();}).filter(Boolean);if(!gr.length)return;
+      var n=(e.sets||[]).filter(function(st){return st&&(st.reps||st.load||st.tiempo);}).length;if(!n)return;
+      var usadas={};gr.forEach(function(g,i){var z=progZona(g);if(!z||usadas[z])return;usadas[z]=1;var v=n*(i===0?1:0.5);zl[z]=(zl[z]||0)+v;tot+=v;});
+    });
+  });
+  var h=progH('💪 Mi carga muscular');
+  if(!tot)return h+'<div class="empty">Aún no hay series registradas en este periodo para calcularla.</div>';
+  h+='<div class="card"><div class="mu-reg">'+PROG_REG.map(function(R){var v=0;R.z.forEach(function(z){v+=zl[z]||0;});var p=Math.round(v/tot*100);
+    return '<div class="mu-r"><div class="mu-rh"><span><i style="background:'+R.c+'"></i>'+R.n+'</span><b>'+p+'%</b></div><div class="mu-bar"><i style="width:'+p+'%;background:'+R.c+'"></i></div></div>';}).join('')+'</div>';
+  var top=Object.keys(zl).sort(function(a,b){return zl[b]-zl[a];}),max=zl[top[0]];
+  h+='<div class="mu-tiles">'+top.map(function(z){var R=PROG_REG.find(function(x){return x.z.indexOf(z)>=0;})||{c:'#888'},k=zl[z]/max;
+    return '<div class="mu-t" style="background:'+R.c+';opacity:'+(0.35+0.65*k).toFixed(2)+'"><b>'+PROG_ZLAB[z]+'</b><span>'+Math.round(zl[z]/tot*100)+'% · '+String(Math.round(zl[z]*10)/10).replace('.',',')+' series</span></div>';}).join('')+'</div>';
+  return h+'<div class="mu-note">Series efectivas: músculo principal 100 %, secundarios 50 %. La movilidad no cuenta.</div></div>';
+}
+// 3) Wellness (últimas 4 semanas) y partidos
+function progWellPartidosHtml(){
+  var h='';
+  var W=WELLNESS.slice().sort(function(a,b){return a.fecha.localeCompare(b.fecha);});
+  if(W.length){
+    var sem={};W.forEach(function(w){var d=new Date(w.fecha+'T12:00:00'),dw=(d.getDay()+6)%7;d.setDate(d.getDate()-dw);var k=d.toISOString().slice(0,10);(sem[k]=sem[k]||[]).push(w);});
+    var ks=Object.keys(sem).sort().slice(-4);
+    function med(a,c){var v=a.map(function(x){return parseFloat(x[c])||0;}).filter(function(x){return x>0;});return v.length?Math.round(v.reduce(function(p,q){return p+q;},0)/v.length*10)/10:null;}
+    h+=progH('❤️ Mi wellness (últimas semanas)')+'<div class="card"><table class="wp-t"><tr><th>Semana</th><th>😴 Sueño</th><th>🔋 Fatiga</th><th>🩹 Dolor</th><th>🙂 Ánimo</th></tr>'
+      +ks.map(function(k){var a=sem[k];return '<tr><td>'+new Date(k+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'})+'</td>'+['sueno','fatiga','dolor','animo'].map(function(c){var v=med(a,c);return '<td>'+(v==null?'—':String(v).replace('.',','))+'</td>';}).join('')+'</tr>';}).join('')
+      +'</table><div class="mu-note">Media de cada semana (escala 1-5). En dolor, 5 = mucho dolor.</div></div>';
+  }
+  var P=null;if(window.PARTIDOS){var toks=normalizaNombre(ATLETA).split(' ');Object.keys(window.PARTIDOS).some(function(k){if(k.split('-').every(function(t){return toks.indexOf(t)>-1;})){P=window.PARTIDOS[k];return true;}});}
+  var ps=(P&&P.partidos)||[];
+  if(ps.length){
+    var M={dt:['Distancia','m'],hsr:['Alta intensidad','m'],sprint:['Sprint','m'],acc:['Aceleraciones',''],dec:['Deceleraciones',''],vmax:['Vel. máx.','km/h']};
+    h+=progH('⚽ Mis partidos')+'<div class="card pp-list">'+ps.slice(-5).reverse().map(function(x){
+      var m=x.m||{};
+      return '<div class="pp-row"><div class="pp-top"><b>'+progEsc(x.jornada||'')+' · '+progEsc(x.rival||'')+'</b><span>'+progEsc(x.resultado||'')+(x.min?' · '+x.min+"'":'')+'</span></div><div class="pp-ms">'
+        +Object.keys(M).filter(function(k){return m[k]&&m[k].v!=null&&m[k].v!=='';}).map(function(k){return '<span><b>'+String(m[k].v).replace('.',',')+'</b> '+M[k][1]+'<small>'+M[k][0]+'</small></span>';}).join('')+'</div></div>';
+    }).join('')+'</div>';
+  }
+  return h;
+}
 function renderProgreso(){
   var sinceISO=progSinceISO(progPeriod);
   var regsCompletados=REGISTROS.filter(function(r){return r.completada&&(!sinceISO||!r.fecha||r.fecha>=sinceISO);});
@@ -1807,6 +1899,9 @@ function renderProgreso(){
   +'</div>';
 
   try{html+=progCarreraHtml();}catch(e){console.warn('carrera',e);}
+  try{html+=progMaximosHtml();}catch(e){console.warn('maximos',e);}
+  try{html+=progMuscularHtml(sinceISO);}catch(e){console.warn('muscular',e);}
+  try{html+=progWellPartidosHtml();}catch(e){console.warn('wellness/partidos',e);}
 
   var stats=calcExerciseStats(sinceISO);
   var lista=Object.keys(stats).map(function(k){return stats[k];});
