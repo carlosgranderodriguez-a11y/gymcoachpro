@@ -172,6 +172,8 @@
     if(v==='int-bloques'){
       var gsT=(d.grupos||[]).filter(function(g){return g.filas&&g.filas.length;}),nEj=0,nSe=0;
       gsT.forEach(function(g){nEj+=g.filas.length;g.filas.forEach(function(f){nSe+=cargaFila(f).series;});});
+      var cs=cargaSesion(d);
+      if(cs.ua)st=st.concat([{v:fmtN(cs.ua)+' UA',l:'Carga prevista'+(cs.vol?' · vol. '+String(cs.vol).replace('.',','):'')}]);
       if(gsT.length){st=st.concat([{v:String(gsT.length),l:(gsT.length===1?'Bloque':'Bloques')+' · '+nEj+' ej. · '+fmtN(nSe)+' series',bloques:true}]);}
     }
     var fe=partesFecha(d.fecha),conFecha=v==='int-fecha'&&fe;
@@ -212,7 +214,7 @@
       var lw=st.length?(X1-X0)*(st.length>=4?0.56:(st.length>=2?0.46:0.22)):-5,n2=st.length,g2=2.5,w2=(lw-g2*(n2-1))/n2;
       st.forEach(function(r,i){var bx=X0+i*(w2+g2);fill(doc,r.bloques&&!claro?LIME:TILE);doc.roundedRect(bx,by,w2,21,2.6,2.6,'F');
         font(doc,'bold',12);ink(doc,r.bloques&&!claro?INK:ACC);doc.text(String(r.v),bx+3,by+9.5);
-        font(doc,'bold',5.4);ink(doc,r.bloques&&!claro?[60,70,30]:TL);doc.splitTextToSize(String(r.l).toUpperCase(),w2-5).slice(0,2).forEach(function(l,k){doc.text(l,bx+3,by+14+k*2.6);});});
+        font(doc,'bold',5.4);ink(doc,r.bloques&&!claro?[60,70,30]:TL);doc.splitTextToSize(String(r.l).toUpperCase(),w2-5).slice(0,3).forEach(function(l,k){doc.text(l,bx+3,by+13.6+k*2.4);});});
       // reparto de la sesión por bloques
       var gx=X0+lw+5,gw=X1-gx;if(!(d.grupos||[]).some(function(g){return g.filas&&g.filas.length;}))return y+h+6;fill(doc,TILE);doc.roundedRect(gx,by,gw,21,2.6,2.6,'F');
       font(doc,'bold',6);ink(doc,TL);doc.text('REPARTO POR BLOQUES',gx+3.5,by+5);
@@ -304,14 +306,15 @@
     }
     return c;
   }
+  // UA previstas con la fórmula acordada (carga.js): minutos × RPE × factor del bloque
+  function uaFila(f,tipo){var C=window.CARGA;if(!C||!C.rpeEjercicio)return 0;var ex=f.ex||{},rpe=C.rpeEjercicio(ex);if(!rpe)return 0;
+    var d=parseFloat(gp(ex,'duracion'));var se=parseInt(gp(ex,'series')||ex.sets,10)||3,de=parseInt(gp(ex,'descanso')||ex.rest,10)||90;
+    var min=d>0?d:se*(45+de)/60;return min*rpe*C.factorBloque(tipo);}
+  function cargaSesion(d){var ua=0,vol=0,C=window.CARGA;(d.grupos||[]).forEach(function(g){(g.filas||[]).forEach(function(f){ua+=uaFila(f,g.tipo||claveBloque(g.nombre));if(C&&C.volumenRelativo&&C.factorBloque(g.tipo||'')>0)vol+=C.volumenRelativo(f.ex||{});});});return {ua:Math.round(ua),vol:Math.round(vol*10)/10};}
   function fmtN(n){n=Math.round(n);return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
   function resumenBloques(doc,d,y){
     var gs=(d.grupos||[]).filter(function(g){return g.filas&&g.filas.length;});if(!gs.length)return y;
     var tot={series:0,reps:0,kg:0,m:0,ej:0};
-    // UA planificadas del bloque con la fórmula acordada (carga.js): minutos × RPE × factor del bloque
-    function uaFila(f,tipo){var C=window.CARGA;if(!C||!C.rpeEjercicio)return 0;var ex=f.ex||{},rpe=C.rpeEjercicio(ex);if(!rpe)return 0;
-      var d=parseFloat(gp(ex,'duracion'));var se=parseInt(gp(ex,'series')||ex.sets,10)||3,de=parseInt(gp(ex,'descanso')||ex.rest,10)||90;
-      var min=d>0?d:se*(45+de)/60;return min*rpe*C.factorBloque(tipo);}
     var items=gs.map(function(g){var c={series:0,reps:0,kg:0,m:0,ua:0,ej:g.filas.length};g.filas.forEach(function(f){c.ua+=uaFila(f,g.tipo||claveBloque(g.nombre));});c.ua=Math.round(c.ua);
       g.filas.forEach(function(f){var k=cargaFila(f);c.series+=k.series;c.reps+=k.reps;c.kg+=k.kg;c.m+=k.m;});
       ['series','reps','kg','m','ej'].forEach(function(k){tot[k]+=c[k];});
