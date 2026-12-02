@@ -72,19 +72,19 @@
   }
 
   // Mide/dibuja una fila de chips que salta de línea dentro de un ancho. Devuelve el alto usado.
-  var CH=5.4,CG=1.4;
+  var S=1,CH=5.4,CG=1.4;   // S = escala según la densidad elegida en el diseñador de PDF
   function chips(doc,list,x,y,w,estilo,dibujar){
     var cx=x,cy=y;
     list.forEach(function(c){
-      font(doc,'bold',c.main?8.2:7.4);
-      var t=c.t,tw=doc.getTextWidth(t)+(c.main?5:4);
+      font(doc,'bold',(c.main?8.2:7.4)*S);
+      var t=c.t,tw=doc.getTextWidth(t)+(c.main?5:4)*S;
       if(tw>w){t=doc.splitTextToSize(t,w-4)[0];tw=w;}
       if(cx>x&&cx+tw>x+w){cx=x;cy+=CH+CG;}
       if(dibujar){
         var s=estilo(c);fill(doc,s.bg);
         if(s.line){stroke(doc,s.line);doc.setLineWidth(0.25);doc.roundedRect(cx,cy,tw,CH,CH/2,CH/2,'FD');}
         else doc.roundedRect(cx,cy,tw,CH,CH/2,CH/2,'F');
-        ink(doc,s.fg);doc.text(t,cx+tw/2,cy+CH/2+1.05,{align:'center'});
+        ink(doc,s.fg);doc.text(t,cx+tw/2,cy+CH/2+1.05*S,{align:'center'});
       }
       cx+=tw+CG;
     });
@@ -151,11 +151,14 @@
   window.pdfFichasDoc=function(d){
     var jsPDF=window.jspdf.jsPDF;
     var doc=new jsPDF({orientation:'p',unit:'mm',format:'a4'});
-    var o=Object.assign({cols:3,imgH:'grande',notas:true,hecho:true},d.opts||{});
+    var o=Object.assign({cols:3,imgH:'grande',dens:'normal',notas:true,hecho:true},d.opts||{});
+    S={normal:1,compacto:0.86,muycompacto:0.74}[o.dens]||1;CH=5.4*S;CG=1.4*S;
     var cols=Math.max(1,Math.min(4,parseInt(o.cols,10)||3));
     var imgH=IMG_H[o.imgH]!=null?IMG_H[o.imgH]:IMG_H.grande;
     if(cols>=4&&imgH)imgH=Math.round(imgH*0.8);
-    var GAP=4.5,cw=(W-2*M-GAP*(cols-1))/cols,P=3,iw=cw-2*P;
+    if(imgH)imgH=Math.round(imgH*(S<1?S+0.06:1));
+    var GAP=4.5*S,cw=(W-2*M-GAP*(cols-1))/cols,P=3*S,iw=cw-2*P;
+    var NS=(cols>=4?8.6:9.6)*S;
     var BOTTOM=H-14;
     var y=cabecera(doc,d);
     y=resumen(doc,d,y);
@@ -163,18 +166,18 @@
 
     function medir(f){
       var m={pauta:chipsPauta(f),hecho:o.hecho!==false?chipsHecho(f):[]};
-      font(doc,'bold',cols>=4?8.6:9.6);m.nom=doc.splitTextToSize(f.nombre||'Ejercicio',iw).slice(0,3);m.nomLH=(cols>=4?8.6:9.6)*0.42;
+      font(doc,'bold',NS);m.nom=doc.splitTextToSize(f.nombre||'Ejercicio',iw).slice(0,3);m.nomLH=NS*0.42;
       m.extra=[];
       var r=f.reg;
       if(o.hecho!==false&&r){if(r.alternativa)m.extra.push('En su lugar: '+r.alternativa);if(r.adaptado)m.extra.push('Adaptado'+(r.nota_adaptacion?': '+r.nota_adaptacion:''));}
       var nt=o.notas!==false?limpio(gp(f.ex,'notas')):'';
-      font(doc,'italic',7.2);m.notas=nt?doc.splitTextToSize(nt,iw).slice(0,4):[];
-      font(doc,'normal',7);m.extraL=[];m.extra.forEach(function(t){doc.splitTextToSize(t,iw-2).forEach(function(l){m.extraL.push(l);});});
+      font(doc,'italic',7.2*S);m.notas=nt?doc.splitTextToSize(nt,iw).slice(0,4):[];
+      font(doc,'normal',7*S);m.extraL=[];m.extra.forEach(function(t){doc.splitTextToSize(t,iw-2).forEach(function(l){m.extraL.push(l);});});
       m.hP=chips(doc,m.pauta,0,0,iw,null,false);
       m.hH=m.hecho.length?chips(doc,m.hecho,0,0,iw,null,false):0;
-      var h=P+(imgH?imgH+3:0)+m.nom.length*m.nomLH+2.2+m.hP;
-      if(m.hH||m.extraL.length)h+=3+3.6+(m.hH?m.hH:0)+(m.extraL.length?m.extraL.length*3+1:0);
-      if(m.notas.length)h+=2.4+m.notas.length*3.1;
+      var h=P+(imgH?imgH+3*S:0)+m.nom.length*m.nomLH+2.2*S+m.hP;
+      if(m.hH||m.extraL.length)h+=(3+3.6)*S+(m.hH?m.hH:0)+(m.extraL.length?(m.extraL.length*3+1)*S:0);
+      if(m.notas.length)h+=(2.4+m.notas.length*3.1)*S;
       m.h=h+P+0.6;
       return m;
     }
@@ -186,28 +189,28 @@
       if(imgH){
         imagen(doc,f.img,x+P,cy,iw,imgH,col,f.nombre);
         stroke(doc,LINE);doc.setLineWidth(0.25);doc.roundedRect(x+P,cy,iw,imgH,2.4,2.4,'S');
-        cy+=imgH+3;
+        cy+=imgH+3*S;
       }
       // número del ejercicio
-      var bx=x+P+3.6,by=y+P+3.6;
-      fill(doc,col);doc.circle(bx,by,3.1,'F');font(doc,'bold',7.6);ink(doc,onColor(col));doc.text(String(n),bx,by+1.05,{align:'center'});
+      var bx=x+P+3.6*S,by=y+P+3.6*S;
+      if(imgH){fill(doc,col);doc.circle(bx,by,3.1*S,'F');font(doc,'bold',7.6*S);ink(doc,onColor(col));doc.text(String(n),bx,by+1.05*S,{align:'center'});}
       if(!imgH){/* sin imagen: el número va a la izquierda del nombre */}
-      font(doc,'bold',cols>=4?8.6:9.6);ink(doc,INK);
-      var nx=x+P+(imgH?0:8),ny=cy+m.nomLH*0.8;
-      if(!imgH){by=cy+1.2;fill(doc,col);doc.circle(x+P+3.1,by+0.6,3.1,'F');font(doc,'bold',7.6);ink(doc,onColor(col));doc.text(String(n),x+P+3.1,by+1.65,{align:'center'});font(doc,'bold',cols>=4?8.6:9.6);ink(doc,INK);}
+      font(doc,'bold',NS);ink(doc,INK);
+      var nx=x+P+(imgH?0:8*S),ny=cy+m.nomLH*0.8;
+      if(!imgH){by=cy+1.2*S;fill(doc,col);doc.circle(x+P+3.1*S,by+0.6*S,3.1*S,'F');font(doc,'bold',7.6*S);ink(doc,onColor(col));doc.text(String(n),x+P+3.1*S,by+1.65*S,{align:'center'});font(doc,'bold',NS);ink(doc,INK);}
       m.nom.forEach(function(l){doc.text(l,nx,ny);ny+=m.nomLH;});
-      cy+=m.nom.length*m.nomLH+2.2;
+      cy+=m.nom.length*m.nomLH+2.2*S;
       chips(doc,m.pauta,x+P,cy,iw,function(c){return c.main?{bg:col,fg:onColor(col)}:(c.soft?{bg:PAPER,fg:SOFT,line:LINE}:{bg:tint(col,0.15),fg:dark(col,0.5)});},true);
       cy+=m.hP;
       if(m.hH||m.extraL.length){
-        cy+=3;
-        font(doc,'bold',6.4);ink(doc,OK);doc.text('REALIZADO',x+P,cy+1.2);cy+=3.6;
+        cy+=3*S;
+        font(doc,'bold',6.4*S);ink(doc,OK);doc.text('REALIZADO',x+P,cy+1.2*S);cy+=3.6*S;
         if(m.hH){chips(doc,m.hecho,x+P,cy,iw,function(c){return {bg:c.bold?OK:OK_BG,fg:c.bold?[255,255,255]:dark(OK,0.15)};},true);cy+=m.hH;}
-        if(m.extraL.length){font(doc,'normal',7);ink(doc,dark(OK,0.1));cy+=1;m.extraL.forEach(function(l){cy+=3;doc.text(l,x+P,cy-0.6);});}
+        if(m.extraL.length){font(doc,'normal',7*S);ink(doc,dark(OK,0.1));cy+=S;m.extraL.forEach(function(l){cy+=3*S;doc.text(l,x+P,cy-0.6*S);});}
       }
       if(m.notas.length){
-        cy+=2.4;font(doc,'italic',7.2);ink(doc,SOFT);
-        m.notas.forEach(function(l){cy+=3.1;doc.text(l,x+P,cy-0.7);});
+        cy+=2.4*S;font(doc,'italic',7.2*S);ink(doc,SOFT);
+        m.notas.forEach(function(l){cy+=3.1*S;doc.text(l,x+P,cy-0.7*S);});
       }
     }
 

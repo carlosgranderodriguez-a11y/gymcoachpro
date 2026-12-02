@@ -8279,7 +8279,7 @@ async function buildFichasPDFDoc(d,imgCache,opts,muscleFn){
     titulo:d.titulo,atleta:d.atleta,fecha:d.fecha,estado:d.estado,estadoTxt:d.estadoTxt,
     marca:TRAINER_BRAND,pie:TRAINER_BRAND+'  ·  '+TRAINER_EMAIL,logo:LOGO_BASE64,
     resumen:opts.showSummary!==false?d.resumen:null,comentarios:opts.showExec!==false?d.comentarios:'',
-    opts:{cols:opts.maxCols||3,imgH:opts.imgSize||'grande',notas:opts.showNotes!==false,hecho:opts.showExec!==false},
+    opts:{cols:opts.maxCols||3,imgH:opts.imgSize||'grande',dens:opts.density||'normal',notas:opts.showNotes!==false,hecho:opts.showExec!==false},
     grupos:d.grupos.map(function(g){return {nombre:g.nombre,color:g.color,filas:g.filas.map(function(f){
       var db=DB.ejercicios[f.ex.id]||{};
       return {nombre:pdfNombreEj(f.ex),img:db.imagen?imgCache[db.imagen]:null,ex:f.ex,reg:f.reg,unilateral:exUnilateral(f.ex)};
