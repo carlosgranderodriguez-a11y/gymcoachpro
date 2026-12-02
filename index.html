@@ -9007,6 +9007,11 @@ function muscleHeatColor(t){
 // metodo: 'tonelaje' (series x reps x kg, con reparto principal 1.0 / secundario 0.5)
 //      o  'series' (nº de series efectivas, mismo reparto, sin depender del kg)
 // Usa el registro ejecutado si existe (más preciso); si no, estima con lo planificado en la sesión.
+// Movilidad, estiramientos y foam roller: no suman carga muscular (criterio de Carlos, dic 2026)
+function esEjercicioMovilidad(db){
+  var c=normalizeTxt(db&&db.categoria),pt=String(db&&db.patron||'').toUpperCase();
+  return c==='movilidad'||c.indexOf('estiramiento')>=0||pt==='MOV';
+}
 function computeMuscleLoad(ses,registro,metodo){
   metodo=metodo||'tonelaje';
   var zoneLoads={};
@@ -9014,6 +9019,7 @@ function computeMuscleLoad(ses,registro,metodo){
   (ses.ejercicios||[]).forEach(function(ex,i){
     var db=DB.ejercicios[ex.id];
     if(!db) return;
+    if(esEjercicioMovilidad(db)) return; // la movilidad no cuenta como trabajo muscular
     var grupos=(db.grupos_musculares||[]).filter(Boolean);
     if(!grupos.length) return;
 
