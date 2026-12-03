@@ -1891,6 +1891,11 @@ function aplicarCodigoAcceso(){
         <input id="sesion-nombre" type="text" placeholder="Ej: Upper Body A" style="width:100%;padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;outline:none;">
       </div>
     </div>
+    <div style="padding:14px 24px;border-bottom:1px solid var(--border);display:grid;grid-template-columns:2fr 2fr 1fr;gap:12px" id="sesion-meta-box">
+      <div><label style="font-size:10px;color:var(--text-dim);letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:6px">Objetivo principal (informe)</label><input id="sesmeta-obj" type="text" maxlength="160" placeholder="Ej: Fuerza máxima tren inferior" style="width:100%;padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;outline:none;"></div>
+      <div><label style="font-size:10px;color:var(--text-dim);letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:6px">Objetivos secundarios</label><input id="sesmeta-sec" type="text" maxlength="200" placeholder="Separados por comas" style="width:100%;padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;outline:none;"></div>
+      <div><label style="font-size:10px;color:var(--text-dim);letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:6px">Día vs. partido</label><select id="sesmeta-md" style="width:100%;padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;outline:none;"><option value="">Auto / —</option><option>MD-5</option><option>MD-4</option><option>MD-3</option><option>MD-2</option><option>MD-1</option><option>MD</option><option>MD+1</option><option>MD+2</option><option>Sin partido</option></select></div>
+    </div>
     <div style="padding:14px 24px;border-bottom:1px solid var(--border);">
       <label style="font-size:10px;color:var(--text-dim);letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:8px">Aplicar template (opcional)</label>
       <div class="template-chips" id="sesion-template-chips"></div>
@@ -2041,6 +2046,7 @@ function aplicarCodigoAcceso(){
 <script src="partidos.js"></script>
 <script src="mclab.js"></script>
 <script src="carga.js"></script>
+<script src="metricas.js"></script>
 <script src="pdf-fichas.js"></script>
 <script src="carrera.js"></script>
 <script>
@@ -8034,6 +8040,8 @@ function renderSesionEditor(){
   document.getElementById('sesion-modal-date').textContent=new Date(editingSesion.fecha+'T12:00:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   document.getElementById('sesion-atleta').innerHTML=DB.atletas.map(function(a){return '<option'+(a===editingSesion.atleta?' selected':'')+'>'+a+'</option>';}).join('');
   document.getElementById('sesion-nombre').value=editingSesion.nombre;
+  var sm=(editingSesion.id&&DB.config['sesmeta::'+editingSesion.id])||{};
+  document.getElementById('sesmeta-obj').value=sm.objetivo||'';document.getElementById('sesmeta-sec').value=(sm.secundarios||[]).join(', ');document.getElementById('sesmeta-md').value=sm.md||'';
   var tplWrap=document.getElementById('sesion-template-chips');
   tplWrap.innerHTML=DB.templates.length?DB.templates.map(function(t){return '<div class="template-chip" onclick="applyTemplateToSesion(\''+t.id+'\')">'+t.name+'</div>';}).join(''):'<span style="font-size:12px;color:var(--text-muted)">Sin templates</span>';
   renderSesionBloques();
@@ -8178,6 +8186,14 @@ async function confirmAddBloque(){
   }
 }
 function applyTemplateToSesion(tplId){var tpl=DB.templates.find(function(t){return t.id===tplId;});if(!tpl)return;if(Object.values(editingSesion.bloques).some(function(b){return b.length;})&&!confirm('Esto sobreescribirá los ejercicios. ¿Continuar?'))return;editingSesion.bloques={};editingSesion.bloqueMeta=editingSesion.bloqueMeta||{};Object.keys(tpl.bloques).forEach(function(bId){editingSesion.bloques[bId]=JSON.parse(JSON.stringify(tpl.bloques[bId]));if(tpl.bloqueMeta&&tpl.bloqueMeta[bId])editingSesion.bloqueMeta[bId]=JSON.parse(JSON.stringify(tpl.bloqueMeta[bId]));});getBloques().forEach(function(b){if(!editingSesion.bloques[b.id])editingSesion.bloques[b.id]=[];});if(!editingSesion.nombre)editingSesion.nombre=tpl.name;document.getElementById('sesion-nombre').value=editingSesion.nombre;renderSesionBloques();toast('Template aplicado');}
+// Objetivos y día respecto al partido de una sesión (para el informe). Se guardan en la config «sesmeta::<id>».
+async function guardarSesMeta(id){
+  if(!id)return;var o=(document.getElementById('sesmeta-obj')||{}).value||'',sc=(document.getElementById('sesmeta-sec')||{}).value||'',md=(document.getElementById('sesmeta-md')||{}).value||'';
+  var nuevo={objetivo:o.trim(),secundarios:sc.split(',').map(function(x){return x.trim();}).filter(Boolean),md:md};
+  var prev=DB.config['sesmeta::'+id]||{};
+  if(JSON.stringify(prev)===JSON.stringify(nuevo)||(!prev.objetivo&&!nuevo.objetivo&&!nuevo.secundarios.length&&!nuevo.md&&!(prev.secundarios||[]).length&&!prev.md))return;
+  DB.config['sesmeta::'+id]=nuevo;await apiPost({action:'saveConfig',key:'sesmeta::'+id,value:nuevo});
+}
 async function saveSesion(){
   editingSesion.atleta=document.getElementById('sesion-atleta').value;
   editingSesion.nombre=document.getElementById('sesion-nombre').value.trim();
@@ -8194,6 +8210,7 @@ async function saveSesion(){
   if(r.ok){
     if(editingSesion.id){var i=DB.sesiones.findIndex(function(s){return s.id===editingSesion.id;});if(i>=0)DB.sesiones[i]={id:editingSesion.id,atleta:editingSesion.atleta,fecha:editingSesion.fecha,nombre:editingSesion.nombre,ejercicios:ejercicios};}
     else{DB.sesiones.push({id:r.id,atleta:editingSesion.atleta,fecha:editingSesion.fecha,nombre:editingSesion.nombre,ejercicios:ejercicios});}
+    try{await guardarSesMeta(editingSesion.id||r.id);}catch(e){}
     closeModal('sesion');renderCalendar();renderAssignPanel();paRefrescaSesiones();toast('✅ Guardado');
   }else toast('Error: '+r.error,'err');
 }
@@ -8332,9 +8349,60 @@ function loadSavedPdfOpts(){
 function savePdfOpts(opts){ try{ opts=Object.assign({},opts,{fichasV1:1}); localStorage.setItem('gc_pdf_opts',JSON.stringify(opts)); }catch(e){} }
 // ── PDF EN FORMATO FICHAS (tarjetas con ilustración grande y chips) — ver pdf-fichas.js ──
 // d = {titulo, atleta, fecha, estado, resumen, comentarios, grupos:[{nombre,color,filas:[{ex,reg}]}]}
+
+// ═══ Datos del resumen ejecutivo («Athlete Performance Report», página 1 del informe) ═══
+// Solo usa datos registrados: si algo no existe, no aparece. Nada se inventa.
+function mismoNombreAt(a,b){return peNormNombre(a)===peNormNombre(b);}
+function conTimeout(p,ms){return Promise.race([p,new Promise(function(res){setTimeout(function(){res(null);},ms);})]);}
+async function construirEjecutivo(ses,registro){
+  var nombre=ses.atleta,fecha=ses.fecha,ctx=[];
+  var rs=await Promise.all([
+    conTimeout(api({action:'getTemporada',atleta:nombre}).catch(function(){return null;}),6000),
+    conTimeout(api({action:'getWellness',atleta:nombre}).catch(function(){return null;}),6000),
+    conTimeout(api({action:'getEventosAtleta',atleta:nombre}).catch(function(){return null;}),6000)
+  ]);
+  var tem=(rs[0]&&rs[0].ok)?(rs[0].items||[]):[],well=(rs[1]&&rs[1].ok)?(rs[1].items||[]):[],evs=(rs[2]&&rs[2].ok)?(rs[2].eventos||rs[2].items||[]):[];
+  var af=(DB.atletasFull||[]).find(function(a){return mismoNombreAt(a.nombre,nombre);})||{};
+  var eqs=(DB.equipos||[]).filter(function(e){return (e.jugadores||[]).some(function(j){return mismoNombreAt(j,nombre);});}).map(function(e){return e.nombre;});
+  var DEP={futbol:'Fútbol',esgrima:'Esgrima',triatlon:'Triatlón',readaptacion:'Readaptación',fitness:'Fitness',multideporte:'Multideporte'};
+  ctx.push(['Deportista',nombre]);
+  if(eqs.length)ctx.push(['Equipo',eqs.join(', ')]);
+  if(af.deporte&&af.deporte!=='otro')ctx.push(['Disciplina',DEP[af.deporte]||af.deporte]);
+  var dF=new Date(fecha+'T12:00:00');
+  ctx.push(['Fecha',dF.toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'})]);
+  ctx.push(['Día del microciclo',dF.toLocaleDateString('es-ES',{weekday:'long'})]);
+  // Temporada (fase de la semana planificada)
+  var sem=tem.filter(function(t){return t.fecha_inicio&&String(t.fecha_inicio).slice(0,10)<=fecha;}).sort(function(a,b){return String(b.fecha_inicio).localeCompare(String(a.fecha_inicio));})[0];
+  if(sem&&(sem.fase||sem.semana_num)){
+    var FASES={'A':'Acumulación','A+':'Acumulación +','A++':'Acumulación ++','I':'Intensificación','T':'Transformación','R':'Realización','C':'Competición','RC':'Recuperación','D':'Descarga'};
+    if(sem.semana_num)ctx.push(['Temporada','Semana '+sem.semana_num]);
+    if(sem.fase)ctx.push(['Fase de planificación',(FASES[sem.fase]?FASES[sem.fase]+' ('+sem.fase+')':sem.fase)]);
+    if(sem.rpe_planificado)ctx.push(['RPE semanal planificado',sem.rpe_planificado+' / 5']);
+  }
+  // Plan (mesociclo) a partir del nombre «Plan · S3 · Sesión»
+  var m=String(ses.nombre||'').match(/^(.*?) · S(\d+)(?: · |$)/);
+  if(m){var pl=(DB.programas||[]).find(function(p){return p&&p.name===m[1];});
+    ctx.push(['Plan / mesociclo',m[1]]);ctx.push(['Microciclo','Semana '+m[2]+(pl&&pl.weeks?' de '+pl.weeks.length:'')]);
+    var wk=pl&&pl.weeks&&pl.weeks[+m[2]-1];if(wk&&wk.fase)ctx.push(['Fase del plan',wk.fase]);}
+  // Día respecto al partido: el elegido en la sesión o el calculado con el partido más cercano registrado
+  var meta=DB.config['sesmeta::'+ses.id]||{},md=meta.md||'';
+  if(!md){
+    var fechasP=evs.filter(function(e){return e.tipo==='partido'&&e.fecha;}).map(function(e){return String(e.fecha).slice(0,10);});
+    var best=null;fechasP.forEach(function(f){var dd=Math.round((new Date(f+'T12:00:00')-dF)/864e5);if(dd>=-2&&dd<=6&&(best==null||Math.abs(dd)<Math.abs(best)))best=dd;});
+    if(best!=null)md=best===0?'MD':(best>0?'MD-'+best:'MD+'+(-best));
+  }
+  if(md&&md!=='Sin partido')ctx.push(['Día vs. partido',md]);
+  // Métricas (fuente única: metricas.js)
+  var M=window.METRICAS?METRICAS.sesion(ses.ejercicios||[],registro,DB.ejercicios):null;
+  var rd=(registro&&registro.datos)||{},w=well.find(function(x){return String(x.fecha).slice(0,10)===fecha;});
+  return {contexto:ctx,objetivo:meta.objetivo||'',secundarios:meta.secundarios||[],M:M,
+    respuesta:{notas:rd.notas||'',molestias:(rd.molestias||[]).map(function(x){return typeof x==='string'?x:(x.zona||x.nombre||'');}).filter(Boolean),
+      wellness:w?{sueno:w.sueno,fatiga:w.fatiga,dolor:w.dolor,estres:w.estres,animo:w.animo}:null},
+    nombreBloque:function(t){var b=getBloques().find(function(x){return x.id===t;});return b?b.name:t;}};
+}
 async function buildFichasPDFDoc(d,imgCache,opts,muscleFn){
   var doc=window.pdfFichasDoc({
-    titulo:d.titulo,atleta:d.atleta,fecha:d.fecha,estado:d.estado,estadoTxt:d.estadoTxt,
+    ejecutivo:d.ejecutivo||null,titulo:d.titulo,atleta:d.atleta,fecha:d.fecha,estado:d.estado,estadoTxt:d.estadoTxt,
     marca:TRAINER_BRAND,pie:TRAINER_BRAND+'  ·  '+TRAINER_EMAIL,logo:LOGO_BASE64,
     resumen:opts.showSummary!==false?d.resumen:null,comentarios:opts.showExec!==false?d.comentarios:'',
     opts:{cols:opts.maxCols||3,imgH:opts.imgSize||'grande',dens:opts.density||'normal',notas:opts.showNotes!==false,hecho:opts.showExec!==false},
@@ -8627,7 +8695,8 @@ async function buildSesionPDFDoc(ses,registro,imgCache,opts){
       var hechos=regD.filter(function(r){return r&&r.sets&&r.sets.some(function(x){return x&&(x.reps||x.load||x.tiempo||x.distancia);});}).length;
       var res=registro?[{v:rd.rpe||'—',l:'RPE sesión'},{v:rd.duracion?rd.duracion+' min':'—',l:'Duración'},{v:hechos+' / '+tot,l:'Ejercicios hechos'}]:null;
       var fechaL=new Date(ses.fecha+'T12:00:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-      return buildFichasPDFDoc({titulo:ses.nombre,atleta:ses.atleta,fecha:fechaL,estado:registro?'completada':'planificada',resumen:res,comentarios:rd.notas||'',grupos:orden.map(function(k){return gr[k];})},imgCache,opts,function(){return computeMuscleLoad(ses,registro,opts.muscleMetodo||'tonelaje');});
+      var ejecutivo=opts.ejecutivo===false?null:await construirEjecutivo(ses,registro);
+      return buildFichasPDFDoc({ejecutivo:ejecutivo,titulo:ses.nombre,atleta:ses.atleta,fecha:fechaL,estado:registro?'completada':'planificada',resumen:res,comentarios:rd.notas||'',grupos:orden.map(function(k){return gr[k];})},imgCache,opts,function(){return computeMuscleLoad(ses,registro,opts.muscleMetodo||'tonelaje');});
     }
     return buildResumenPDFDoc({titulo:ses.nombre,sub:ses.atleta+' · '+fecha,estado:registro?'Realizada':'Entreno',grupos:orden.map(function(k){return gr[k];})},imgCache,opts,function(){return computeMuscleLoad(ses,registro,opts.muscleMetodo||'tonelaje');});
   }
