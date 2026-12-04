@@ -78,6 +78,31 @@ body{background:var(--bg);color:var(--text);font-family:'Inter','Segoe UI',syste
 .filter-group:last-child{margin-bottom:0;}
 .filter-label{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;display:block;}
 .filter-chips{display:flex;gap:6px;flex-wrap:wrap;}
+.ci-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.ci-st{font-size:11px;padding:4px 10px;border-radius:99px;border:1px solid var(--border);color:var(--text-muted);cursor:pointer;background:var(--surface);user-select:none}
+.ci-st.on{background:#111827;color:#c4f135;border-color:#111827;font-weight:600}
+.ci-det{border:1px solid var(--border);border-radius:10px;margin-top:8px;background:var(--surface)}
+.ci-det>summary{padding:10px 12px;cursor:pointer;font-weight:600;font-size:13px;display:flex;align-items:center;gap:8px;list-style:none}
+.ci-det>summary::-webkit-details-marker{display:none}
+.ci-det>summary:before{content:'▸';color:var(--text-muted);transition:transform .15s}
+.ci-det[open]>summary:before{transform:rotate(90deg)}
+.ci-det>summary .ci-sum{margin-left:auto;font-weight:400;font-size:11.5px;color:var(--text-muted);max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ci-body{padding:2px 12px 12px}
+.ci-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.ci-grid{grid-template-columns:1fr}}
+.ci-lbl{font-size:11px;font-weight:600;color:var(--text-dim);margin:8px 0 4px;display:block;text-transform:none;letter-spacing:0}
+.ci-chips{display:flex;flex-wrap:wrap;gap:5px}
+.ci-c{font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid var(--border);background:var(--surface2);color:var(--text-dim);cursor:pointer;user-select:none}
+.ci-c.on{background:#eef9d4;border-color:#b9de6a;color:#3d6a00;font-weight:600}
+.ci-c.m-p{background:#eef9d4;border-color:#b9de6a;color:#3d6a00;font-weight:600}
+.ci-c.m-s{background:#eaf1ff;border-color:#bcd0fa;color:#1e4fc4;font-weight:600}
+.ci-c.m-e{background:#fff3e6;border-color:#f4cfa6;color:#a5430b;font-weight:600}
+.ci-reg{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin:10px 0 4px}
+.ci-ia{font-size:12px;background:#faf7ff;border:1px dashed #d8c6fb;border-radius:8px;padding:8px 10px;color:#4a3b6b;margin-top:8px}
+.ci-badge{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px}
+.ci-b-validado{background:#e3f6e8;color:#137a37}.ci-b-revision{background:#fff4d6;color:#8a5a00}.ci-b-propuesta{background:#f3ebff;color:#6b2fd1}.ci-b-pendiente{background:var(--surface2);color:var(--text-muted)}
+.ci-comp{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:6px;margin-bottom:6px}
+@media(max-width:560px){.ci-comp{grid-template-columns:1fr 1fr}}
 .fchip{padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:var(--surface2);color:var(--text-dim);font-size:12px;cursor:pointer;transition:all 0.15s;user-select:none;}
 .fchip:hover{border-color:var(--accent);}
 .fchip.active{background:var(--accent);color:#000;border-color:var(--accent);font-weight:600;}
@@ -1737,6 +1762,8 @@ function aplicarCodigoAcceso(){
         </label>
       </div>
     </div>
+    <!-- Ficha científica (columna «ciencia»). El generador no la usa: no cambia las sesiones automáticas. -->
+    <div class="form-group" id="ej-ciencia" style="border-top:1px solid var(--border);padding-top:14px;margin-top:4px;"></div>
     <div class="form-group" style="border-top:1px solid var(--border);padding-top:14px;margin-top:4px;">
       <label style="color:var(--accent-ink);">Parámetros predefinidos · los que salen al añadirlo a un Plan o sesión</label>
       <div id="ej-pdef-info" style="font-size:11px;color:var(--text-muted);margin:4px 0 8px;"></div>
@@ -2047,6 +2074,7 @@ function aplicarCodigoAcceso(){
 <script src="mclab.js"></script>
 <script src="carga.js"></script>
 <script src="metricas.js"></script>
+<script src="ciencia.js"></script>
 <script src="pdf-fichas.js"></script>
 <script src="carrera.js"></script>
 <script>
@@ -4465,6 +4493,7 @@ function renderEjercicios(){
   if(filterContr) keys=keys.filter(function(id){return (DB.ejercicios[id].tipo_contraccion||[]).includes(filterContr);});
   if(filterMat) keys=keys.filter(function(id){return (DB.ejercicios[id].material||[]).includes(filterMat);});
   if(filterGrupo) keys=keys.filter(function(id){return (DB.ejercicios[id].grupos_musculares||[]).includes(filterGrupo);});
+  if(window.CIENCIA&&Object.keys(ciFiltro).some(function(k){return ciFiltro[k];})) keys=keys.filter(function(id){return CIENCIA.cumple(DB.ejercicios[id],ciFiltro);});
   var cnt=document.getElementById('ex-count');
   if(cnt){
     var all=Object.keys(DB.ejercicios).map(function(id){return DB.ejercicios[id];});
@@ -4474,6 +4503,7 @@ function renderEjercicios(){
     cnt.innerHTML='<span><b>'+all.length+'</b> ejercicios en total</span>'
       +'<span class="pill">▶ '+conVideo+' con vídeo</span>'
       +'<span class="pill">⚠ '+sinClasif+' sin clasificar</span>'
+      +(window.CIENCIA?'<span class="pill">🔬 '+all.filter(function(e){var c=CIENCIA.leer(e);return c&&c.estado==='validado';}).length+' fichas validadas</span>':'')
       +(filtrando?'<span class="pill" style="border-color:var(--accent-ink);color:var(--text)">Mostrando '+keys.length+'</span>':'');
   }
   if(!keys.length){grid.innerHTML='<div class="ex-empty">Sin resultados</div>';return;}
@@ -4492,7 +4522,7 @@ function renderEjercicios(){
       +'<div class="ex-card-img-wrap">'+imgHtml+'<button class="btn btn-secondary btn-xs" style="position:absolute;top:6px;right:6px;" onclick="event.stopPropagation();openQuickMedia(\''+id+'\')">📷 Foto/vídeo</button></div>'
       +'<div class="ex-card-body"><div class="ex-card-name">'+e.nombre+'</div>'
       +'<div class="ex-card-meta">'+e.categoria+'</div>'
-      +'<div class="ex-card-tags">'+claseTag+grupoTag+contrTag+matTag+(e.video?'<span class="ex-card-tag video">▶</span>':'')+'</div></div></div>';
+      +'<div class="ex-card-tags">'+claseTag+ciBadge(e)+grupoTag+contrTag+matTag+(e.video?'<span class="ex-card-tag video">▶</span>':'')+'</div></div></div>';
   }).join('');
 }
 function renderFilters(){
@@ -4513,7 +4543,20 @@ function renderFilters(){
       +contrs.map(function(c){return '<div class="fchip'+(filterContr===c?' active':'')+'" onclick="setFilter(\'contr\',\''+c.replace(/'/g,"\\'")+'\')">'+c+'</div>';}).join('')+'</div></div>'
     +'<div class="filter-group"><span class="filter-label">Material</span><div class="filter-chips">'
       +'<div class="fchip mat'+(!filterMat?' active':'')+'" onclick="setFilter(\'mat\',null)">Todos</div>'
-      +mats.map(function(m){return '<div class="fchip mat'+(filterMat===m?' active':'')+'" onclick="setFilter(\'mat\',\''+m.replace(/'/g,"\\'")+'\')">'+m+'</div>';}).join('')+'</div></div>';
+      +mats.map(function(m){return '<div class="fchip mat'+(filterMat===m?' active':'')+'" onclick="setFilter(\'mat\',\''+m.replace(/'/g,"\\'")+'\')">'+m+'</div>';}).join('')+'</div></div>'
+    +ciFiltrosHtml();
+}
+var ciFiltro={},ciFiltroAbierto=false;
+function ciFiltrosHtml(){
+  if(!window.CIENCIA)return '';var V=CIENCIA.V,n=Object.keys(ciFiltro).filter(function(k){return ciFiltro[k];}).length;
+  function sel(k,lab,lista){return '<label style="display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:600;color:var(--text-dim);text-transform:none;letter-spacing:0">'+lab+'<select onchange="ciFiltro[\''+k+'\']=this.value;renderEjercicios()" style="padding:6px 8px;font-size:12px"><option value="">Cualquiera</option>'+lista.map(function(v){var val=Array.isArray(v)?v[0]:v,t=Array.isArray(v)?v[1]:v;return '<option value="'+escAttr(val)+'"'+(ciFiltro[k]===val?' selected':'')+'>'+t+'</option>';}).join('')+'</select></label>';}
+  return '<details class="ci-det" style="margin-top:10px"'+(ciFiltroAbierto||n?' open':'')+' ontoggle="ciFiltroAbierto=this.open"><summary>🔬 Filtros de la ficha científica<span class="ci-sum">'+(n?n+(n===1?' activo':' activos')+' · <a href="#" onclick="event.preventDefault();ciFiltro={};renderEjercicios()">quitar</a>':'Se combinan entre sí')+'</span></summary><div class="ci-body"><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px">'
+    +sel('patron','Patrón',V.patrones)+sel('plano','Plano',V.planos)+sel('lateralidad','Lateralidad',V.lateralidad)
+    +sel('region','Zona',V.regiones.map(function(r){return r[0];}))+sel('musculo','Músculo (principal o secundario)',V.musculos)
+    +sel('contraccion','Contracción',V.contraccion)+sel('cea','Ciclo estiramiento-acortamiento',V.cea)
+    +sel('perfil','Perfil',Object.keys(V.perfiles).map(function(k){return [k,V.perfiles[k].n];}))
+    +sel('estado','Estado de la ficha',[['sin','Sin ficha']].concat(Object.keys(V.estados).map(function(k){return [k,V.estados[k]];})))
+    +'</div><div style="font-size:11px;color:var(--text-muted);margin-top:8px">Solo encuentra ejercicios que ya tienen ficha científica rellena.</div></div></details>';
 }
 function setFilter(type,val){if(type==='cat')filterCat=val;if(type==='contr')filterContr=val;if(type==='mat')filterMat=val;if(type==='grupo')filterGrupo=val;renderEjercicios();}
 
@@ -4524,7 +4567,7 @@ function openEjercicio(){
   ['ej-nombre','ej-musculos','ej-desc','ej-video'].forEach(function(f){document.getElementById(f).value='';});document.getElementById('ej-patron').value='';document.getElementById('ej-rol').value='';document.getElementById('ej-unilateral').checked=false;document.getElementById('ej-combinado').checked=false;
   var catSel=document.getElementById('ej-cat');
   catSel.innerHTML=(DB.config.categorias||['Fuerza']).map(function(c){return '<option>'+c+'</option>';}).join('');
-  renderMultiSelects();resetImagePreview();resetVideoUploader();ejPdefCargar(null);openModal('ejercicio');
+  renderMultiSelects();resetImagePreview();resetVideoUploader();ejPdefCargar(null);ejCiCargar(null);openModal('ejercicio');
 }
 // Editor de parámetros predefinidos dentro de la ficha del ejercicio
 var ejPdef=[],ejPdefTocado=false,ejPdefPropio=false;
@@ -4811,7 +4854,8 @@ async function saveEjercicio(){
   var n=document.getElementById('ej-nombre').value.trim();
   if(!n){toast('Nombre requerido','err');return;}
   var id=editingEjId||n.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'');
-  var data={id:id,nombre:n,categoria:document.getElementById('ej-cat').value,musculos:document.getElementById('ej-musculos').value.trim(),descripcion:document.getElementById('ej-desc').value.trim(),video:document.getElementById('ej-video').value.trim(),imagen:currentImageUrl,tipo_contraccion:selectedContr.slice(),material:selectedMat.slice(),grupos_musculares:selectedGrupos.slice(),patron:document.getElementById('ej-patron').value,rol:document.getElementById('ej-rol').value,unilateral:document.getElementById('ej-unilateral').checked?'sí':'',combinado:document.getElementById('ej-combinado').checked?'sí':''};
+  var data={id:id,nombre:n,categoria:document.getElementById('ej-cat').value,musculos:document.getElementById('ej-musculos').value.trim(),descripcion:document.getElementById('ej-desc').value.trim(),video:document.getElementById('ej-video').value.trim(),imagen:currentImageUrl,tipo_contraccion:selectedContr.slice(),material:selectedMat.slice(),grupos_musculares:selectedGrupos.slice(),patron:document.getElementById('ej-patron').value,rol:document.getElementById('ej-rol').value,unilateral:document.getElementById('ej-unilateral').checked?'sí':'',combinado:document.getElementById('ej-combinado').checked?'sí':'',ciencia:ejCiValor()};
+  if(editingEjId&&DB.ejercicios[editingEjId]&&DB.ejercicios[editingEjId].autor)data.autor=DB.ejercicios[editingEjId].autor;
   var btn=document.getElementById('btn-save-ej');btn.disabled=true;btn.innerHTML='<span class="loading-inline"></span> Guardando...';
   var r=editingEjId?await apiPost(Object.assign({action:'updateEjercicio'},data)):await apiPost(Object.assign({action:'addEjercicio'},data));
   btn.disabled=false;btn.textContent='Guardar';
@@ -4833,7 +4877,7 @@ function showDetail(id){
   var gruposHtml=(e.grupos_musculares||[]).length?'<div class="detail-section"><div class="detail-label">Grupos musculares</div><div class="detail-val">'+(e.grupos_musculares||[]).map(function(g){return '<span class="ex-card-tag grupo" style="margin-right:4px">'+g+'</span>';}).join('')+'</div></div>':'';
   var contrHtml=(e.tipo_contraccion||[]).length?'<div class="detail-section"><div class="detail-label">Contracción</div><div class="detail-val">'+(e.tipo_contraccion||[]).map(function(c){return '<span class="ex-card-tag contr" style="margin-right:4px">'+c+'</span>';}).join('')+'</div></div>':'';
   var matHtml=(e.material||[]).length?'<div class="detail-section"><div class="detail-label">Material</div><div class="detail-val">'+(e.material||[]).map(function(m){return '<span class="ex-card-tag mat" style="margin-right:4px">'+m+'</span>';}).join('')+'</div></div>':'';
-  document.getElementById('detail-content').innerHTML=imgHtml+'<div style="font-size:18px;font-weight:700;margin-bottom:8px">'+e.nombre+'</div><div style="font-size:12px;color:var(--text-dim);margin-bottom:16px">'+e.categoria+(e.musculos?' · '+e.musculos:'')+'</div>'+videoHtml+gruposHtml+contrHtml+matHtml+(e.descripcion?'<div class="detail-section"><div class="detail-label">Ejecución</div><div class="detail-val">'+e.descripcion+'</div></div>':'');
+  document.getElementById('detail-content').innerHTML=imgHtml+'<div style="font-size:18px;font-weight:700;margin-bottom:8px">'+e.nombre+'</div><div style="font-size:12px;color:var(--text-dim);margin-bottom:16px">'+e.categoria+(e.musculos?' · '+e.musculos:'')+'</div>'+videoHtml+gruposHtml+contrHtml+matHtml+ciDetalleHtml(e)+(e.descripcion?'<div class="detail-section"><div class="detail-label">Ejecución</div><div class="detail-val">'+e.descripcion+'</div></div>':'');
   openModal('detail');
 }
 function editFromDetail(){
@@ -4850,8 +4894,101 @@ function editFromDetail(){
   renderMultiSelects();
   var prev=document.getElementById('ej-img-preview');
   if(e.imagen){prev.src=e.imagen;prev.classList.add('has-img');document.getElementById('ej-img-text').textContent='Cambiar imagen';}else resetImagePreview();
-  ejPdefCargar(e.id);
+  ejPdefCargar(e.id);ejCiCargar(e);
   openModal('ejercicio');
+}
+// ── FICHA CIENTÍFICA del ejercicio (ciencia.js). No la usa el generador. ──
+var ejCi=null,ejCiOrig='',ejCiAbiertos={mov:1};
+function ejCiCargar(e){var c=e?CIENCIA.leer(e):null;ejCi=c;ejCiOrig=c?CIENCIA.serializar(c):'';renderEjCiencia();}
+function ejCiGet(path){var o=ejCi;path.split('.').forEach(function(k){o=o==null?null:o[k];});return o;}
+function ejCiPut(path,v){var ks=path.split('.'),o=ejCi;for(var i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=v;}
+function ejCiTog(path,v){var a=(ejCiGet(path)||[]).slice(),i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);ejCiPut(path,a);renderEjCiencia();}
+function ejCiUno(path,v){ejCiPut(path,ejCiGet(path)===v?'':v);renderEjCiencia();}
+function ejCiMusc(m){var M=ejCi.musc,orden=['p','s','e'],cur=orden.filter(function(k){return (M[k]||[]).indexOf(m)>=0;})[0];
+  orden.forEach(function(k){M[k]=(M[k]||[]).filter(function(x){return x!==m;});});
+  var sig=cur?orden[orden.indexOf(cur)+1]:'p';if(sig)M[sig].push(m);renderEjCiencia();}
+function ejCiEstado(st){ejCi.estado=st;if(st==='validado')ejCi.validadoEn=new Date().toISOString().slice(0,10);renderEjCiencia();}
+function ejCiEmpezar(modo){
+  if(modo==='ficha'){var tmp={patron:document.getElementById('ej-patron').value,unilateral:document.getElementById('ej-unilateral').checked?'sí':'',grupos_musculares:selectedGrupos.slice(),tipo_contraccion:selectedContr.slice(),material:selectedMat.slice(),categoria:document.getElementById('ej-cat').value,nombre:document.getElementById('ej-nombre').value};
+    var tipo=window.METRICAS?METRICAS.tipoEstimulo({id:editingEjId||'',bloque:''},tmp):'';ejCi=CIENCIA.borradorDesdeFicha(tmp,tipo);}
+  else ejCi=CIENCIA.vacia();
+  ejCiAbiertos={mov:1,musc:1,contr:1};renderEjCiencia();}
+function ejCiQuitar(){if(!confirm('¿Quitar la ficha científica de este ejercicio? El resto de la ficha no cambia.'))return;ejCi=null;renderEjCiencia();}
+function ejCiComp(i,k,v){ejCi.componentes[i][k]=v;}
+function ejCiCompAdd(){ejCi.componentes.push({nombre:'',patron:'',perfil:''});renderEjCiencia();}
+function ejCiCompDel(i){ejCi.componentes.splice(i,1);renderEjCiencia();}
+function ejCiValor(){ // lo que se guarda en la columna
+  if(!ejCi)return '';
+  var s=CIENCIA.serializar(ejCi);
+  if(s!==ejCiOrig){ejCi.historial=(ejCi.historial||[]).concat([{f:new Date().toISOString().slice(0,10),q:'editado en el panel'}]).slice(-10);s=CIENCIA.serializar(ejCi);}
+  return s;
+}
+function renderEjCiencia(){
+  var box=document.getElementById('ej-ciencia');if(!box||!window.CIENCIA)return;
+  var V=CIENCIA.V,c=ejCi;
+  var h='<label style="color:var(--accent-ink);">Ficha científica · movimiento, músculos y cuantificación</label>'
+    +'<div style="font-size:11px;color:var(--text-muted);margin:4px 0 8px">No cambia el generador de sesiones. Lo que no esté claro, déjalo vacío.</div>';
+  if(!c){
+    box.innerHTML=h+'<div style="background:var(--surface2);border-radius:10px;padding:12px;font-size:13px;color:var(--text-dim)">Este ejercicio aún no tiene ficha científica (funciona igual que siempre).'
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn btn-primary btn-xs" onclick="ejCiEmpezar(\'ficha\')">Rellenar con lo que ya tiene la ficha</button><button type="button" class="btn btn-secondary btn-xs" onclick="ejCiEmpezar(\'blanco\')">Empezar en blanco</button></div></div>';
+    return;
+  }
+  function chips(path,lista,uno){var cur=ejCiGet(path);return '<div class="ci-chips">'+lista.map(function(v){var on=uno?cur===v:(cur||[]).indexOf(v)>=0;return '<span class="ci-c'+(on?' on':'')+'" onclick="'+(uno?'ejCiUno':'ejCiTog')+'(\''+path+'\',\''+v.replace(/'/g,"\\'")+'\')">'+v+'</span>';}).join('')+'</div>';}
+  function sel(path,lista,ph){var cur=ejCiGet(path)||'';return '<select onchange="ejCiPut(\''+path+'\',this.value);renderEjCiencia()"><option value="">'+(ph||'— Sin identificar —')+'</option>'+lista.map(function(v){var val=Array.isArray(v)?v[0]:v,t=Array.isArray(v)?v[1]:v;return '<option value="'+escAttr(val)+'"'+(cur===val?' selected':'')+'>'+t+'</option>';}).join('')+'</select>';}
+  function det(k,titulo,resumen,cuerpo){return '<details class="ci-det"'+(ejCiAbiertos[k]?' open':'')+' ontoggle="ejCiAbiertos[\''+k+'\']=this.open"><summary>'+titulo+'<span class="ci-sum">'+(resumen||'—')+'</span></summary><div class="ci-body">'+cuerpo+'</div></details>';}
+  // estado
+  h+='<div class="ci-head"><span style="font-size:11.5px;font-weight:600;color:var(--text-dim)">Estado:</span>'
+    +Object.keys(V.estados).map(function(k){return '<span class="ci-st'+(c.estado===k?' on':'')+'" onclick="ejCiEstado(\''+k+'\')">'+V.estados[k]+'</span>';}).join('')
+    +'<span style="font-size:11.5px;color:var(--text-muted);margin-left:auto">Completa al '+CIENCIA.completitud(c)+'%</span></div>';
+  if(c.estado==='validado'&&c.validadoEn)h+='<div style="font-size:11.5px;color:#137a37;margin-bottom:4px">✓ Validada el '+c.validadoEn.split('-').reverse().join('/')+'. La IA ya no puede cambiarla.</div>';
+  if(c.ia&&c.ia.motivo)h+='<div class="ci-ia"><b>Propuesta IA</b>'+(c.ia.confianza?' · confianza '+c.ia.confianza:'')+': '+String(c.ia.motivo).replace(/</g,'&lt;')+'</div>';
+  // movimiento
+  var M=c.mov,legacy=CIENCIA.LEGACY[M.principal];
+  h+=det('mov','Movimiento',[M.principal,(M.planos||[]).join('/'),M.lateralidad].filter(Boolean).join(' · '),
+    '<div class="ci-grid"><div><span class="ci-lbl">Patrón principal</span>'+sel('mov.principal',V.patrones)
+      +(legacy?'<div style="font-size:11px;color:var(--text-muted);margin-top:4px">Equivale a '+legacy+' en el generador.</div>':'')+'</div>'
+    +'<div><span class="ci-lbl">Lateralidad</span>'+sel('mov.lateralidad',V.lateralidad)
+      +(M.lateralidad&&M.lateralidad!=='Bilateral'?'<div style="margin-top:6px">'+sel('mov.conteo',Object.keys(V.conteo).map(function(k){return [k,V.conteo[k]];}),'— ¿Cómo se cuenta? —')+'</div>':'')+'</div></div>'
+    +'<span class="ci-lbl">Patrones secundarios</span>'+chips('mov.secundarios',V.patrones.filter(function(p){return p!==M.principal;}))
+    +'<div class="ci-grid"><div><span class="ci-lbl">Planos</span>'+chips('mov.planos',V.planos)+'</div><div><span class="ci-lbl">Plano predominante</span>'+chips('mov.planoPred',(M.planos||[]).length?M.planos:V.planos,true)+'</div></div>'
+    +'<div class="ci-grid"><div><span class="ci-lbl">Dirección del estímulo</span>'+chips('mov.direccion',V.direccion)+'</div><div><span class="ci-lbl">Cadena cinética</span>'+chips('mov.cadena',V.cadena,true)+'</div></div>');
+  // músculos
+  var MU=c.musc,res=[(MU.p||[]).join(', '),(MU.s||[]).length?'+'+MU.s.length+' sec.':''].filter(Boolean).join(' ');
+  h+=det('musc','Músculos',res,
+    '<div style="font-size:11.5px;color:var(--text-muted)">Pulsa un músculo para cambiarlo: <span class="ci-c m-p">principal</span> → <span class="ci-c m-s">secundario</span> → <span class="ci-c m-e">estabilizador</span> → sin marcar. Solo los principales y secundarios cuentan en la carga muscular.</div>'
+    +V.regiones.map(function(r){return '<div class="ci-reg">'+r[0]+'</div><div class="ci-chips">'+r[1].map(function(m){var k=(MU.p||[]).indexOf(m)>=0?'p':(MU.s||[]).indexOf(m)>=0?'s':(MU.e||[]).indexOf(m)>=0?'e':'';return '<span class="ci-c'+(k?' m-'+k:'')+'" onclick="ejCiMusc(\''+m+'\')">'+m+'</span>';}).join('')+'</div>';}).join(''));
+  // contracción y cuantificación
+  var C=c.contr;
+  h+=det('contr','Contracción y cuantificación',[C.pred,C.cea,(c.perfiles||[]).map(function(p){return (V.perfiles[p]||{}).n||p;}).join(', ')].filter(Boolean).join(' · '),
+    '<div class="ci-grid"><div><span class="ci-lbl">Contracción predominante</span>'+chips('contr.pred',V.contraccion,true)+'</div><div><span class="ci-lbl">Secundarias</span>'+chips('contr.sec',V.contraccion.filter(function(x){return x!==C.pred;}))+'</div></div>'
+    +'<span class="ci-lbl">Ciclo estiramiento-acortamiento</span>'+chips('contr.cea',V.cea,true)
+    +'<span class="ci-lbl">Perfil de cuantificación (cómo se mide y con qué unidad suma)</span><div class="ci-chips">'
+      +Object.keys(V.perfiles).map(function(k){var on=(c.perfiles||[]).indexOf(k)>=0;return '<span class="ci-c'+(on?' on':'')+'" title="Suma en: '+V.perfiles[k].u+'" onclick="ejCiTog(\'perfiles\',\''+k+'\')">'+V.perfiles[k].n+'</span>';}).join('')+'</div>'
+    +((c.perfiles||[]).length?'<div style="font-size:11.5px;color:var(--text-muted);margin-top:6px">Suma en: '+c.perfiles.map(function(p){return (V.perfiles[p]||{}).u;}).filter(Boolean).join(' · ')+'</div>':''));
+  // componentes
+  var comb=document.getElementById('ej-combinado')&&document.getElementById('ej-combinado').checked;
+  h+=det('comp','Componentes'+(comb?'':' <span style="font-weight:400;color:var(--text-muted);font-size:11.5px">(solo ejercicios combinados)</span>'),(c.componentes||[]).length?c.componentes.length+' partes':'',
+    (c.componentes||[]).map(function(p,i){return '<div class="ci-comp"><input type="text" placeholder="Parte (p. ej. Hip hinge)" value="'+escAttr(p.nombre)+'" oninput="ejCiComp('+i+',\'nombre\',this.value)">'
+      +'<select onchange="ejCiComp('+i+',\'patron\',this.value)"><option value="">Patrón…</option>'+V.patrones.map(function(v){return '<option'+(p.patron===v?' selected':'')+'>'+v+'</option>';}).join('')+'</select>'
+      +'<select onchange="ejCiComp('+i+',\'perfil\',this.value)"><option value="">Perfil…</option>'+Object.keys(V.perfiles).map(function(k){return '<option value="'+k+'"'+(p.perfil===k?' selected':'')+'>'+V.perfiles[k].n+'</option>';}).join('')+'</select>'
+      +'<button type="button" class="btn btn-secondary btn-xs" onclick="ejCiCompDel('+i+')">✕</button></div>';}).join('')
+    +'<button type="button" class="btn btn-secondary btn-xs" onclick="ejCiCompAdd()">+ Añadir parte</button><div style="font-size:11px;color:var(--text-muted);margin-top:6px">El volumen del ejercicio se cuenta una sola vez; las partes sirven para filtrar y para la carga muscular.</div>');
+  h+='<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn btn-secondary btn-xs" onclick="ejCiQuitar()">Quitar ficha científica</button>'
+    +(c.estado!=='validado'?'<button type="button" class="btn btn-primary btn-xs" onclick="ejCiEstado(\'validado\')">✓ Validar ficha</button>':'')+'</div>';
+  box.innerHTML=h;
+}
+function ciBadge(e){var c=CIENCIA.leer(e);if(!c)return '';var t={validado:'🔬 validada',revision:'🔬 revisar',propuesta:'🔬 IA',pendiente:'🔬 pendiente'}[c.estado]||'';return t?'<span class="ex-card-tag ci-badge ci-b-'+c.estado+'">'+t+'</span>':'';}
+function ciDetalleHtml(e){
+  var c=CIENCIA.leer(e);if(!c)return '';var V=CIENCIA.V;
+  var fila=function(l,v){return v?'<div style="display:flex;gap:8px;font-size:12.5px;margin:3px 0"><span style="color:var(--text-muted);min-width:118px">'+l+'</span><span>'+v+'</span></div>':'';};
+  var chipsM=function(a,k){return (a||[]).map(function(m){return '<span class="ci-c m-'+k+'" style="cursor:default;margin:0 3px 3px 0;display:inline-block">'+m+'</span>';}).join('');};
+  return '<div class="detail-section"><div class="detail-label">Ficha científica <span class="ci-badge ci-b-'+c.estado+'">'+(V.estados[c.estado]||c.estado)+'</span></div><div class="detail-val">'
+    +fila('Patrón',[c.mov.principal,(c.mov.secundarios||[]).length?'(+ '+c.mov.secundarios.join(', ')+')':''].filter(Boolean).join(' '))
+    +fila('Planos',(c.mov.planos||[]).join(', '))+fila('Lateralidad',[c.mov.lateralidad,c.mov.conteo?V.conteo[c.mov.conteo]:''].filter(Boolean).join(' · '))
+    +fila('Contracción',[c.contr.pred,(c.contr.sec||[]).join(', '),c.contr.cea&&c.contr.cea!=='Sin ciclo'?'CEA '+c.contr.cea.toLowerCase():''].filter(Boolean).join(' · '))
+    +fila('Perfil',(c.perfiles||[]).map(function(p){return (V.perfiles[p]||{}).n;}).filter(Boolean).join(', '))
+    +((c.musc.p||[]).length+(c.musc.s||[]).length+(c.musc.e||[]).length?'<div style="margin-top:6px">'+chipsM(c.musc.p,'p')+chipsM(c.musc.s,'s')+chipsM(c.musc.e,'e')+'</div>':'')
+    +'</div></div>';
 }
 function toEmbedUrl(url){var yt=url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|v\/))([^&?\/\s]{11})/);if(yt)return 'https://www.youtube.com/embed/'+yt[1];var vi=url.match(/vimeo\.com\/(\d+)/);if(vi)return 'https://player.vimeo.com/video/'+vi[1];var dr=url.match(/drive\.google\.com\/file\/d\/([^\/]+)/);if(dr)return 'https://drive.google.com/file/d/'+dr[1]+'/preview';return null;}
 

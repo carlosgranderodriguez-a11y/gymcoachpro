@@ -1,0 +1,17 @@
+const assert=require('assert');const C=require('../ciencia.js');
+assert.strictEqual(C.V.patrones.length,29,'29 patrones');assert.strictEqual(C.V.musculos.length,37,'37 músculos');
+assert.strictEqual(Object.keys(C.V.perfiles).length,12,'12 perfiles');
+assert.strictEqual(C.leer({}),null);assert.strictEqual(C.leer({ciencia:'roto{'}),null);
+const b=C.borradorDesdeFicha({patron:'CD',unilateral:'sí',grupos_musculares:'Aductores, Oblicuos',tipo_contraccion:['Isométrico'],categoria:'Fuerza'},'isometrico');
+assert.strictEqual(b.mov.principal,'','CD no se traduce a un patrón concreto (ambiguo)');
+assert.strictEqual(b.mov.lateralidad,'Unilateral');assert.strictEqual(b.mov.conteo,'por-lado');
+assert.deepStrictEqual(b.musc.p,['Aductor largo','Aductor mayor','Oblicuos']);
+assert.strictEqual(b.contr.pred,'Isométrica');assert.deepStrictEqual(b.perfiles,['isometrico']);
+const e={ciencia:C.serializar(b)};const r=C.leer(e);assert.strictEqual(r.estado,'revision');
+assert.ok(C.cumple(e,{lateralidad:'Unilateral',musculo:'Aductor largo',contraccion:'Isométrica'}));
+assert.ok(!C.cumple(e,{plano:'Frontal'}),'sin plano marcado no coincide');
+assert.ok(!C.cumple({},{musculo:'Aductor largo'}),'sin ficha no coincide');
+assert.ok(C.cumple({},{estado:'sin'}));assert.ok(!C.cumple(e,{estado:'sin'}));
+assert.ok(C.cumple(e,{region:'Tren inferior'}));
+assert.ok(C.completitud(r)>0&&C.completitud(r)<100);
+console.log('ciencia OK');
