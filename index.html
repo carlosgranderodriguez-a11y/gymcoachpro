@@ -4900,6 +4900,8 @@ async function saveEjercicio(){
   var id=editingEjId||n.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'');
   var data={id:id,nombre:n,categoria:document.getElementById('ej-cat').value,musculos:document.getElementById('ej-musculos').value.trim(),descripcion:document.getElementById('ej-desc').value.trim(),video:document.getElementById('ej-video').value.trim(),imagen:currentImageUrl,tipo_contraccion:selectedContr.slice(),material:selectedMat.slice(),grupos_musculares:selectedGrupos.slice(),patron:document.getElementById('ej-patron').value,rol:document.getElementById('ej-rol').value,unilateral:document.getElementById('ej-unilateral').checked?'sí':'',combinado:document.getElementById('ej-combinado').checked?'sí':'',ciencia:ejCiValor()};
   if(editingEjId&&DB.ejercicios[editingEjId]&&DB.ejercicios[editingEjId].autor)data.autor=DB.ejercicios[editingEjId].autor;
+  // Sin patrón o sin rol: se completan con la ficha científica (o con la categoría) para que no quede «sin clasificar».
+  if((!data.patron||!data.rol)&&window.CIENCIA){var _g=CIENCIA.generadorDesde(ejCi,data.categoria);if(!data.patron&&_g.patron)data.patron=_g.patron;if(!data.rol&&_g.rol)data.rol=_g.rol;}
   var btn=document.getElementById('btn-save-ej');btn.disabled=true;btn.innerHTML='<span class="loading-inline"></span> Guardando...';
   var r=editingEjId?await apiPost(Object.assign({action:'updateEjercicio'},data)):await apiPost(Object.assign({action:'addEjercicio'},data));
   btn.disabled=false;btn.textContent='Guardar';

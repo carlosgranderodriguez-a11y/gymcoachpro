@@ -129,6 +129,25 @@
     return true;
   }
 
-  root.CIENCIA={V:V,LEGACY:LEGACY,vacia:vacia,leer:leer,serializar:serializar,borradorDesdeFicha:borradorDesdeFicha,completitud:completitud,cumple:cumple,_norm:norm};
+  // Patrón y rol del generador a partir de la ficha científica + categoría (solo para rellenar huecos vacíos).
+  var PAT_GEN={'Sentadilla bilateral':'RD','Sentadilla unilateral':'RD','Zancada':'RD','Extensión de rodilla':'RD','Bisagra de cadera':'CD','Puente / empuje de cadera':'CD','Flexión de rodilla':'CD','Extensión de tronco':'CD',
+    'Empuje horizontal':'EH','Empuje vertical':'EV','Tracción horizontal':'TH','Tracción vertical':'TV','Anti-extensión':'CAE','Flexión de tronco':'CAE','Anti-flexión lateral':'CAR','Anti-rotación':'CAR','Rotación de tronco':'CAR','Acarreo / transporte':'CAR',
+    'Salto vertical':'RD','Salto lateral':'RD','Salto horizontal':'CD','Aceleración / sprint':'CD','Cambio de dirección':'RD'};
+  function generadorDesde(c,categoria){
+    var cat=norm(categoria),P=(c&&c.perfiles)||[],pr=c?c.mov.principal:'',pat='',rol='';
+    var especial=cat==='pliometria'||cat==='potencia'||cat==='cardio';
+    if(cat==='cardio')pat='AIS';
+    else if(P.indexOf('movilidad')>=0||cat==='movilidad'||cat==='vuelta a la calma')pat='MOV';
+    else if(cat==='pliometria')pat=(PAT_GEN[pr]==='EH')?'EH':(['Salto horizontal','Aceleración / sprint','Bisagra de cadera','Puente / empuje de cadera'].indexOf(pr)>=0?'CD':(pr?'RD':''));
+    else if(cat==='potencia'&&pr&&['EV','EH','TV','TH'].indexOf(PAT_GEN[pr])<0)pat=(['Zancada','Sentadilla bilateral','Sentadilla unilateral','Salto vertical','Salto lateral'].indexOf(pr)>=0)?'RD':'CD';
+    else if(pr)pat=PAT_GEN[pr]||'AIS';
+    if(!pat)return {patron:'',rol:''};
+    if(especial||pat==='MOV'||P.indexOf('movilidad')>=0||P.indexOf('activacion')>=0||P.indexOf('resistencia')>=0||cat==='activacion')rol='Accesorio';
+    else if(pat==='AIS'||pat==='CAE'||pat==='CAR'||P.indexOf('isometrico')>=0)rol='Accesorio';
+    else if(c&&c.mov.lateralidad==='Bilateral'&&P.indexOf('fuerza-carga')>=0&&!(c.mov.secundarios||[]).length)rol='Principal';
+    else rol='Secundario';
+    return {patron:pat,rol:rol};
+  }
+  root.CIENCIA={generadorDesde:generadorDesde,V:V,LEGACY:LEGACY,vacia:vacia,leer:leer,serializar:serializar,borradorDesdeFicha:borradorDesdeFicha,completitud:completitud,cumple:cumple,_norm:norm};
   if(typeof module!=='undefined')module.exports=root.CIENCIA;
 })(typeof window!=='undefined'?window:globalThis);
