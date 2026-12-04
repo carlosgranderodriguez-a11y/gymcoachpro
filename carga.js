@@ -101,7 +101,8 @@
     return (p&&se&&re)?se*re*p/100:0;
   }
   // Minutos estimados de un ejercicio (igual que el panel): duración, o series × (45 s + descanso)
-  function minutosEj(ex){var d=parseInt(pv(ex,'duracion'),10);if(d>0)return d;var se=parseInt(pv(ex,'series')||(ex&&ex.sets),10)||3,de=parseInt(pv(ex,'descanso')||(ex&&ex.rest),10)||90;return se*(45+de)/60;}
+  // «duracion» es Duración(s) por serie (no minutos totales): min = series × (trabajo + descanso) / 60
+  function minutosEj(ex){var se=parseInt(pv(ex,'series')||(ex&&ex.sets),10)||3,de=parseInt(pv(ex,'descanso')||(ex&&ex.rest),10);if(!(de>=0))de=90;if(/min/i.test(pv(ex,'descanso')))de*=60;var d=parseInt(pv(ex,'duracion'),10);return se*((d>0?d:45)+de)/60;}
   // Carga prevista de una sesión: {ua, vol, series, bloques:[{key,tipo,ua,series,ej}]}. esMov(ex) → true si es movilidad (no cuenta)
   function cargaSesion(ejercicios,esMov){
     var map={},orden=[],out={ua:0,vol:0,series:0,bloques:[]};

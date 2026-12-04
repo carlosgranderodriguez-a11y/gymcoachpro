@@ -37,3 +37,9 @@ assert.strictEqual(M.tipoEstimulo(ej[0],DB.mv),'movilidad');assert.strictEqual(M
 // reparto por bloque suma 100
 r=M.sesion(ej,null,DB);const s=r.bloques.reduce((a,b)=>a+b.pctSeries,0);assert.ok(Math.abs(s-100)<=2);
 console.log('OK · metricas', JSON.stringify(r.prog));
+// con ficha científica manda el perfil
+globalThis.CIENCIA=require('../ciencia.js');
+const DB2={pa:{nombre:'Press pallof tumbado',ciencia:JSON.stringify({perfiles:['isometrico'],mov:{},musc:{},contr:{}})}};
+const r2=M.sesion([{id:'pa',bloque:'core',params:P({series:3,duracion:30})}],null,DB2);
+assert.strictEqual(r2.prog.iso,90,'pallof isométrico por ficha');assert.strictEqual(r2.prog.reps,null);
+console.log('ficha científica OK');

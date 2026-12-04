@@ -25,7 +25,14 @@
 
   // ── Tipo de estímulo de un ejercicio (determina con qué unidad se cuantifica) ──
   function tipoEstimulo(ex,db){
-    db=db||{};var bl=norm(String(ex&&ex.bloque||'').split('::')[0]),cat=norm(db.categoria),n=norm(db.nombre||(ex&&ex.id)),pat=String(db.patron||'').toUpperCase();
+    db=db||{};
+    // Si el ejercicio tiene ficha científica con perfil, manda la ficha (ciencia.js)
+    var CI=root.CIENCIA,fc=CI&&CI.leer(db);
+    if(fc&&(fc.perfiles||[]).length){var pf=fc.perfiles[0],bl0=norm(String(ex&&ex.bloque||'').split('::')[0]);
+      if(bl0==='vuelta-calma'||pf==='movilidad')return 'movilidad';
+      var MAP={isometrico:'isometrico',pliometria:'pliometria',lanzamiento:'lanzamiento',resistencia:'desplazamiento',velocidad:'desplazamiento',cod:'desplazamiento',intermitente:'desplazamiento'};
+      if(MAP[pf])return (MAP[pf]==='desplazamiento'&&!(pv(ex,'distancia')||pv(ex,'tiempo'))&&pv(ex,'reps'))?'dinamico':MAP[pf];
+      return 'dinamico';}var bl=norm(String(ex&&ex.bloque||'').split('::')[0]),cat=norm(db.categoria),n=norm(db.nombre||(ex&&ex.id)),pat=String(db.patron||'').toUpperCase();
     var contr=norm(lista(db.tipo_contraccion).join(' '));
     if(cat==='movilidad'||pat==='MOV'||bl==='vuelta-calma'||bl==='movilidad'||/foam|estiramiento|stretch/.test(n))return 'movilidad';
     if(pv(ex,'distancia')||pv(ex,'tiempo')&&!pv(ex,'reps')||bl==='resistencia')return 'desplazamiento';
@@ -42,7 +49,7 @@
   function sesion(ejercicios,registro,ejDB,opts){
     opts=opts||{};ejDB=ejDB||{};
     var C=root.CARGA||{};
-    var minEj=opts.minutosEj||C.minutosEj||function(ex){var d=num(pv(ex,'duracion'));if(d)return d;var se=num(pv(ex,'series')||ex.sets)||3,de=num(pv(ex,'descanso')||ex.rest)||90;return se*(45+de)/60;};
+    var minEj=opts.minutosEj||C.minutosEj||function(ex){var d=num(pv(ex,'duracion')),se=num(pv(ex,'series')||ex.sets)||3,de=num(pv(ex,'descanso')||ex.rest);if(de==null)de=90;return se*((d||45)+de)/60;};
     var rd=(registro&&registro.datos)||null,regEx=(rd&&rd.ejercicios)||[];
     function z(){return {series:0,reps:0,ton:null,iso:null,contactos:null,lanz:null,dist:null};}
     var P=z(),R=rd?z():null,porTipo={},filas=[];
@@ -108,7 +115,7 @@
     ['Tiempo isométrico','Suma de series × segundos por contracción. Unilaterales: ambos lados.'],
     ['Contactos / lanzamientos','Suma de series × repeticiones de ejercicios pliométricos / de lanzamiento. Unilaterales: ambos lados.'],
     ['Cumplimiento','Series registradas ÷ series programadas (sin movilidad).'],
-    ['Duración prevista','Estimación: series × (45 s de trabajo + descanso), o la duración prescrita.']
+    ['Duración prevista','Estimación: series × (segundos de trabajo prescritos, o 45 s si no se indican, + descanso).']
   ];
   root.METRICAS={sesion:sesion,tipoEstimulo:tipoEstimulo,LEYENDA:LEYENDA,_num:num,_metros:metros};
   if(typeof module!=='undefined')module.exports=root.METRICAS;
