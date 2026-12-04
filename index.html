@@ -1100,6 +1100,7 @@ function aplicarCodigoAcceso(){
         <div class="section-title">Base de ejercicios</div>
         <div style="display:flex;gap:10px;align-items:center;">
           <input id="ex-search" type="text" placeholder="🔍 Buscar..." style="padding:9px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;outline:none;width:200px;" oninput="renderEjercicios()">
+          <button class="btn btn-secondary" id="btn-rev-ia" onclick="revAbrir()">🔬 Revisar propuestas IA</button>
           <button class="btn btn-secondary" onclick="limpAbrir()">🧹 Limpiar sin vídeo/ilustración</button>
           <button class="btn btn-secondary" onclick="canalAbrir()">📺 Importar del canal</button>
           <button class="btn btn-secondary" onclick="ytAbrir()">🔗 Enlazar vídeos YouTube</button>
@@ -4506,6 +4507,7 @@ function renderEjercicios(){
       +(window.CIENCIA?'<span class="pill">🔬 '+all.filter(function(e){var c=CIENCIA.leer(e);return c&&c.estado==='validado';}).length+' fichas validadas</span>':'')
       +(filtrando?'<span class="pill" style="border-color:var(--accent-ink);color:var(--text)">Mostrando '+keys.length+'</span>':'');
   }
+  var _br=document.getElementById('btn-rev-ia');if(_br&&window.CIENCIA){var _n=revLista().length;_br.textContent='🔬 Revisar propuestas IA'+(_n?' ('+_n+')':'');}
   if(!keys.length){grid.innerHTML='<div class="ex-empty">Sin resultados</div>';return;}
   grid.innerHTML=keys.map(function(id){
     var e=DB.ejercicios[id];
@@ -4827,6 +4829,48 @@ function limpUso(){
   return u;
 }
 var limpSel={};
+// ── Revisión de las propuestas de la IA (ficha científica) ──
+var revFiltroConf='',revOcupado=false;
+function revLista(){return Object.keys(DB.ejercicios).map(function(id){var e=DB.ejercicios[id],c=CIENCIA.leer(e);return c&&c.estado!=='validado'&&(c.estado==='propuesta'||c.estado==='revision')?{id:id,e:e,c:c}:null;}).filter(Boolean)
+  .sort(function(a,b){var o={alta:0,media:1,baja:2};return (o[(a.c.ia||{}).confianza]??3)-(o[(b.c.ia||{}).confianza]??3)||a.e.nombre.localeCompare(b.e.nombre);});}
+function revResumen(c){var V=CIENCIA.V;return [c.mov.principal,(c.mov.planos||[]).join('/'),c.mov.lateralidad,c.contr.pred,(c.perfiles||[]).map(function(p){return (V.perfiles[p]||{}).n;}).join(', ')].filter(Boolean).join(' · ')||'<i style="color:var(--text-muted)">Sin datos: revisar con el vídeo</i>';}
+function revAbrir(){
+  var o=document.getElementById('rev-ov');if(o)o.remove();
+  var L=revLista(),n={alta:0,media:0,baja:0};L.forEach(function(x){var k=(x.c.ia||{}).confianza;if(n[k]!=null)n[k]++;});
+  var F=revFiltroConf?L.filter(function(x){return (x.c.ia||{}).confianza===revFiltroConf;}):L;
+  o=document.createElement('div');o.id='rev-ov';o.style.cssText='position:fixed;inset:0;background:rgba(10,15,25,.55);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:30px 16px;overflow:auto';
+  var chip=function(k,t){return '<span class="ci-st'+(revFiltroConf===k?' on':'')+'" onclick="revFiltroConf=\''+k+'\';revAbrir()">'+t+'</span>';};
+  o.innerHTML='<div style="background:var(--surface);border-radius:14px;max-width:980px;width:100%;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.4)">'
+   +'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b style="font-size:18px">🔬 Propuestas de la IA pendientes ('+L.length+')</b><button class="btn btn-secondary btn-sm" onclick="document.getElementById(\'rev-ov\').remove();renderEjercicios()">✕</button></div>'
+   +'<div style="font-size:12.5px;color:var(--text-dim);margin:6px 0 12px">Nada se da por bueno hasta que lo validas. Al validar, la ficha queda protegida y la IA ya no puede cambiarla. Para corregir algo, ábrela con ✎.</div>'
+   +'<div class="ci-head">'+chip('','Todas')+chip('alta','Confianza alta ('+n.alta+')')+chip('media','Media ('+n.media+')')+chip('baja','Baja ('+n.baja+')')
+     +(n.alta?'<button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="revValidar(revLista().filter(function(x){return (x.c.ia||{}).confianza===\'alta\';}).map(function(x){return x.id;}))">✓ Validar las '+n.alta+' de confianza alta</button>':'')+'</div>'
+   +'<div id="rev-msg" style="font-size:12px;color:var(--text-muted);min-height:16px;margin:4px 0"></div>'
+   +(F.length?'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr style="text-align:left;color:var(--text-muted);font-size:11px;text-transform:uppercase"><th style="padding:6px">Ejercicio</th><th style="padding:6px">Antes</th><th style="padding:6px">Propuesta</th><th style="padding:6px">Músculos principales</th><th style="padding:6px"></th></tr></thead><tbody>'
+     +F.map(function(x){var e=x.e,c=x.c,cf=(c.ia||{}).confianza||'';
+       return '<tr style="border-top:1px solid var(--border);vertical-align:top"><td style="padding:8px 6px;min-width:150px"><b>'+String(e.nombre).replace(/</g,'&lt;')+'</b><div style="margin-top:3px"><span class="ci-badge '+(cf==='alta'?'ci-b-validado':cf==='media'?'ci-b-revision':'ci-b-pendiente')+'">'+(cf||'—')+'</span></div></td>'
+        +'<td style="padding:8px 6px;color:var(--text-muted);min-width:110px">'+[e.patron,e.rol].filter(Boolean).join(' · ')+'<div>'+(e.grupos_musculares||[]).join(', ')+'</div></td>'
+        +'<td style="padding:8px 6px">'+revResumen(c)+(c.ia&&c.ia.motivo?'<div style="color:#5b4a85;font-size:11.5px;margin-top:4px">'+String(c.ia.motivo).replace(/</g,'&lt;')+'</div>':'')+'</td>'
+        +'<td style="padding:8px 6px">'+(c.musc.p||[]).join(', ')+'</td>'
+        +'<td style="padding:8px 6px;white-space:nowrap"><button class="btn btn-primary btn-xs" onclick="revValidar([\''+x.id+'\'])">✓</button> <button class="btn btn-secondary btn-xs" onclick="document.getElementById(\'rev-ov\').remove();editarEjercicio(\''+x.id+'\')">✎</button></td></tr>';}).join('')
+     +'</tbody></table></div>':'<div style="padding:20px;text-align:center;color:var(--text-muted)">No queda nada pendiente aquí.</div>')
+   +'</div>';
+  document.body.appendChild(o);
+}
+async function revValidar(ids){
+  if(revOcupado||!ids.length)return;
+  if(ids.length>1&&!confirm('¿Validar '+ids.length+' fichas tal como las propone la IA?'))return;
+  revOcupado=true;var msg=document.getElementById('rev-msg'),hoy=new Date().toISOString().slice(0,10),items=[];
+  ids.forEach(function(id){var c=CIENCIA.leer(DB.ejercicios[id]);if(!c)return;c.estado='validado';c.validadoEn=hoy;c.historial=(c.historial||[]).concat([{f:hoy,q:'validado'}]).slice(-10);items.push({id:id,ciencia:CIENCIA.serializar(c)});});
+  var ok=0;
+  for(var i=0;i<items.length;i+=40){
+    if(msg)msg.textContent='Guardando '+Math.min(i+40,items.length)+' de '+items.length+'…';
+    var r=await apiPost({action:'clasificarEjercicios',items:items.slice(i,i+40)});
+    if(r&&r.ok){items.slice(i,i+40).forEach(function(it){DB.ejercicios[it.id].ciencia=it.ciencia;});ok+=Math.min(40,items.length-i);}
+    else{toast('Error al guardar: '+((r&&r.error)||'sin respuesta'),'err');break;}
+  }
+  revOcupado=false;if(ok)toast('✅ '+ok+(ok===1?' ficha validada':' fichas validadas'));revAbrir();
+}
 function limpAbrir(){
   var o=document.getElementById('limp-ov');if(o)o.remove();
   var u=limpUso(),L=Object.keys(DB.ejercicios).filter(function(i){var e=DB.ejercicios[i];return !e.video&&!e.imagen;}).sort(function(a,b){return DB.ejercicios[a].nombre.localeCompare(DB.ejercicios[b].nombre);});
