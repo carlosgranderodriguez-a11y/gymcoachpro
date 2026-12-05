@@ -407,7 +407,7 @@ input[type=range]{width:100%;}
 .nav.ce-nav button.active{color:var(--accent-ink);font-weight:800}
 .nav.ce-nav button.active .ni{background:var(--ce-soft)}
 
-/* ── TEMA CLARO (botón ☀️/🌙 de la barra superior; se guarda en este móvil) ── */
+/* ── TEMA CLARO (botón /de la barra superior; se guarda en este móvil) ── */
 html[data-tema="claro"]{
   --bg:#f5f7f3; --surface:#ffffff; --surface2:#eef3ea; --border:#dfe7da;
   --accent:#c8f57a; --accent-dim:#a9e05a; --accent-ink:#2f6b33;
@@ -506,8 +506,8 @@ html[data-tema="claro"] .day-card.today .day-head{background:rgba(163,230,53,.22
 
 <!-- LOGIN -->
 <div id="login">
-  <button class="tb-out tb-tema" id="tema-btn-login" onclick="cambiarTema()" title="Cambiar fondo claro / oscuro" style="position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;">☀️</button>
-  <div class="logo">🔥</div>
+  <button class="tb-out tb-tema" id="tema-btn-login" onclick="cambiarTema()" title="Cambiar fondo claro / oscuro" style="position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;"></button>
+  <div class="logo" style="font-size:0"></div>
   <div class="l-title cond">GymCoach Pro</div>
   <div class="l-sub">Panel del atleta</div>
   <input id="l-email" type="email" placeholder="Tu email" autocomplete="username" inputmode="email">
@@ -524,9 +524,9 @@ html[data-tema="claro"] .day-card.today .day-head{background:rgba(163,230,53,.22
     <button class="ce-av" id="ce-av" onclick="ceMenu(event)" aria-label="Mi perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg></button>
     <div class="ce-menu" id="ce-menu">
       <div class="who"><b id="ce-menu-nombre">—</b>Atleta</div>
-      <button onclick="ceMenuCerrar();showPage('hist',null)">📋 Mi historial</button>
-      <button onclick="ceMenuCerrar();cambiarTema()"><span id="tema-btn">🌙</span> <span id="tema-txt">Fondo oscuro</span></button>
-      <button onclick="ceMenuCerrar();abrirCambiarPin()">🔑 Contraseña</button>
+      <button onclick="ceMenuCerrar();showPage('hist',null)">Mi historial</button>
+      <button onclick="ceMenuCerrar();cambiarTema()"><span id="tema-btn"></span> <span id="tema-txt">Fondo oscuro</span></button>
+      <button onclick="ceMenuCerrar();abrirCambiarPin()">Contraseña</button>
       <button onclick="ceMenuCerrar();logout()" style="color:var(--red)">↩ Salir</button>
     </div>
   </div>
@@ -601,17 +601,17 @@ html[data-tema="claro"] .day-card.today .day-head{background:rgba(163,230,53,.22
           </div>
         </div>
         <div class="g">
-          <div class="slider-top"><span class="lab" style="margin:0">💪 RPE Físico</span><span class="slider-val" id="rpef-v" style="color:var(--red)">6</span></div>
+          <div class="slider-top"><span class="lab" style="margin:0">RPE Físico</span><span class="slider-val" id="rpef-v" style="color:var(--red)">6</span></div>
           <input type="range" min="1" max="10" value="6" id="f-rpef" oninput="document.getElementById('rpef-v').textContent=this.value;calc()" style="accent-color:var(--red)">
         </div>
         <div class="g">
-          <div class="slider-top"><span class="lab" style="margin:0">🧠 RPE Mental</span><span class="slider-val" id="rpem-v" style="color:var(--blue)">5</span></div>
+          <div class="slider-top"><span class="lab" style="margin:0">RPE Mental</span><span class="slider-val" id="rpem-v" style="color:var(--blue)">5</span></div>
           <input type="range" min="1" max="10" value="5" id="f-rpem" oninput="document.getElementById('rpem-v').textContent=this.value" style="accent-color:var(--blue)">
         </div>
         <div class="g"><label class="lab">Carga (UA · sRPE Foster)</label><input type="text" id="f-carga" class="inp read" readonly placeholder="auto"></div>
         <div class="g"><label class="lab">Notas (opcional)</label><textarea id="f-desc" class="inp" rows="2" placeholder="Sensaciones, series, material…"></textarea></div>
         <input type="hidden" id="f-id" value="">
-        <button class="save" id="save-btn" onclick="saveSession()">💾 Guardar sesión</button>
+        <button class="save" id="save-btn" onclick="saveSession()">Guardar sesión</button>
         <button class="ghost" id="cancel-btn" style="display:none" onclick="resetForm()">Cancelar edición</button>
       </div>
     </div>
@@ -656,21 +656,21 @@ html[data-tema="claro"] .day-card.today .day-head{background:rgba(163,230,53,.22
   <h3 id="ev-titulo-modal">Nuevo evento</h3>
   <label>Título</label><input id="ev-titulo" type="text" maxlength="120" placeholder="Ej. Partido en Algeciras">
   <div class="ev-row"><div><label>Fecha</label><input id="ev-fecha" type="date"></div><div><label>Hora (opcional)</label><input id="ev-hora" type="time"></div></div>
-  <label>Tipo</label><select id="ev-tipo" onchange="evTipoCambia()"><option value="actividad">🧘 Actividad (yoga, pilates, crossfit…)</option><option value="partido" id="ev-opt-partido">⚽ Partido</option><option value="clase">🎓 Clase / colegio</option><option value="viaje">✈️ Viaje</option><option value="descanso">😴 Descanso</option><option value="medico">🩺 Médico / fisio</option><option value="otro">📌 Otro</option></select>
+  <label>Tipo</label><select id="ev-tipo" onchange="evTipoCambia()"><option value="actividad">Actividad (yoga, pilates, crossfit…)</option><option value="partido" id="ev-opt-partido">Partido</option><option value="clase">Clase / colegio</option><option value="viaje">Viaje</option><option value="descanso">Descanso</option><option value="medico">Médico / fisio</option><option value="otro">Otro</option></select>
   <div id="ev-act-box" style="display:none"><label>Actividad</label><select id="ev-act"></select><div class="ev-row"><div><label>Duración (min)</label><input id="ev-dur" type="number" min="5" max="600" step="5" inputmode="numeric" placeholder="60"></div><div><label>Esfuerzo RPE (1-10)</label><input id="ev-rpe" type="number" min="1" max="10" step="1" inputmode="numeric" placeholder="5"></div></div></div>
   <label>Nota (opcional)</label><textarea id="ev-nota" rows="2" maxlength="400" placeholder="Lo que tu entrenador deba saber"></textarea>
   <div class="ev-actions"><button onclick="evCerrar()">Cancelar</button><button id="ev-borrar" style="display:none;color:#f87171" onclick="evBorrar()">Borrar</button><button id="ev-guardar" onclick="evGuardar()">Guardar</button></div>
 </div></div>
 <div class="ev-modal" id="cal-modal" onclick="if(event.target===this)calCerrar()"><div class="ev-box">
-  <h3>📆 Conectar tu Google Calendar</h3>
+  <h3>Conectar tu Google Calendar</h3>
   <div id="cal-estado" style="font-size:13px;margin-bottom:8px"></div>
   <ol class="cal-pasos">
-    <li>Abre <b>calendar.google.com</b> desde un ordenador → ⚙️ <b>Configuración</b>.</li>
+    <li>Abre <b>calendar.google.com</b> desde un ordenador → <b>Configuración</b>.</li>
     <li>A la izquierda, elige tu calendario → <b>Integrar el calendario</b>.</li>
     <li>Copia la <b>«Dirección secreta en formato iCal»</b> y pégala aquí.</li>
   </ol>
   <label>Enlace iCal</label><input id="cal-url" type="url" placeholder="https://calendar.google.com/calendar/ical/…/basic.ics" autocomplete="off">
-  <div class="cal-aviso">🔒 Tu entrenador verá <b>los títulos y horas</b> de tus eventos para planificar mejor. Solo se lee, nunca se modifica tu calendario. Puedes desconectarlo cuando quieras. Funciona también con enlaces iCal de Outlook o iCloud.</div>
+  <div class="cal-aviso">Tu entrenador verá <b>los títulos y horas</b> de tus eventos para planificar mejor. Solo se lee, nunca se modifica tu calendario. Puedes desconectarlo cuando quieras. Funciona también con enlaces iCal de Outlook o iCloud.</div>
   <div class="ev-actions"><button onclick="calCerrar()">Cerrar</button><button id="cal-desc" style="display:none;color:#f87171" onclick="calDesconectar()">Desconectar</button><button id="cal-ok" onclick="calGuardar()">Conectar</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
@@ -681,7 +681,7 @@ var SHEET_SESIONES='__resist__';
 var disc='run';
 var ATLETA=null;
 var SESIONES=[];
-var DISC={swim:{e:'🏊',n:'Natación',metric:'Pace (min/100m)',col:'var(--blue)'},bike:{e:'🚴',n:'Bici',metric:'Velocidad (km/h)',col:'var(--orange)'},run:{e:'🏃',n:'Carrera',metric:'Pace (min/km)',col:'var(--red)'}};
+var DISC={swim:{e:'',n:'Natación',metric:'Pace (min/100m)',col:'var(--blue)'},bike:{e:'',n:'Bici',metric:'Velocidad (km/h)',col:'var(--orange)'},run:{e:'',n:'Carrera',metric:'Pace (min/km)',col:'var(--red)'}};
 
 // ── DATOS DE SESIONES ASIGNADAS POR EL ENTRENADOR ──
 var FUERZA_SESIONES=[];   // Sesiones (fuerza) del atleta
@@ -730,12 +730,12 @@ function verEjercicioDetalle(id,idx){
   var embed=db.video?toEmbedUrl(db.video):null;
   var top=embed
     ? '<div style="width:100%;aspect-ratio:16/9;background:#000;border-radius:16px 16px 0 0;overflow:hidden;"><iframe src="'+embed+'" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture" style="width:100%;height:100%;border:none;"></iframe></div>'
-    : (db.imagen?'<img class="ex-detalle-img" src="'+db.imagen+'" referrerpolicy="no-referrer">':'<div class="ex-detalle-ph">💪</div>');
+    : (db.imagen?'<img class="ex-detalle-img" src="'+db.imagen+'" referrerpolicy="no-referrer">':'<div class="ex-detalle-ph">'+ui('fuerza',34)+'</div>');
   var desc=String(db.descripcion||'').trim(), nota=exNotaSesion(ex);
   var body='<div class="ex-detalle-nombre">'+escHtmlE(db.nombre||id)+'</div>';
   if(ex)body+='<div class="ex-detalle-pauta">'+escHtmlE(esCardioEx(ex)?pautaCardio(ex):((ex.sets||'—')+' × '+(ex.reps||'—')+(ex.load&&ex.load!=='—'?' · '+ex.load+(/kg/i.test(ex.load)?'':' kg'):'')+' · Descanso '+(ex.rest||'—')))+'</div>';
-  if(desc)body+='<div class="ex-explica"><b>📖 Cómo se hace</b>'+escHtmlE(desc)+'</div>';
-  if(nota&&nota!==desc)body+='<div class="ex-explica nota"><b>📝 Nota del entrenador</b>'+escHtmlE(nota)+'</div>';
+  if(desc)body+='<div class="ex-explica"><b>Cómo se hace</b>'+escHtmlE(desc)+'</div>';
+  if(nota&&nota!==desc)body+='<div class="ex-explica nota"><b>Nota del entrenador</b>'+escHtmlE(nota)+'</div>';
   if(!desc&&!nota)body+='<div style="font-size:12.5px;color:var(--text-muted)">Tu entrenador todavía no ha escrito la explicación de este ejercicio.</div>';
   if(db.video&&!embed)body+='<div style="margin-top:12px;"><a class="ex-detalle-video-link" href="'+db.video+'" target="_blank" rel="noopener">▶ Abrir vídeo</a></div>';
   if(embed&&db.imagen)body+='<img src="'+db.imagen+'" referrerpolicy="no-referrer" style="display:block;width:100%;border-radius:10px;margin-top:12px;">';
@@ -745,13 +745,13 @@ function verEjercicioDetalle(id,idx){
 // Explicación del ejercicio (ficha de la Biblioteca) + nota del entrenador para esta sesión
 function exExplicacionHtml(ex,db){
   var nota=exNotaSesion(ex);
-  return nota?'<div class="ex-explica nota" style="font-size:11.5px;padding:5px 8px;margin-top:5px">📝 '+escHtmlE(nota)+'</div>':'';
+  return nota?'<div class="ex-explica nota" style="font-size:11.5px;padding:5px 8px;margin-top:5px">'+escHtmlE(nota)+'</div>':'';
 }
-// Nombre del ejercicio tocable (abre vídeo + explicación) con 💬 si hay explicación o nota, como en Bridge
+// Nombre del ejercicio tocable (abre vídeo + explicación) con si hay explicación o nota, como en Bridge
 function exNombreHtml(ex,db,idx){
   var idS=String(ex.id).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
   var tiene=String((db&&db.descripcion)||'').trim()||exNotaSesion(ex);
-  return '<span class="ex-name-tap" onclick="event.stopPropagation();verEjercicioDetalle(\''+idS+'\','+idx+')">'+escHtmlE(db.nombre||ex.id)+(tiene?' <span class="ex-has-info" title="Tiene explicación">💬</span>':'')+(db.video?' <span class="ex-has-info" title="Tiene vídeo">▶</span>':'')+'</span>';
+  return '<span class="ex-name-tap" onclick="event.stopPropagation();verEjercicioDetalle(\''+idS+'\','+idx+')">'+escHtmlE(db.nombre||ex.id)+(tiene?' <span class="ex-has-info" title="Tiene explicación">'+ui('info',14)+'</span>':'')+(db.video?' <span class="ex-has-info" title="Tiene vídeo">▶</span>':'')+'</span>';
 }
 function cerrarDetalleEjercicio(){
   document.getElementById('ex-detalle-modal').classList.remove('open');
@@ -802,7 +802,7 @@ function abrirCambiarPin(primera){
   document.getElementById('pin-err').textContent='';
   var pre=primera===true&&LOGIN_SECRET;
   document.getElementById('pin-actual').style.display=pre?'none':'block';
-  document.getElementById('pin-tit').textContent=pre?'🔐 Crea tu contraseña':'Mi contraseña';
+  document.getElementById('pin-tit').textContent=pre?'Crea tu contraseña':'Mi contraseña';
   document.getElementById('pin-sub').textContent=pre?'Elige una contraseña personal (mínimo 6 caracteres). Desde ahora entrarás con ella en lugar del PIN.':'Mínimo 6 caracteres. Úsala la próxima vez que entres, en lugar del PIN.';
   document.getElementById('pin-cancel').textContent=pre?'Ahora no':'Cancelar';
   document.getElementById('pin-modal').style.display='flex';
@@ -821,7 +821,7 @@ async function guardarNuevoPin(){
   var btn=document.getElementById('pin-save');btn.disabled=true;btn.textContent='…';
   try{
     var r=await apiPost({action:'cambiarClaveAtleta',nombre:ATLETA,actual:a,nueva:n});
-    if(r&&r.ok){LOGIN_SECRET=n;cerrarCambiarPin();toast('✅ Contraseña guardada','ok');}
+    if(r&&r.ok){LOGIN_SECRET=n;cerrarCambiarPin();toast('Contraseña guardada','ok');}
     else{err.textContent=(r&&r.error)||'No se pudo guardar la contraseña';}
   }catch(e){err.textContent='Sin conexión. Reintenta.';}
   btn.disabled=false;btn.textContent='Guardar';
@@ -830,7 +830,7 @@ async function guardarNuevoPin(){
 function temaActual(){return document.documentElement.getAttribute('data-tema')==='claro'?'claro':'oscuro';}
 function pintarTema(){
   var claro=temaActual()==='claro';
-  ['tema-btn','tema-btn-login'].forEach(function(id){var b=document.getElementById(id);if(b){b.textContent=claro?'🌙':'☀️';b.title=claro?'Cambiar a fondo oscuro':'Cambiar a fondo blanco';}});
+  ['tema-btn','tema-btn-login'].forEach(function(id){var b=document.getElementById(id);if(b){b.innerHTML=ui(claro?'descanso':'sol',18);b.title=claro?'Cambiar a fondo oscuro':'Cambiar a fondo blanco';}});
   var tt=document.getElementById('tema-txt');if(tt)tt.textContent=claro?'Fondo oscuro':'Fondo claro';
   var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',claro?'#f5f7f3':'#0a0a0a');
 }
@@ -895,9 +895,9 @@ function semRefrescarVistas(){
 }
 async function loadAsignadas(){
   var enCache=semCacheCargar();
-  if(enCache){semRefrescarVistas();semEstado('🔄 Actualizando tu semana…','sutil');}
+  if(enCache){semRefrescarVistas();semEstado('Actualizando tu semana…','sutil');}
   else{
-    semEstado('⏳ Cargando tu semana… puede tardar unos segundos','cargando');
+    semEstado('Cargando tu semana… puede tardar unos segundos','cargando');
     var wd=document.getElementById('week-days');if(wd)wd.innerHTML='';
   }
   var pS=api({action:'getAllSesiones'}),pEj=api({action:'getEjercicios'}),pR=api({action:'getResistencia'}),
@@ -911,7 +911,7 @@ async function loadAsignadas(){
     if(r1[1]&&r1[1].ok) EJERCICIOS_DB=r1[1].ejercicios||{};
     if(r1[2]&&r1[2].ok) RES_SESIONES=(r1[2].items||[]).filter(function(r){return r.tipo==='sesion'&&mismoAtleta(r.atleta,ATLETA);});
     semRefrescarVistas();
-    if(!fallos)semEstado('🔄 Actualizando…','sutil');
+    if(!fallos)semEstado('Actualizando…','sutil');
   }catch(e){fallos++;}
   // fase 2: el resto (historial, wellness, máximos, planificación externa, eventos)
   try{
@@ -926,7 +926,7 @@ async function loadAsignadas(){
     cargarExternos();
   }catch(e){fallos++;}
   if(fallos){
-    semEstado(enCache?'⚠️ Sin conexión con el servidor: estás viendo lo último guardado en tu móvil':'⚠️ No se pudo cargar tu semana. Comprueba la conexión y vuelve a abrir la app.','err');
+    semEstado(enCache?'Sin conexión con el servidor: estás viendo lo último guardado en tu móvil':'No se pudo cargar tu semana. Comprueba la conexión y vuelve a abrir la app.','err');
     if(!enCache)toast('No se pudo cargar tu semana','err');
   }else{semEstado('');semCacheGuardar();}
 }
@@ -957,7 +957,7 @@ function renderEntreno(){
   box.innerHTML=lista.map(function(x){
     var s=x.data,d=new Date(s.fecha+'T12:00:00');
     var fecha=d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
-    var head='<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px"><div><div class="cond" style="font-size:20px;font-weight:700">'+(x.kind==='fuerza'?'💪 ':'🏃 ')+escHtmlE(s.nombre||'Sesión')+'</div><div style="font-size:12px;color:var(--text-dim)">'+(s.fecha===hoy?'Hoy · ':'')+fecha.charAt(0).toUpperCase()+fecha.slice(1)+'</div></div>'+((x.kind==='fuerza'?fuerzaCompletada(s.id):resistenciaCompletada(s))?'<span class="done-badge" style="margin:0">✅ Hecha</span>':'<span style="color:var(--accent);font-size:18px">›</span>')+'</div>';
+    var head='<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px"><div><div class="cond" style="font-size:20px;font-weight:700">'+(x.kind==='fuerza'?'':'')+escHtmlE(s.nombre||'Sesión')+'</div><div style="font-size:12px;color:var(--text-dim)">'+(s.fecha===hoy?'Hoy · ':'')+fecha.charAt(0).toUpperCase()+fecha.slice(1)+'</div></div>'+((x.kind==='fuerza'?fuerzaCompletada(s.id):resistenciaCompletada(s))?'<span class="done-badge" style="margin:0">Hecha</span>':'<span style="color:var(--accent);font-size:18px">›</span>')+'</div>';
     var body='';
     if(x.kind==='fuerza'){
       var bl={},orden=[];
@@ -1001,7 +1001,7 @@ async function cargarExternos(){
 }
 function calAbrir(){
   document.getElementById('cal-url').value='';
-  document.getElementById('cal-estado').innerHTML=CAL_CONECTADO?('<span style="color:var(--green)">✅ Conectado</span> · '+EXTERNOS.length+' eventos próximos'+(CAL_ERR?'<br><span style="color:var(--red)">'+escapeHtml(CAL_ERR)+'</span>':'')+'<br><span style="color:var(--text-dim)">Pega otro enlace para cambiarlo.</span>'):'';
+  document.getElementById('cal-estado').innerHTML=CAL_CONECTADO?('<span style="color:var(--green)">Conectado</span> · '+EXTERNOS.length+' eventos próximos'+(CAL_ERR?'<br><span style="color:var(--red)">'+escapeHtml(CAL_ERR)+'</span>':'')+'<br><span style="color:var(--text-dim)">Pega otro enlace para cambiarlo.</span>'):'';
   document.getElementById('cal-desc').style.display=CAL_CONECTADO?'inline-block':'none';
   document.getElementById('cal-modal').classList.add('on');
 }
@@ -1048,12 +1048,15 @@ var UI_ICO={fuerza:'<path d="M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12"/>',
   medico:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',
   natacion:'<path d="M2 17c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M2 21c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/><circle cx="16" cy="6" r="2"/><path d="M5 13l4-4 3 2 3-3"/>',
   bici:'<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5L9 9h6l3.5 7.5M9 9l3 7.5h-6.5M15 9l-1.5-3H11"/>',
+  sol:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8v.2"/>',
+  video:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5l5-3v9l-5-3z"/>',
   otro:'<circle cx="12" cy="12" r="3.2"/>'};
 function uiPintar(r){(r||document).querySelectorAll('[data-ui]').forEach(function(el){if(!el.firstChild)el.innerHTML=ui(el.getAttribute('data-ui'),24);});}
-document.addEventListener('DOMContentLoaded',function(){uiPintar();});
+document.addEventListener('DOMContentLoaded',function(){uiPintar();try{pintarTema();}catch(e){}});
 function ui(n,sz){return '<svg class="uic" width="'+(sz||16)+'" height="'+(sz||16)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(UI_ICO[n]||UI_ICO.otro)+'</svg>';}
-var ACT_EMO={'yoga':'🧘','pilates':'🤸','crossfit':'🏋️','movilidad / estiramientos':'🙆','movilidad':'🙆','estiramientos':'🙆','fisio / recuperación':'💆','fisio':'💆','recuperación':'💆','otro deporte':'🏅'};
-function actEmo(n){return ACT_EMO[String(n||'').trim().toLowerCase()]||'🏅';}
+var ACT_EMO={'yoga':'','pilates':'','crossfit':'','movilidad / estiramientos':'','movilidad':'','estiramientos':'','fisio / recuperación':'','fisio':'','recuperación':'','otro deporte':''};
+function actEmo(n){return ACT_EMO[String(n||'').trim().toLowerCase()]||'';}
 function actUA(e){var d=parseFloat(e.duracion),r=parseFloat(e.rpe);return (d>0&&r>0)?Math.round(d*r):0;}
 function evTipoCambia(){
   var act=document.getElementById('ev-tipo').value==='actividad';
@@ -1066,8 +1069,8 @@ function evRellenaActividades(sel){
   el.innerHTML=lst.map(function(n){return '<option value="'+escapeHtml(n)+'">'+escapeHtml(n)+'</option>';}).join('');
   if(sel)el.value=sel;
 }
-var EV_TIPOS={actividad:['🧘','Actividad'],partido:['⚽','Partido'],clase:['🎓','Clase / colegio'],viaje:['✈️','Viaje'],descanso:['😴','Descanso'],medico:['🩺','Médico / fisio'],otro:['📌','Otro']};
-function evTipo(k){if(k==='partido'&&evEsEsgrima())return ['🤺','Competición'];return EV_TIPOS[k]||EV_TIPOS.otro;}
+var EV_TIPOS={actividad:['','Actividad'],partido:['','Partido'],clase:['','Clase / colegio'],viaje:['','Viaje'],descanso:['','Descanso'],medico:['','Médico / fisio'],otro:['','Otro']};
+function evTipo(k){if(k==='partido'&&evEsEsgrima())return ['','Competición'];return EV_TIPOS[k]||EV_TIPOS.otro;}
 function evChip(e){
   if(e.tipo==='actividad'){
     var ua=actUA(e),det=[e.duracion?e.duracion+"'":'',e.rpe?'RPE '+e.rpe:''].filter(Boolean).join(' · ');
@@ -1122,7 +1125,7 @@ async function evGuardar(){
       var obj={id:r.id,atleta:ATLETA,fecha:b.fecha,hora:b.hora,titulo:b.titulo,tipo:b.tipo,nota:b.nota,actividad:b.actividad||'',duracion:b.duracion||'',rpe:b.rpe||'',autor:b.autor||''};
       var i=EVENTOS.findIndex(function(x){return x.id===r.id;});
       if(i>=0)EVENTOS[i]=obj;else EVENTOS.push(obj);
-      evCerrar();renderSemana();toast(b.tipo==='actividad'?'✅ Actividad guardada':'✅ Evento guardado');
+      evCerrar();renderSemana();toast(b.tipo==='actividad'?'Actividad guardada':'Evento guardado');
     }else toast('No se pudo guardar: '+((r&&r.error)||'sin respuesta'),'err');
   }catch(e){toast('No se pudo guardar. Revisa la conexión.','err');}
   btn.disabled=false;
@@ -1131,7 +1134,7 @@ async function evBorrar(){
   if(!EV_EDIT||!confirm('¿Borrar este evento?'))return;
   try{
     var r=await apiPost({action:'deleteEventoAtleta',id:EV_EDIT,atleta:ATLETA});
-    if(r&&r.ok){EVENTOS=EVENTOS.filter(function(x){return x.id!==EV_EDIT;});evCerrar();renderSemana();toast('🗑 Evento borrado');}
+    if(r&&r.ok){EVENTOS=EVENTOS.filter(function(x){return x.id!==EV_EDIT;});evCerrar();renderSemana();toast('Evento borrado');}
     else toast('No se pudo borrar','err');
   }catch(e){toast('No se pudo borrar','err');}
 }
@@ -1141,15 +1144,15 @@ function planExternoDelDia(ds){
 // Hash de color por disciplina — mismo criterio que el calendario de esgrima (ESGRIMA-26)
 var DPE_HUE={'Fútbol':140,'Futbol':140,'Baloncesto':30,'Basket':30,'Natación':195,'Natacion':195,'Atletismo':95,
   'Tenis':95,'Pádel':95,'Padel':95,'Ciclismo':30,'Balonmano':350,'Voleibol':270,'Rugby':350,'Esgrima':95,'Colegio':220};
-var DPE_EMO={'Fútbol':'⚽','Futbol':'⚽','Baloncesto':'🏀','Basket':'🏀','Natación':'🏊','Natacion':'🏊','Atletismo':'🏃',
-  'Tenis':'🎾','Pádel':'🎾','Padel':'🎾','Ciclismo':'🚴','Balonmano':'🤾','Voleibol':'🏐','Rugby':'🏉','Esgrima':'🤺','Colegio':'🎓'};
+var DPE_EMO={'Fútbol':'','Futbol':'','Baloncesto':'','Basket':'','Natación':'','Natacion':'','Atletismo':'',
+  'Tenis':'','Pádel':'','Padel':'','Ciclismo':'','Balonmano':'','Voleibol':'','Rugby':'','Esgrima':'','Colegio':''};
 function dpeHue(n){
   if(!n) return 260;
   if(DPE_HUE[n]!=null) return DPE_HUE[n];
   var h=0;for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))%360;
   return h;
 }
-function dpeIcono(n){ return (n&&DPE_EMO[n])||'📋'; }
+function dpeIcono(n){ return (n&&DPE_EMO[n])||''; }
 function dpeChip(p){
   var hue=dpeHue(p.disciplina);
   var icon=ui('lista');
@@ -1358,11 +1361,11 @@ function renderDetalleFuerza(s,activo){
   var done=fuerzaCompletada(s.id);
   var fecha=new Date(s.fecha+'T12:00:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
   var html='';
-  if(done)html+='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div class="done-badge">✅ Sesión completada</div><button onclick="descargarPdfSesion()" style="margin-bottom:12px;background:transparent;border:1px solid var(--border);color:var(--text);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer">📄 PDF con mis cargas</button></div>';
+  if(done)html+='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div class="done-badge">Sesión completada</div><button onclick="descargarPdfSesion()" style="margin-bottom:12px;background:transparent;border:1px solid var(--border);color:var(--text);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer">PDF con mis cargas</button></div>';
   html+='<div class="det-title cond">'+(s.nombre||'Sesión de fuerza')+'</div>';
   html+='<div class="det-sub">'+fecha+'</div>';
   html+=resumenCargaHtml(s);
-  html+='<div class="ex-tap-hint">👆 Toca un ejercicio para ver el vídeo y cómo se hace</div>';
+  html+='<div class="ex-tap-hint">Toca un ejercicio para ver el vídeo y cómo se hace</div>';
   SES_DETALLE_EX=s.ejercicios||[];
   var bloques={};
   var bNombres={};
@@ -1379,7 +1382,7 @@ function renderDetalleFuerza(s,activo){
       var db=EJERCICIOS_DB[ex.id]||{nombre:ex.id};
       var exIdSafe=String(ex.id).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
       var exClickAttr='style="cursor:pointer" onclick="verEjercicioDetalle(\''+exIdSafe+'\','+s.ejercicios.indexOf(ex)+')"';
-      var img=db.imagen?'<img src="'+db.imagen+'" referrerpolicy="no-referrer" '+exClickAttr+'>':'<div class="ph" '+exClickAttr+'>💪</div>';
+      var img=db.imagen?'<img src="'+db.imagen+'" referrerpolicy="no-referrer" '+exClickAttr+'>':'<div class="ph" '+exClickAttr+'>'+ui('fuerza',28)+'</div>';
       var globalIdx=s.ejercicios.indexOf(ex);
       if(activo&&!done){
         var setsCount=parseInt(ex.sets)||1;
@@ -1405,10 +1408,10 @@ function renderDetalleFuerza(s,activo){
           +'</div>';
         }
         var videoLink='';
-        var applyAllBtn=(setsCount>1&&!cardio)?'<div class="ex-applyall" onclick="aplicarATodasLasSeries('+globalIdx+')">📋 Aplicar 1ª serie a todas</div>':'';
+        var applyAllBtn=(setsCount>1&&!cardio)?'<div class="ex-applyall" onclick="aplicarATodasLasSeries('+globalIdx+')">Aplicar 1ª serie a todas</div>':'';
         var optRow='<div class="ex-opt-row">'
-          +'<div class="ex-opt-chip" id="adapt-chip-'+globalIdx+'" onclick="toggleAdaptacion('+globalIdx+')">🔧 Adaptado</div>'
-          +'<div class="ex-opt-chip" id="alt-chip-'+globalIdx+'" onclick="toggleAlternativa('+globalIdx+')">🔄 Alternativa</div>'
+          +'<div class="ex-opt-chip" id="adapt-chip-'+globalIdx+'" onclick="toggleAdaptacion('+globalIdx+')">Adaptado</div>'
+          +'<div class="ex-opt-chip" id="alt-chip-'+globalIdx+'" onclick="toggleAlternativa('+globalIdx+')">Alternativa</div>'
         +'</div>'
         +'<div class="ex-opt-extra" id="adapt-extra-'+globalIdx+'"><textarea class="ex-adapt-nota" rows="2" placeholder="¿Cómo lo has adaptado? (ej. menor rango, con apoyo...)"></textarea></div>'
         +'<div class="ex-opt-extra" id="alt-extra-'+globalIdx+'"><input type="text" class="ex-alt-input" placeholder="¿Qué ejercicio has hecho en su lugar?"></div>';
@@ -1425,7 +1428,7 @@ function renderDetalleFuerza(s,activo){
   });
   if(!done){
     if(!activo)html+='<button class="complete-btn" onclick="empezarSesionFuerza()">▶️ Empezar sesión</button>';
-    else html+='<button class="complete-btn" onclick="abrirCompletar()">✅ Finalizar sesión</button>';
+    else html+='<button class="complete-btn" onclick="abrirCompletar()">Finalizar sesión</button>';
   }
   document.getElementById('detalle-content').innerHTML=html;
 }
@@ -1441,7 +1444,7 @@ function aplicarATodasLasSeries(globalIdx){
   if(!repsInputs.length)return;
   var reps=repsInputs[0].value,kg=kgInputs[0].value;
   for(var i=1;i<repsInputs.length;i++){repsInputs[i].value=reps;kgInputs[i].value=kg;}
-  toast('📋 Aplicado a las '+repsInputs.length+' series');
+  toast('Aplicado a las '+repsInputs.length+' series');
 }
 function toggleAdaptacion(globalIdx){
   var chip=document.getElementById('adapt-chip-'+globalIdx),extra=document.getElementById('adapt-extra-'+globalIdx);
@@ -1550,9 +1553,9 @@ function renderDetalleResistencia(r){
   var fecha = new Date(r.fecha + 'T12:00:00').toLocaleDateString('es-ES', { weekday:'long', day:'numeric', month:'long' });
   var html = '';
 
-  if (done) html += '<div class="done-badge">✅ Sesión completada</div>';
+  if (done) html += '<div class="done-badge">Sesión completada</div>';
   html += '<div class="det-title cond">' + (r.nombre || 'Sesión de resistencia')
-    + (r.fuente_datos ? '<span class="src-badge">⌚ ' + r.fuente_datos + '</span>' : '') + '</div>';
+    + (r.fuente_datos ? '<span class="src-badge">' + r.fuente_datos + '</span>' : '') + '</div>';
   html += '<div class="det-sub">' + fecha + ' · ' + (r.disciplina || '') + '</div>';
 
   var durReal = num(r.duracion_real), distReal = num(r.distancia_real);
@@ -1647,7 +1650,7 @@ var sesionStartTime=null,timerInterval=null;
 function empezarSesionResistencia(){
   sesionStartTime=Date.now();
   var btn=document.querySelector('.complete-btn');
-  btn.outerHTML='<div class="card" style="text-align:center;"><div class="lab">En curso</div><div id="timer-display" class="det-title cond" style="margin:6px 0;">0:00</div><button class="complete-btn" onclick="finalizarSesionResistencia()">⏹ Finalizar sesión</button></div>';
+  btn.outerHTML='<div class="card" style="text-align:center;"><div class="lab">En curso</div><div id="timer-display" class="det-title cond" style="margin:6px 0;">0:00</div><button class="complete-btn" onclick="finalizarSesionResistencia()">Finalizar sesión</button></div>';
   timerInterval=setInterval(function(){
     var sec=Math.floor((Date.now()-sesionStartTime)/1000);
     var el=document.getElementById('timer-display');if(el)el.textContent=fmt(sec);
@@ -1820,16 +1823,16 @@ async function relojConectar(m){
 // ── iPhone · Apple Salud vía la app gratuita HealthSync ──
 function hsEsc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function hsCopiar(id){var t=(document.getElementById(id)||{}).textContent||'';
-  var ok=function(){toast('✅ Copiado');},ko=function(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok();}catch(e){toast('Mantén pulsado para copiar','err');}a.remove();};
+  var ok=function(){toast('Copiado');},ko=function(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok();}catch(e){toast('Mantén pulsado para copiar','err');}a.remove();};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,ko);else ko();}
 function hsCerrar(){var o=document.getElementById('hs-ov');if(o)o.remove();relojCargar(true);}
 async function hsAbrir(){
-  toast('⏳ Preparando tu clave…');
+  toast('Preparando tu clave…');
   var r;try{r=await apiPost({action:'hsToken',atleta:ATLETA});}catch(e){return toast('Sin conexión','err');}
   if(!r||!r.ok||!r.token)return toast((r&&r.error)||'No se pudo preparar la conexión','err');
   var o=document.getElementById('hs-ov');if(o)o.remove();
   o=document.createElement('div');o.id='hs-ov';o.className='hs-ov';o.onclick=function(e){if(e.target===o)hsCerrar();};
-  o.innerHTML='<div class="hs-box"><button class="hs-x" onclick="hsCerrar()">×</button><h3>📱 Conectar iPhone</h3>'
+  o.innerHTML='<div class="hs-box"><button class="hs-x" onclick="hsCerrar()">×</button><h3>Conectar iPhone</h3>'
     +'<div class="rl-sub">Tus pasos y tu sueño de Apple Salud (y los de tu reloj, si lo tienes enlazado con Salud) llegarán solos a GymCoach. Solo hay que hacerlo una vez.</div><ol>'
     +'<li>Descarga la app gratuita <b>HealthSync</b> en el App Store. <a href="https://healthysync.app" target="_blank" rel="noopener">Abrir web de HealthSync</a></li>'
     +'<li>Ábrela. En <b>Backend URL</b> pega esta dirección:<div class="hs-cp"><code id="hs-url">'+hsEsc(r.url)+'</code><button onclick="hsCopiar(\'hs-url\')">Copiar</button></div></li>'
@@ -1842,7 +1845,7 @@ async function hsAbrir(){
   document.body.appendChild(o);
 }
 async function relojSincronizar(silencio){
-  if(!silencio)toast('⏳ Pidiendo datos al reloj…');
+  if(!silencio)toast('Pidiendo datos al reloj…');
   try{var r=await apiPost({action:'relojSincronizar',atleta:ATLETA});if(!silencio&&!(r&&r.ok))toast((r&&r.error)||'No se pudo actualizar','err');}catch(e){if(!silencio)toast('Sin conexión','err');}
   await relojCargar(true);
 }
@@ -1857,11 +1860,11 @@ function relojRetorno(){
   if(!prov||!st)return;
   history.replaceState(null,'',location.pathname);
   var nom=RELOJ_MARCAS[prov]||prov;
-  if(st==='success'){toast('✅ '+nom+' conectado. Traemos tus datos…');var b=document.getElementById('nav-wellness');if(b)showPage('wellness',b);setTimeout(function(){relojSincronizar(true);},1500);}
+  if(st==='success'){toast(''+nom+' conectado. Traemos tus datos…');var b=document.getElementById('nav-wellness');if(b)showPage('wellness',b);setTimeout(function(){relojSincronizar(true);},1500);}
   else toast('No se pudo conectar '+nom+(q.get('message')?': '+q.get('message'):''),'err');
 }
 /* ── WELLNESS ── */
-var WELL_LABELS={sueno:'😴 Sueño',fatiga:'🔋 Fatiga',dolor:'🩹 Dolor muscular',estres:'🧠 Estrés',animo:'🙂 Ánimo'};
+var WELL_LABELS={sueno:'Sueño',fatiga:'Fatiga',dolor:'Dolor muscular',estres:'Estrés',animo:'Ánimo'};
 function wellnessDeHoy(){
   var todayISO=fechaLocalISO();
   return WELLNESS.find(function(w){return w.fecha===todayISO;});
@@ -1878,7 +1881,7 @@ function renderWellness(){
     +'</div>';
   }
 
-  if(hoy)html+='<div class="done-badge">✅ Ya has registrado tu wellness de hoy — puedes actualizarlo</div>';
+  if(hoy)html+='<div class="done-badge">Ya has registrado tu wellness de hoy — puedes actualizarlo</div>';
   html+='<div class="card">';
   ['sueno','fatiga','dolor','estres','animo'].forEach(function(k){
     var val=hoy?(hoy[k]||3):3;
@@ -1888,7 +1891,7 @@ function renderWellness(){
     if(k==='sueno'){var ru=relojUltimo();if(ru&&ru.fecha>=fechaLocalISO(new Date(Date.now()-36e5*30))&&ru.sueno_min)html+='<div class="rl-hint">Tu reloj: '+relojFmtSueno(ru.sueno_min)+(ru.eficiencia?' · eficiencia '+Math.round(ru.eficiencia)+'%':'')+'</div>';}
   });
   html+='<div class="g"><label class="lab">Notas (opcional)</label><textarea id="w-notas" class="inp" rows="2" placeholder="Molestias, sensaciones...">'+(hoy?(hoy.notas||''):'')+'</textarea></div>';
-  html+='<button class="save" onclick="guardarWellnessHoy()">💾 Guardar wellness de hoy</button>';
+  html+='<button class="save" onclick="guardarWellnessHoy()">Guardar wellness de hoy</button>';
   html+='</div>';
 
   var recientes=WELLNESS.slice().sort(function(a,b){return b.fecha.localeCompare(a.fecha);}).slice(0,7);
@@ -1896,7 +1899,7 @@ function renderWellness(){
     html+='<div class="sec-h cond" style="font-size:17px;">Últimos días</div><div class="card">';
     recientes.forEach(function(w){
       var fecha=new Date(w.fecha+'T12:00:00').toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'});
-      html+='<div class="well-hist-row"><span>'+fecha+'</span><span>😴'+w.sueno+' 🔋'+w.fatiga+' 🩹'+w.dolor+' 🧠'+w.estres+' 🙂'+w.animo+'</span></div>';
+      html+='<div class="well-hist-row"><span>'+fecha+'</span><span>'+w.sueno+' '+w.fatiga+' '+w.dolor+' '+w.estres+' '+w.animo+'</span></div>';
     });
     html+='</div>';
   }
@@ -1918,7 +1921,7 @@ async function guardarWellnessHoy(){
     var existente=wellnessDeHoy();
     if(existente){Object.assign(existente,body);}
     else{WELLNESS.push(Object.assign({id:r.id},body));}
-    toast('✅ Wellness guardado');
+    toast('Wellness guardado');
     renderWellness();
   }catch(e){toast('Sin conexión','err');}
 }
@@ -1927,10 +1930,10 @@ async function guardarWellnessHoy(){
 var POSTERIOR_GROUPS=['Isquiotibiales','Glúteos','Gemelos/Sóleo','Lumbar/Erectores','Cadena posterior','Dorsal','Trapecio','Romboides','Cuadrado lumbar'];
 var ANTERIOR_GROUPS=['Cuádriceps','Recto abdominal','Pectoral','Deltoides','Tibial anterior','Cadena anterior','Oblicuos','Transverso'];
 var CADENA_INFO={
-  posterior:{label:'Cadena posterior',icon:'🔴',color:'#ff4466'},
-  anterior:{label:'Cadena anterior',icon:'🔵',color:'#60a5fa'},
-  multimuscular:{label:'Multimuscular',icon:'🟢',color:'#ccff66'},
-  otro:{label:'Otros',icon:'⚪',color:'#888'}
+  posterior:{label:'Cadena posterior',icon:'',color:'#ff4466'},
+  anterior:{label:'Cadena anterior',icon:'',color:'#60a5fa'},
+  multimuscular:{label:'Multimuscular',icon:'',color:'#ccff66'},
+  otro:{label:'Otros',icon:'',color:'#888'}
 };
 function clasificarCadena(grupos){
   if(typeof grupos==='string')grupos=grupos.split(',').map(function(x){return x.trim();}).filter(Boolean);
@@ -1996,7 +1999,7 @@ function progMaximosHtml(){
     var ids={};REGISTROS.forEach(function(r){((r.datos&&r.datos.ejercicios)||[]).forEach(function(e){if(e&&e.id&&(e.sets||[]).some(function(st){return parseFloat(st.load)>0;}))ids[e.id]=1;});});
     Object.keys(ids).forEach(function(id){if(vistos[progNomEj(id)])return;var m=CARGA.rm({config:{},nombre:ATLETA,registros:REGISTROS},id);if(m&&m.kg)filas.push({n:progNomEj(id),kg:m.kg,f:m.fecha,est:true,dif:null});});
   }
-  var h=progH('🏋️ Mis máximos');
+  var h=progH('Mis máximos');
   if(!filas.length)return h+'<div class="empty">Todavía no hay máximos. Aparecerán cuando tu entrenador los registre o cuando anotes kg en tus series.</div>';
   filas.sort(function(a,b){return b.kg-a.kg;});
   h+='<div class="card pm-list">'+filas.slice(0,12).map(function(f){
@@ -2023,7 +2026,7 @@ function progMuscularHtml(sinceISO){
       var usadas={};gr.forEach(function(g,i){var z=progZona(g);if(!z||usadas[z])return;usadas[z]=1;var v=n*(i===0?1:0.5);zl[z]=(zl[z]||0)+v;tot+=v;});
     });
   });
-  var h=progH('💪 Mi carga muscular');
+  var h=progH('Mi carga muscular');
   if(!tot)return h+'<div class="empty">Aún no hay series registradas en este periodo para calcularla.</div>';
   h+='<div class="card"><div class="mu-reg">'+PROG_REG.map(function(R){var v=0;R.z.forEach(function(z){v+=zl[z]||0;});var p=Math.round(v/tot*100);
     return '<div class="mu-r"><div class="mu-rh"><span><i style="background:'+R.c+'"></i>'+R.n+'</span><b>'+p+'%</b></div><div class="mu-bar"><i style="width:'+p+'%;background:'+R.c+'"></i></div></div>';}).join('')+'</div>';
@@ -2040,7 +2043,7 @@ function progWellPartidosHtml(){
     var sem={};W.forEach(function(w){var d=new Date(w.fecha+'T12:00:00'),dw=(d.getDay()+6)%7;d.setDate(d.getDate()-dw);var k=d.toISOString().slice(0,10);(sem[k]=sem[k]||[]).push(w);});
     var ks=Object.keys(sem).sort().slice(-4);
     function med(a,c){var v=a.map(function(x){return parseFloat(x[c])||0;}).filter(function(x){return x>0;});return v.length?Math.round(v.reduce(function(p,q){return p+q;},0)/v.length*10)/10:null;}
-    h+=progH('❤️ Mi wellness (últimas semanas)')+'<div class="card"><table class="wp-t"><tr><th>Semana</th><th>😴 Sueño</th><th>🔋 Fatiga</th><th>🩹 Dolor</th><th>🙂 Ánimo</th></tr>'
+    h+=progH('Mi wellness (últimas semanas)')+'<div class="card"><table class="wp-t"><tr><th>Semana</th><th>Sueño</th><th>Fatiga</th><th>Dolor</th><th>Ánimo</th></tr>'
       +ks.map(function(k){var a=sem[k];return '<tr><td>'+new Date(k+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'})+'</td>'+['sueno','fatiga','dolor','animo'].map(function(c){var v=med(a,c);return '<td>'+(v==null?'—':String(v).replace('.',','))+'</td>';}).join('')+'</tr>';}).join('')
       +'</table><div class="mu-note">Media de cada semana (escala 1-5). En dolor, 5 = mucho dolor.</div></div>';
   }
@@ -2048,7 +2051,7 @@ function progWellPartidosHtml(){
   var ps=(P&&P.partidos)||[];
   if(ps.length){
     var M={dt:['Distancia','m'],hsr:['Alta intensidad','m'],sprint:['Sprint','m'],acc:['Aceleraciones',''],dec:['Deceleraciones',''],vmax:['Vel. máx.','km/h']};
-    h+=progH('⚽ Mis partidos')+'<div class="card pp-list">'+ps.slice(-5).reverse().map(function(x){
+    h+=progH('Mis partidos')+'<div class="card pp-list">'+ps.slice(-5).reverse().map(function(x){
       var m=x.m||{};
       return '<div class="pp-row"><div class="pp-top"><b>'+progEsc(x.jornada||'')+' · '+progEsc(x.rival||'')+'</b><span>'+progEsc(x.resultado||'')+(x.min?' · '+x.min+"'":'')+'</span></div><div class="pp-ms">'
         +Object.keys(M).filter(function(k){return m[k]&&m[k].v!=null&&m[k].v!=='';}).map(function(k){return '<span><b>'+String(m[k].v).replace('.',',')+'</b> '+M[k][1]+'<small>'+M[k][0]+'</small></span>';}).join('')+'</div></div>';
@@ -2088,10 +2091,10 @@ function renderProgreso(){
   +'</div>';
 
   html+='<div class="prog-stats">'
-    +'<div class="pstat" style="--c:var(--accent);--ci:var(--accent-ink)"><div class="pico">✅</div><b>'+totalSesiones+'</b><span>Sesiones completadas</span></div>'
-    +'<div class="pstat" style="--c:var(--orange)"><div class="pico">🔥</div><b>'+rpeProm+'</b><span>RPE medio</span></div>'
-    +'<div class="pstat" style="--c:var(--accent);--ci:var(--accent-ink)"><div class="pico">💪</div><b>'+regsCompletados.length+'</b><span>Sesiones de fuerza</span></div>'
-    +'<div class="pstat" style="--c:var(--blue)"><div class="pico">🏃</div><b>'+cargaResistencia+' UA</b><span>Carga resistencia</span></div>'
+    +'<div class="pstat" style="--c:var(--accent);--ci:var(--accent-ink)"><div class="pico"></div><b>'+totalSesiones+'</b><span>Sesiones completadas</span></div>'
+    +'<div class="pstat" style="--c:var(--orange)"><div class="pico"></div><b>'+rpeProm+'</b><span>RPE medio</span></div>'
+    +'<div class="pstat" style="--c:var(--accent);--ci:var(--accent-ink)"><div class="pico"></div><b>'+regsCompletados.length+'</b><span>Sesiones de fuerza</span></div>'
+    +'<div class="pstat" style="--c:var(--blue)"><div class="pico"></div><b>'+cargaResistencia+' UA</b><span>Carga resistencia</span></div>'
   +'</div>';
 
   try{html+=progCarreraHtml();}catch(e){console.warn('carrera',e);}
@@ -2147,7 +2150,7 @@ function renderProgreso(){
   }
   document.getElementById('progreso-content').innerHTML=
     '<div class="prog-stats" style="margin-bottom:14px;">'
-    +'<button class="btn btn-p" id="btn-sync-garmin" onclick="syncGarminAhora()" style="width:100%">🔄 Sincronizar ahora</button>'
+    +'<button class="btn btn-p" id="btn-sync-garmin" onclick="syncGarminAhora()" style="width:100%">Sincronizar ahora</button>'
     +'<div id="sync-garmin-status" style="font-size:12px;color:var(--text-muted);margin-top:6px;text-align:center;"></div>'
     +'</div>'
     +html;
@@ -2161,7 +2164,7 @@ function progCarreraHtml(){
   var e=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
   var k=function(v){return (Math.round((v||0)*10)/10).toLocaleString('es-ES');};
   var fila='display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--border);font-size:14px';
-  var h='<div class="sec-h cond" style="font-size:17px;">🏃 Mi carrera</div>';
+  var h='<div class="sec-h cond" style="font-size:17px;">Mi carrera</div>';
 
   // 1) Esta semana + últimas 6 semanas
   var K=A.km,W=K.semanas.slice(-6),mx=Math.max.apply(null,W.map(function(w){return w.km;}).concat([1]));
@@ -2174,18 +2177,18 @@ function progCarreraHtml(){
   // 2) ¿Cómo estás? (forma en palabras, sin números)
   var F=A.forma.hoy;
   if(F&&F.ctl>=5){
-    var t=F.tsb,c=t>5?['😊','Fresco','Buen momento para un entreno exigente o una carrera.','var(--green)']
-      :t>=-10?['👍','Bien','Estás asimilando bien lo que entrenas.','var(--blue)']
-      :t>=-30?['💪','Cargado','Es normal tras días fuertes. Cuida el sueño y respeta los rodajes suaves.','var(--orange)']
-      :['😮‍💨','Muy cansado','Llevas mucha carga acumulada. Coméntaselo a tu entrenador.','var(--red,#ef4444)'];
-    h+='<div class="card" style="display:flex;gap:14px;align-items:center"><div style="font-size:34px">'+c[0]+'</div><div><div style="font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em">¿Cómo estás para correr?</div>'
+    var t=F.tsb,c=t>5?['','Fresco','Buen momento para un entreno exigente o una carrera.','var(--green)']
+      :t>=-10?['','Bien','Estás asimilando bien lo que entrenas.','var(--blue)']
+      :t>=-30?['','Cargado','Es normal tras días fuertes. Cuida el sueño y respeta los rodajes suaves.','var(--orange)']
+      :['','Muy cansado','Llevas mucha carga acumulada. Coméntaselo a tu entrenador.','var(--red,#ef4444)'];
+    h+='<div class="card" style="display:flex;gap:14px;align-items:center"><div style="width:14px;height:14px;border-radius:50%;background:'+c[3]+';flex:none"></div><div><div style="font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em">¿Cómo estás para correr?</div>'
       +'<div style="font-size:19px;font-weight:800;color:'+c[3]+'">'+c[1]+'</div><div style="font-size:13px;color:var(--text-dim)">'+c[2]+'</div></div></div>';
   }
 
   // 3) Mis ritmos (4 niveles en lenguaje sencillo)
   if(p){
     var Z={};A.zonas.forEach(function(z){Z[z.z]=z;});
-    var niv=[['🟢','Suave','Rodajes. Puedes hablar sin problema.',Z.Z2],['🟡','Medio','Cómodo pero exigente. Frases cortas.',Z.Z3],['🟠','Fuerte','Series largas. Cuesta hablar.',Z.Z4],['🔴','Muy fuerte','Series cortas. No puedes hablar.',Z.Z5]];
+    var niv=[['','Suave','Rodajes. Puedes hablar sin problema.',Z.Z2],['','Medio','Cómodo pero exigente. Frases cortas.',Z.Z3],['','Fuerte','Series largas. Cuesta hablar.',Z.Z4],['','Muy fuerte','Series cortas. No puedes hablar.',Z.Z5]];
     h+='<div class="card"><div style="font-weight:700;margin-bottom:2px">Mis ritmos de entrenamiento</div><div style="font-size:12px;color:var(--text-muted);margin-bottom:4px">Cuando tu entrenador te pida un ritmo, este es el tuyo</div>'
       +niv.map(function(n){return '<div style="'+fila+'"><div><b>'+n[0]+' '+n[1]+'</b><div style="font-size:12px;color:var(--text-muted)">'+n[2]+'</div></div><div style="text-align:right;white-space:nowrap"><b>'+e(String(n[3].pace).replace('/km',''))+'</b><span style="font-size:11px;color:var(--text-muted)"> /km</span>'+(n[3].hr?'<div style="font-size:11.5px;color:var(--text-muted)">'+e(n[3].hr)+'</div>':'')+'</div></div>';}).join('')
       +'</div>';
@@ -2208,13 +2211,13 @@ async function syncGarminAhora(){
   var btn=document.getElementById('btn-sync-garmin');
   var statusEl=document.getElementById('sync-garmin-status');
   if(!ATLETA)return;
-  btn.disabled=true;btn.textContent='⏳ Sincronizando...';statusEl.textContent='';
+  btn.disabled=true;btn.textContent='Sincronizando...';statusEl.textContent='';
   try{
     var r=await api({action:'syncGarminNow',atleta:ATLETA});
     if(r&&r.ok){statusEl.textContent='Solicitado. Puede tardar 1-2 min en aparecer.';}
-    else{statusEl.textContent='⚠️ '+((r&&r.error)||'No se pudo sincronizar.');}
-  }catch(e){statusEl.textContent='⚠️ Error de conexión al sincronizar.';}
-  finally{btn.disabled=false;btn.textContent='🔄 Sincronizar ahora';}
+    else{statusEl.textContent=''+((r&&r.error)||'No se pudo sincronizar.');}
+  }catch(e){statusEl.textContent='Error de conexión al sincronizar.';}
+  finally{btn.disabled=false;btn.textContent='Sincronizar ahora';}
 }
 
 
@@ -2288,7 +2291,7 @@ var MOL_ULT=[],MOL_SI=false;
 function molTxt(arr){return (arr||[]).map(function(m){return m.zona+(m.lado&&m.lado!=='—'?' '+m.lado:'')+' '+m.dolor+'/10'+(m.nota?' ('+m.nota+')':'');}).join(' · ');}
 function molBloqueHtml(){
   var b='padding:8px 18px;border-radius:999px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-weight:700;font-size:13px;cursor:pointer';
-  return '<div class="g"><label class="lab">🩹 ¿Has tenido alguna molestia o dolor?</label>'
+  return '<div class="g"><label class="lab">¿Has tenido alguna molestia o dolor?</label>'
     +'<div style="display:flex;gap:8px;margin-bottom:8px"><button type="button" id="mol-no" style="'+b+'" onclick="molSN(false)">No</button><button type="button" id="mol-si" style="'+b+'" onclick="molSN(true)">Sí</button></div>'
     +'<div id="mol-lista"></div>'
     +'<button type="button" id="mol-add" style="display:none;'+b+';font-weight:600;font-size:12px;padding:6px 12px" onclick="molAdd()">+ Otra zona</button></div>';
@@ -2321,7 +2324,7 @@ function abrirCompletar(){
   MOL_SI=false;
 
   var isFuerza=currentDetalle.kind==='fuerza';
-  var extra=isFuerza?'<div class="g"><label class="lab">⏱️ ¿Cuántos minutos ha durado la sesión?</label><input type="number" min="1" max="300" step="1" id="cp-dur" class="inp" placeholder="Ej. 45"></div>':(
+  var extra=isFuerza?'<div class="g"><label class="lab">¿Cuántos minutos ha durado la sesión?</label><input type="number" min="1" max="300" step="1" id="cp-dur" class="inp" placeholder="Ej. 45"></div>':(
     '<div class="row2">'
     +'<div class="g"><label class="lab">Km reales</label><input type="number" step="0.01" id="cp-km" class="inp" placeholder="—"></div>'
     +'<div class="g"><label class="lab">Tiempo real (mm:ss)</label><input type="text" id="cp-tiempo" class="inp" placeholder="—"></div>'
@@ -2329,11 +2332,11 @@ function abrirCompletar(){
   );
   var html='<div class="card">'
     +extra
-    +'<div class="g"><div class="slider-top"><span class="lab" style="margin:0">💪 RPE percibido</span><span class="slider-val" id="cp-rpe-v" style="color:var(--red)">6</span></div>'
+    +'<div class="g"><div class="slider-top"><span class="lab" style="margin:0">RPE percibido</span><span class="slider-val" id="cp-rpe-v" style="color:var(--red)">6</span></div>'
     +'<input type="range" min="1" max="10" value="6" id="cp-rpe" oninput="document.getElementById(\'cp-rpe-v\').textContent=this.value" style="accent-color:var(--red)"></div>'
     +molBloqueHtml()
-    +'<div class="g"><label class="lab">💬 Comentarios sobre la sesión (opcional)</label><textarea id="cp-notas" class="inp" rows="4" placeholder="¿Cómo te ha ido? ¿Algún ejercicio que te haya costado o algo que quieras contarme?"></textarea></div>'
-    +'<button class="save" onclick="guardarCompletar()">💾 Guardar y ver resumen</button>'
+    +'<div class="g"><label class="lab">Comentarios sobre la sesión (opcional)</label><textarea id="cp-notas" class="inp" rows="4" placeholder="¿Cómo te ha ido? ¿Algún ejercicio que te haya costado o algo que quieras contarme?"></textarea></div>'
+    +'<button class="save" onclick="guardarCompletar()">Guardar y ver resumen</button>'
     +'</div>';
   document.getElementById('detalle-content').insertAdjacentHTML('beforeend',html);
   document.querySelector('.complete-btn').style.display='none';
@@ -2380,7 +2383,7 @@ async function guardarCompletar(){
     } else {
       var km=document.getElementById('cp-km').value;
       var tiempo=document.getElementById('cp-tiempo').value;
-      if(molestias.length)notas=(notas?notas+'\n':'')+'🩹 Molestias: '+molTxt(molestias);
+      if(molestias.length)notas=(notas?notas+'\n':'')+'Molestias: '+molTxt(molestias);
       var body=Object.assign({},s,{action:'updateResistencia',distancia_real:km,duracion_real:tiempo,rpe_real:rpe,notas_atleta:notas});
       var r2=await apiPost(body);
       if(!r2||!r2.ok){toast('Error al guardar','err');return;}
@@ -2434,7 +2437,7 @@ function renderResumen(isFuerza,rpe,notas){
         compareHtml='<b>'+hoyMax+' kg</b> <span style="color:var(--text-muted);font-size:11px;">· primera vez</span>';
       } else {
         var diff=Math.round((hoyMax-prevMax)*10)/10;
-        var arrow=diff>0?'📈':(diff<0?'📉':'➡️');
+        var arrow=diff>0?'▲':(diff<0?'▼':'=');
         var diffTxt=diff>0?'+'+diff+'kg':(diff<0?diff+'kg':'igual');
         var color=diff>0?'var(--green)':(diff<0?'var(--red)':'var(--text-dim)');
         compareHtml='<b>'+hoyMax+' kg</b> <span style="color:var(--text-muted);font-size:11px;">(antes '+prevMax+'kg)</span><br><span style="color:'+color+';font-weight:700;font-size:12px;">'+arrow+' '+diffTxt+'</span>';
@@ -2449,14 +2452,14 @@ function renderResumen(isFuerza,rpe,notas){
     +'</div>';
   }
   document.getElementById('resumen-content').innerHTML=
-    '<div class="summary-icon">🎉</div>'
+    '<div class="summary-icon" style="color:var(--accent-ink,#2f6b33)">'+ui('check',44)+'</div>'
     +'<div class="summary-title cond">¡Sesión completada!</div>'
     +'<div class="summary-sub">'+nombre+'</div>'
     +stats
     +compareBlock
-    +(MOL_ULT&&MOL_ULT.length&&isFuerza?'<div class="card"><div class="lab">🩹 Molestias</div>'+escHtmlE(molTxt(MOL_ULT))+'</div>':'')
+    +(MOL_ULT&&MOL_ULT.length&&isFuerza?'<div class="card"><div class="lab">Molestias</div>'+escHtmlE(molTxt(MOL_ULT))+'</div>':'')
     +(notas?'<div class="card"><div class="lab">Tus comentarios</div>'+escHtmlE(notas)+'</div>':'')
-    +(isFuerza?'<button class="save" style="background:transparent;border:1px solid var(--border);color:var(--text);margin-bottom:10px" onclick="descargarPdfSesion()">📄 Descargar PDF de la sesión</button>':'')
+    +(isFuerza?'<button class="save" style="background:transparent;border:1px solid var(--border);color:var(--text);margin-bottom:10px" onclick="descargarPdfSesion()">Descargar PDF de la sesión</button>':'')
     +'<button class="save" onclick="showPage(\'semana\',document.getElementById(\'nav-semana\'))">Volver a mi semana</button>';
 }
 
@@ -2502,7 +2505,7 @@ function renderHist(){
       '<div class="sess-main"><div class="sess-t">'+(s.nombre||info.n)+'</div>'+
       '<div class="sess-sub">'+fecha+' · '+(get(ej,'dist')||'—')+' km · '+(get(ej,'tiempo')||'—')+' · '+(get(ej,'metric')||'—')+' · '+(get(ej,'zona')||'—')+'</div></div>'+
       '<div class="sess-carga"><b style="color:'+info.col+'">'+((get(ej,'cargaUA')||'—').replace(' UA',''))+'</b><span>UA</span></div>'+
-      '<div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0;margin-left:4px"><button class="mini" onclick="editSession(\''+s.id+'\')">✏️</button><button class="mini" style="color:var(--red)" onclick="delSession(\''+s.id+'\')">🗑</button></div></div>';
+      '<div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0;margin-left:4px"><button class="mini" onclick="editSession(\''+s.id+'\')">✎</button><button class="mini" style="color:var(--red)" onclick="delSession(\''+s.id+'\')"></button></div></div>';
   }).join('');
 }
 
@@ -2518,7 +2521,7 @@ function resetForm(){
   document.getElementById('f-zona').selectedIndex=1;
   document.getElementById('f-fecha').value=fechaLocalISO();
   document.getElementById('cancel-btn').style.display='none';
-  document.getElementById('save-btn').textContent='💾 Guardar sesión';
+  document.getElementById('save-btn').textContent='Guardar sesión';
   calc();
 }
 function editSession(id){
@@ -2535,7 +2538,7 @@ function editSession(id){
   var rm=get(ej,'rpeMen')||5;document.getElementById('f-rpem').value=rm;document.getElementById('rpem-v').textContent=rm;
   document.getElementById('f-desc').value=get(ej,'desc')||'';
   document.getElementById('cancel-btn').style.display='block';
-  document.getElementById('save-btn').textContent='💾 Actualizar';
+  document.getElementById('save-btn').textContent='Actualizar';
   calc();
 }
 async function saveSession(){
@@ -2566,13 +2569,13 @@ async function saveSession(){
     if(r&&r.ok){
       if(editId){var i=SESIONES.findIndex(function(s){return s.id===editId;});if(i>=0)SESIONES[i]={id:editId,atleta:ATLETA,fecha:fecha,nombre:nombre,ejercicios:[ej]};}
       else SESIONES.push({id:r.id,atleta:ATLETA,fecha:fecha,nombre:nombre,ejercicios:[ej]});
-      resetForm();renderHist();toast('✅ Guardado');showPage('hist',document.getElementById('nav-hist'));
+      resetForm();renderHist();toast('Guardado');showPage('hist',document.getElementById('nav-hist'));
     }else toast('Error: '+((r&&r.error)||'?'),'err');
   }catch(e){btn.disabled=false;btn.textContent=old;toast('Sin conexión','err');}
 }
 async function delSession(id){
   if(!confirm('¿Eliminar esta sesión?'))return;
-  try{var r=await apiPost({action:'deleteSesion',id:id});if(r&&r.ok){SESIONES=SESIONES.filter(function(s){return s.id!==id;});renderHist();toast('🗑 Eliminada');}else toast('Error: '+((r&&r.error)||'?'),'err');}catch(e){toast('Sin conexión','err');}
+  try{var r=await apiPost({action:'deleteSesion',id:id});if(r&&r.ok){SESIONES=SESIONES.filter(function(s){return s.id!==id;});renderHist();toast('Eliminada');}else toast('Error: '+((r&&r.error)||'?'),'err');}catch(e){toast('Sin conexión','err');}
 }
 
 /* ARRANQUE */
