@@ -443,6 +443,12 @@ html[data-tema="claro"] .day-card.today .day-head{background:rgba(163,230,53,.22
 .rl-d{font-size:11px!important;font-weight:700}
 .rl-hist{margin-top:10px;font-size:12px}.rl-hist div{display:grid;grid-template-columns:1.1fr 1fr .8fr .8fr;padding:5px 0;border-top:1px solid var(--border)}
 .rl-pie{margin-top:10px;font-size:11.5px;color:var(--text-dim)}.rl-pie a{color:var(--text-dim)}
+.hs-ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:flex-end;justify-content:center}
+.hs-box{background:var(--surface,#1b1b1b);color:var(--text);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px 26px}
+.hs-box h3{margin:0 0 4px;font-size:18px}.hs-box ol{padding-left:20px;margin:12px 0}.hs-box li{margin-bottom:12px;font-size:14px;line-height:1.45}
+.hs-cp{display:flex;gap:6px;align-items:center;margin-top:6px}.hs-cp code{flex:1;min-width:0;overflow-wrap:anywhere;background:var(--surface2,rgba(127,127,127,.12));border-radius:8px;padding:8px;font-size:12.5px}
+.hs-cp button{border:0;border-radius:8px;padding:8px 12px;font-weight:700;background:var(--accent);color:#000;cursor:pointer;white-space:nowrap}
+.hs-x{float:right;background:none;border:0;color:var(--text-dim);font-size:22px;cursor:pointer}
 .rl-hint{font-size:11.5px;color:var(--accent);margin:-4px 0 10px}
 .rc-wrap{margin:10px 0 14px}
 .rc-top{display:flex;gap:8px;margin-bottom:8px}
@@ -1647,9 +1653,10 @@ function wellnessPromedios(n){
 
 /* ── RELOJ (Open Wearables): sueño, HRV, FC en reposo y recuperación ── */
 var RELOJ={cargado:false,cargando:false,datos:[],con:[],err:''};
-var RELOJ_MARCAS={polar:'Polar',garmin:'Garmin',oura:'Oura',whoop:'Whoop',suunto:'Suunto'};
+var RELOJ_MARCAS={polar:'Polar',garmin:'Garmin',oura:'Oura',whoop:'Whoop',suunto:'Suunto',apple:'iPhone (Apple Salud)'};
 // Marcas que se pueden conectar (config «relojes_activos», p. ej. ["polar"]). Vacío = la tarjeta no se muestra.
-function relojActivos(){var a=CONFIG_ALL&&CONFIG_ALL.relojes_activos;return Array.isArray(a)?a:[];}
+// El iPhone (Apple Salud vía la app HealthSync) está siempre disponible.
+function relojActivos(){var a=CONFIG_ALL&&CONFIG_ALL.relojes_activos;a=Array.isArray(a)?a.slice():[];if(a.indexOf('apple')<0)a.push('apple');return a;}
 function relojVolver(){return location.origin+location.pathname;}
 async function relojCargar(forzar){
   if(!ATLETA||RELOJ.cargando||(RELOJ.cargado&&!forzar))return;
@@ -1662,44 +1669,73 @@ async function relojCargar(forzar){
 }
 function relojFmtSueno(m){m=Number(m)||0;if(!m)return '—';return Math.floor(m/60)+'h'+String(Math.round(m%60)).padStart(2,'0');}
 function relojMedia(k,n,excluirUlt){var l=RELOJ.datos.filter(function(d){return d[k]!=null&&d[k]!=='';});if(excluirUlt)l=l.slice(0,-1);l=l.slice(-(n||7));if(!l.length)return null;return l.reduce(function(a,d){return a+Number(d[k]);},0)/l.length;}
-function relojUltimo(){for(var i=RELOJ.datos.length-1;i>=0;i--){var d=RELOJ.datos[i];if(d.sueno_min||d.hrv_rmssd||d.fc_reposo)return d;}return null;}
+function relojUltimo(){for(var i=RELOJ.datos.length-1;i>=0;i--){var d=RELOJ.datos[i];if(d.sueno_min||d.hrv_rmssd||d.hrv_sdnn||d.fc_reposo||d.pasos)return d;}return null;}
 function relojDelta(k,v,inv){var m=relojMedia(k,7,true);if(v==null||v===''||m==null||!m)return '';var p=Math.round((v-m)/m*100);if(Math.abs(p)<3)return '<span class="rl-d">= media</span>';var bueno=inv?p<0:p>0;return '<span class="rl-d" style="color:'+(bueno?'var(--accent)':'var(--red)')+'">'+(p>0?'▲ ':'▼ ')+Math.abs(p)+'%</span>';}
 function relojCardHtml(){
   var activas=RELOJ.con.filter(function(c){return c.estado==='active';});
   var h='<div class="card rl-card"><div class="rl-h"><span>⌚ Mi reloj</span>';
-  if(activas.length)h+='<button class="mini" onclick="relojSincronizar()">↻ Actualizar</button>';
+  if(activas.some(function(c){return c.proveedor!=='apple';}))h+='<button class="mini" onclick="relojSincronizar()">↻ Actualizar</button>';
   h+='</div>';
   if(!RELOJ.cargado){return h+'<div class="rl-sub">Cargando…</div></div>';}
   if(!activas.length){
-    h+='<div class="rl-sub">Conecta tu reloj y tu sueño, tu variabilidad cardiaca (HRV) y tu pulso en reposo llegarán solos cada mañana.</div><div class="rl-btns">';
-    relojActivos().forEach(function(m){h+='<button class="rl-con" onclick="relojConectar(\''+m+'\')">Conectar '+(RELOJ_MARCAS[m]||m)+'</button>';});
+    h+='<div class="rl-sub">Conecta tu reloj o tu iPhone y tu sueño, tus pasos, tu variabilidad cardiaca (HRV) y tu pulso en reposo llegarán solos cada día.</div><div class="rl-btns">';
+    relojActivos().forEach(function(m){h+='<button class="rl-con" onclick="relojConectar(\''+m+'\')">'+(m==='apple'?'Conectar iPhone (Apple Salud)':'Conectar '+(RELOJ_MARCAS[m]||m))+'</button>';});
     h+='</div><div class="rl-pie">Al conectar aceptas que tu entrenador vea estos datos. <a href="privacidad.html" target="_blank">Privacidad</a></div>';
     var exp=RELOJ.con.filter(function(c){return c.estado!=='active';});
     if(exp.length)h+='<div class="rl-sub" style="color:var(--red)">La conexión con '+exp.map(function(c){return RELOJ_MARCAS[c.proveedor]||c.proveedor;}).join(', ')+' ha caducado: vuelve a conectarla.</div>';
     return h+'</div>';
   }
   var u=relojUltimo();
-  if(!u){h+='<div class="rl-sub">Conectado con '+activas.map(function(c){return RELOJ_MARCAS[c.proveedor]||c.proveedor;}).join(', ')+'. Los datos aparecerán después de tu próxima noche con el reloj puesto.</div>';}
+  var soloApple=activas.every(function(c){return c.proveedor==='apple';});
+  if(!u){h+='<div class="rl-sub">Conectado con '+activas.map(function(c){return RELOJ_MARCAS[c.proveedor]||c.proveedor;}).join(', ')+'. '+(soloApple?'Tus datos aparecerán cuando HealthSync haga su primer envío (abre la app HealthSync un momento para que envíe).':'Los datos aparecerán después de tu próxima noche con el reloj puesto.')+'</div>';}
   else{
     var f=new Date(u.fecha+'T12:00:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'short'});
     h+='<div class="rl-sub">Noche del '+f+(u.fuente?' · '+(RELOJ_MARCAS[u.fuente]||u.fuente):'')+'</div><div class="rl-grid">'
       +'<div class="rl-k"><b>'+relojFmtSueno(u.sueno_min)+'</b><span>😴 Sueño'+(u.eficiencia?' · '+Math.round(u.eficiencia)+'%':'')+'</span>'+relojDelta('sueno_min',u.sueno_min)+'</div>'
-      +'<div class="rl-k"><b>'+(u.hrv_rmssd!=null?Math.round(u.hrv_rmssd):'—')+'<small> ms</small></b><span>💓 HRV</span>'+relojDelta('hrv_rmssd',u.hrv_rmssd)+'</div>'
+      +(u.pasos!=null?'<div class="rl-k"><b>'+Number(u.pasos).toLocaleString('es-ES')+'</b><span>👣 Pasos</span>'+relojDelta('pasos',u.pasos)+'</div>':'')
+      +'<div class="rl-k"><b>'+(u.hrv_rmssd!=null?Math.round(u.hrv_rmssd):u.hrv_sdnn!=null?Math.round(u.hrv_sdnn):'—')+'<small> ms</small></b><span>💓 HRV</span>'+(u.hrv_rmssd!=null?relojDelta('hrv_rmssd',u.hrv_rmssd):relojDelta('hrv_sdnn',u.hrv_sdnn))+'</div>'
       +'<div class="rl-k"><b>'+(u.fc_reposo!=null?Math.round(u.fc_reposo):'—')+'<small> ppm</small></b><span>❤️ FC reposo</span>'+relojDelta('fc_reposo',u.fc_reposo,true)+'</div>'
       +(u.recuperacion!=null?'<div class="rl-k"><b>'+Math.round(u.recuperacion)+'</b><span>🔋 Recuperación</span>'+relojDelta('recuperacion',u.recuperacion)+'</div>':'')
       +'</div>';
     var ult=RELOJ.datos.slice(-7).reverse();
-    if(ult.length>1)h+='<div class="rl-hist">'+ult.map(function(d){return '<div><span>'+new Date(d.fecha+'T12:00:00').toLocaleDateString('es-ES',{weekday:'short',day:'numeric'})+'</span><span>😴 '+relojFmtSueno(d.sueno_min)+'</span><span>💓 '+(d.hrv_rmssd!=null?Math.round(d.hrv_rmssd):'—')+'</span><span>❤️ '+(d.fc_reposo!=null?Math.round(d.fc_reposo):'—')+'</span></div>';}).join('')+'</div>';
+    var conPasos=ult.some(function(d){return d.pasos!=null;}),gc=conPasos?' style="grid-template-columns:1.1fr 1fr 1fr .8fr .8fr"':'';
+    if(ult.length>1)h+='<div class="rl-hist">'+ult.map(function(d){var hv=d.hrv_rmssd!=null?d.hrv_rmssd:d.hrv_sdnn;return '<div'+gc+'><span>'+new Date(d.fecha+'T12:00:00').toLocaleDateString('es-ES',{weekday:'short',day:'numeric'})+'</span><span>😴 '+relojFmtSueno(d.sueno_min)+'</span>'+(conPasos?'<span>👣 '+(d.pasos!=null?Number(d.pasos).toLocaleString('es-ES'):'—')+'</span>':'')+'<span>💓 '+(hv!=null?Math.round(hv):'—')+'</span><span>❤️ '+(d.fc_reposo!=null?Math.round(d.fc_reposo):'—')+'</span></div>';}).join('')+'</div>';
   }
-  h+='<div class="rl-pie"><a href="privacidad.html" target="_blank">Privacidad</a> · '+activas.map(function(c){return (RELOJ_MARCAS[c.proveedor]||c.proveedor)+' conectado <a href="#" onclick="relojDesconectar(\''+c.proveedor+'\');return false;">desconectar</a>';}).join(' · ')+'</div>';
+  var faltan=relojActivos().filter(function(m){return !activas.some(function(c){return c.proveedor===m;});});
+  if(faltan.length)h+='<div class="rl-btns" style="margin-top:10px">'+faltan.map(function(m){return '<button class="mini" onclick="relojConectar(\''+m+'\')">+ '+(RELOJ_MARCAS[m]||m)+'</button>';}).join('')+'</div>';
+  h+='<div class="rl-pie"><a href="privacidad.html" target="_blank">Privacidad</a> · '+activas.map(function(c){return (RELOJ_MARCAS[c.proveedor]||c.proveedor)+' conectado '+(c.proveedor==='apple'?'<a href="#" onclick="hsAbrir();return false;">instrucciones</a> · ':'')+'<a href="#" onclick="relojDesconectar(\''+c.proveedor+'\');return false;">desconectar</a>';}).join(' · ')+'</div>';
   return h+'</div>';
 }
 async function relojConectar(m){
+  if(m==='apple')return hsAbrir();
   toast('Abriendo '+(RELOJ_MARCAS[m]||m)+'…');
   try{var r=await apiPost({action:'relojConectar',atleta:ATLETA,proveedor:m,volver:relojVolver()});
     if(r&&r.ok&&r.url){try{sessionStorage.setItem('gc_reloj_pend',m);}catch(e){}location.href=r.url;}
     else toast((r&&r.error)||'No se pudo conectar','err');
   }catch(e){toast('Sin conexión','err');}
+}
+// ── iPhone · Apple Salud vía la app gratuita HealthSync ──
+function hsEsc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function hsCopiar(id){var t=(document.getElementById(id)||{}).textContent||'';
+  var ok=function(){toast('✅ Copiado');},ko=function(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok();}catch(e){toast('Mantén pulsado para copiar','err');}a.remove();};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,ko);else ko();}
+function hsCerrar(){var o=document.getElementById('hs-ov');if(o)o.remove();relojCargar(true);}
+async function hsAbrir(){
+  toast('⏳ Preparando tu clave…');
+  var r;try{r=await apiPost({action:'hsToken',atleta:ATLETA});}catch(e){return toast('Sin conexión','err');}
+  if(!r||!r.ok||!r.token)return toast((r&&r.error)||'No se pudo preparar la conexión','err');
+  var o=document.getElementById('hs-ov');if(o)o.remove();
+  o=document.createElement('div');o.id='hs-ov';o.className='hs-ov';o.onclick=function(e){if(e.target===o)hsCerrar();};
+  o.innerHTML='<div class="hs-box"><button class="hs-x" onclick="hsCerrar()">×</button><h3>📱 Conectar iPhone</h3>'
+    +'<div class="rl-sub">Tus pasos y tu sueño de Apple Salud (y los de tu reloj, si lo tienes enlazado con Salud) llegarán solos a GymCoach. Solo hay que hacerlo una vez.</div><ol>'
+    +'<li>Descarga la app gratuita <b>HealthSync</b> en el App Store. <a href="https://healthysync.app" target="_blank" rel="noopener">Abrir web de HealthSync</a></li>'
+    +'<li>Ábrela. En <b>Backend URL</b> pega esta dirección:<div class="hs-cp"><code id="hs-url">'+hsEsc(r.url)+'</code><button onclick="hsCopiar(\'hs-url\')">Copiar</button></div></li>'
+    +'<li>En <b>Auth token</b> pega tu clave personal:<div class="hs-cp"><code id="hs-tok">'+hsEsc(r.token)+'</code><button onclick="hsCopiar(\'hs-tok\')">Copiar</button></div><div class="rl-sub" style="margin:6px 0 0">Es solo tuya: no la compartas.</div></li>'
+    +'<li>Pulsa <b>Save</b> y luego <b>Test</b>. Debe salir que funciona (sin «token rejected»).</li>'
+    +'<li>En <b>Choose Health data</b> deja marcado <b>Core</b> y pulsa <b>Allow Health Access</b>. En la pantalla de Salud pulsa <b>Activar todo</b> y <b>Permitir</b>.</li>'
+    +'<li>¡Listo! La primera vez tarda un poco. Después el iPhone envía solo; si un día no ves tus datos, abre HealthSync un momento.</li>'
+    +'</ol><button class="rl-con" style="width:100%" onclick="hsCerrar()">Hecho</button></div>';
+  document.body.appendChild(o);
 }
 async function relojSincronizar(silencio){
   if(!silencio)toast('⏳ Pidiendo datos al reloj…');
@@ -1708,7 +1744,7 @@ async function relojSincronizar(silencio){
 }
 async function relojDesconectar(m){
   if(!confirm('¿Desconectar '+(RELOJ_MARCAS[m]||m)+'? Dejarán de llegar tus datos.'))return;
-  try{await apiPost({action:'relojDesconectar',atleta:ATLETA,proveedor:m});}catch(e){}
+  try{await apiPost(m==='apple'?{action:'hsDesconectar',atleta:ATLETA}:{action:'relojDesconectar',atleta:ATLETA,proveedor:m});}catch(e){}
   await relojCargar(true);
 }
 // Vuelta desde Polar/Garmin: ?provider=polar&status=success
