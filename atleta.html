@@ -443,6 +443,7 @@ html[data-tema="claro"] .day-card.today .day-head{background:rgba(163,230,53,.22
 .rl-d{font-size:11px!important;font-weight:700}
 .rl-hist{margin-top:10px;font-size:12px}.rl-hist div{display:grid;grid-template-columns:1.1fr 1fr .8fr .8fr;padding:5px 0;border-top:1px solid var(--border)}
 .rl-pie{margin-top:10px;font-size:11.5px;color:var(--text-dim)}.rl-pie a{color:var(--text-dim)}
+.uic{display:inline-block;vertical-align:-3px;flex:none}.ev-head .uic,.ev-add .uic{margin-right:4px}.ses-chip .nm .uic{margin-right:6px;opacity:.75}.ses-chip .ok{color:var(--accent-ink,#2f6b33)}.ev-chip .ic,.ext-chip .ic{display:inline-flex;color:var(--text-dim)}
 .rw-sec{background:var(--bg);border:1px solid var(--border);border-radius:16px;padding:14px;margin-top:10px}
 .rw-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .rw-lab{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text-dim)}
@@ -989,7 +990,7 @@ function sesionesDelDia(ds){
 }
 var EXTERNOS=[],CAL_CONECTADO=false,CAL_ERR='';
 function externosDelDia(ds){return EXTERNOS.filter(function(e){return e.fecha===ds;});}
-function extChip(e){return '<div class="ext-chip"><span class="ic">📆</span><div class="body"><b>'+escapeHtml(e.titulo)+'</b>'+(e.hora?' <span class="ev-h">'+escapeHtml(e.hora)+(e.horaFin?'–'+escapeHtml(e.horaFin):'')+'</span>':(e.todoDia?' <span class="ev-h">todo el día</span>':''))+(e.lugar?'<div class="meta">📍 '+escapeHtml(e.lugar)+'</div>':'')+'</div></div>';}
+function extChip(e){return '<div class="ext-chip"><span class="ic">'+ui('cal')+'</span><div class="body"><b>'+escapeHtml(e.titulo)+'</b>'+(e.hora?' <span class="ev-h">'+escapeHtml(e.hora)+(e.horaFin?'–'+escapeHtml(e.horaFin):'')+'</span>':(e.todoDia?' <span class="ev-h">todo el día</span>':''))+(e.lugar?'<div class="meta">'+ui('pin',13)+' '+escapeHtml(e.lugar)+'</div>':'')+'</div></div>';}
 async function cargarExternos(){
   try{
     var r=await api({action:'getCalendarioExterno',atleta:ATLETA});
@@ -1028,6 +1029,23 @@ var EV_DEPORTE='';
 function evEsEsgrima(){return /esgrima/i.test(EV_DEPORTE);}
 var ACT_DEFAULT=['Yoga','Pilates','CrossFit','Movilidad / estiramientos','Fisio / recuperación','Otro deporte'];
 var ACT_TIPOS=ACT_DEFAULT.slice();
+// Iconos de línea (sustituyen a los emoticonos en la vista de la semana)
+var UI_ICO={fuerza:'<path d="M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12"/>',
+  carrera:'<circle cx="14" cy="4.5" r="2"/><path d="M7 21l3.5-6 3 2.5V22M5.5 11.5l3.5-3 4 1 3 3.5 3 .5"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  lista:'<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r=".8"/><circle cx="4.5" cy="12" r=".8"/><circle cx="4.5" cy="17.5" r=".8"/>',
+  pin:'<path d="M12 21s-7-6.3-7-11.5a7 7 0 0 1 14 0C19 14.7 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/>',
+  doc:'<path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5"/>',
+  actividad:'<circle cx="12" cy="4.5" r="2"/><path d="M12 7v6.5M7.5 21l4.5-7.5 4.5 7.5M5.5 10h13"/>',
+  partido:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5l4 2.9-1.5 4.6h-5L8 10.4z"/>',
+  trofeo:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM12 13v4M8.5 21h7M8 5H5a3 3 0 0 0 3.2 4M16 5h3a3 3 0 0 1-3.2 4"/>',
+  clase:'<path d="M2.5 9.5L12 4.5l9.5 5-9.5 5z"/><path d="M6.5 11.5v4.5c3.2 2.2 7.8 2.2 11 0v-4.5"/>',
+  viaje:'<path d="M10.5 13.5L3 11l18-7-7 18-2.5-7.5z"/>',
+  descanso:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  medico:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',
+  otro:'<circle cx="12" cy="12" r="3.2"/>'};
+function ui(n,sz){return '<svg class="uic" width="'+(sz||16)+'" height="'+(sz||16)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(UI_ICO[n]||UI_ICO.otro)+'</svg>';}
 var ACT_EMO={'yoga':'🧘','pilates':'🤸','crossfit':'🏋️','movilidad / estiramientos':'🙆','movilidad':'🙆','estiramientos':'🙆','fisio / recuperación':'💆','fisio':'💆','recuperación':'💆','otro deporte':'🏅'};
 function actEmo(n){return ACT_EMO[String(n||'').trim().toLowerCase()]||'🏅';}
 function actUA(e){var d=parseFloat(e.duracion),r=parseFloat(e.rpe);return (d>0&&r>0)?Math.round(d*r):0;}
@@ -1047,12 +1065,12 @@ function evTipo(k){if(k==='partido'&&evEsEsgrima())return ['🤺','Competición'
 function evChip(e){
   if(e.tipo==='actividad'){
     var ua=actUA(e),det=[e.duracion?e.duracion+"'":'',e.rpe?'RPE '+e.rpe:''].filter(Boolean).join(' · ');
-    return '<div class="ev-chip act" onclick="evAbrir(\''+e.id+'\')"><span class="ic">'+actEmo(e.actividad)+'</span><div class="body"><b>'+escapeHtml(e.titulo||e.actividad||'Actividad')+'</b>'+(e.hora?' <span class="ev-h">'+escapeHtml(e.hora)+'</span>':'')
-      +(det||ua?'<div class="meta">'+escapeHtml(det)+(ua?'<span class="ev-act-ua">⚡ '+ua+' UA</span>':'')+(e.autor==='entrenador'?' · 📌 de tu entrenador':'')+'</div>':'')
+    return '<div class="ev-chip act" onclick="evAbrir(\''+e.id+'\')"><span class="ic">'+ui('actividad')+'</span><div class="body"><b>'+escapeHtml(e.titulo||e.actividad||'Actividad')+'</b>'+(e.hora?' <span class="ev-h">'+escapeHtml(e.hora)+'</span>':'')
+      +(det||ua?'<div class="meta">'+escapeHtml(det)+(ua?'<span class="ev-act-ua">'+ua+' UA</span>':'')+(e.autor==='entrenador'?' · de tu entrenador':'')+'</div>':'')
       +(e.nota?'<div class="meta">'+escapeHtml(e.nota)+'</div>':'')+'</div><span class="chev">✎</span></div>';
   }
   var t=evTipo(e.tipo);
-  return '<div class="ev-chip" onclick="evAbrir(\''+e.id+'\')"><span class="ic">'+t[0]+'</span><div class="body"><b>'+escapeHtml(e.titulo)+'</b>'+(e.hora?' <span class="ev-h">'+escapeHtml(e.hora)+'</span>':'')
+  return '<div class="ev-chip" onclick="evAbrir(\''+e.id+'\')"><span class="ic">'+ui(e.tipo==='partido'&&evEsEsgrima()?'trofeo':(UI_ICO[e.tipo]?e.tipo:'otro'))+'</span><div class="body"><b>'+escapeHtml(e.titulo)+'</b>'+(e.hora?' <span class="ev-h">'+escapeHtml(e.hora)+'</span>':'')
     +(e.nota?'<div class="meta">'+escapeHtml(e.nota)+'</div>':'')+'</div><span class="chev">✎</span></div>';
 }
 var EV_EDIT=null;
@@ -1128,10 +1146,10 @@ function dpeHue(n){
 function dpeIcono(n){ return (n&&DPE_EMO[n])||'📋'; }
 function dpeChip(p){
   var hue=dpeHue(p.disciplina);
-  var icon=dpeIcono(p.disciplina);
+  var icon=ui('lista');
   var titulo=p.disciplina?('<b>'+escapeHtml(p.disciplina)+'</b>'):'<b>Planificación externa</b>';
   var meta=p.texto?('<div class="meta">'+escapeHtml(p.texto).replace(/\n/g,'<br>')+'</div>'):'';
-  var pdf=p.pdf_url?('<a class="dpe-pdf-link" href="'+p.pdf_url+'" target="_blank" rel="noopener">📄 '+escapeHtml(p.pdf_nombre||'Ver PDF')+'</a>'):'';
+  var pdf=p.pdf_url?('<a class="dpe-pdf-link" href="'+p.pdf_url+'" target="_blank" rel="noopener">'+ui('doc',14)+' '+escapeHtml(p.pdf_nombre||'Ver PDF')+'</a>'):'';
   return '<div class="dpe-chip" style="background:hsla('+hue+',60%,50%,.14);border:1px solid hsla('+hue+',60%,55%,.4)">'
     +'<span class="ic">'+icon+'</span>'
     +'<span class="body">'+titulo+meta+pdf+'</span>'
@@ -1273,11 +1291,11 @@ function renderSemana(){
     else{
       body='<div class="day-body">'+ses.map(function(x){
         var done,nombre,color,icon;
-        if(x.kind==='fuerza'){done=fuerzaCompletada(x.data.id);nombre=ceNombre(x.data.nombre||'Sesión de fuerza').nombre;color='var(--accent-dim)';icon='💪';}
-        else{done=resistenciaCompletada(x.data);nombre=x.data.nombre||'Sesión de resistencia';color='#60a5fa';icon='🏃';}
+        if(x.kind==='fuerza'){done=fuerzaCompletada(x.data.id);nombre=ceNombre(x.data.nombre||'Sesión de fuerza').nombre;color='var(--accent-dim)';icon=ui('fuerza');}
+        else{done=resistenciaCompletada(x.data);nombre=x.data.nombre||'Sesión de resistencia';color='#60a5fa';icon=ui('carrera');}
         return '<div class="ses-chip" style="border-left-color:'+color+'" onclick="abrirDetalle(\''+x.kind+'\',\''+x.data.id+'\')">'
           +'<div class="nm">'+icon+' '+nombre+'</div>'
-          +(done?'<div class="ok">✅</div>':'<div class="chev">›</div>')
+          +(done?'<div class="ok">'+ui('check',18)+'</div>':'<div class="chev">›</div>')
         +'</div>';
       }).join('')+'</div>';
     }
@@ -1285,12 +1303,12 @@ function renderSemana(){
     var planBody='';
     if(planDia.length){
       planBody='<div class="day-plan-externo"><div class="dpe-lane">'
-        +'<div class="dpe-head"><span>📋 TU PLAN (CLUB/FEDERACIÓN)</span></div>'
+        +'<div class="dpe-head"><span>'+ui('lista',14)+' TU PLAN (CLUB/FEDERACIÓN)</span></div>'
         +planDia.map(dpeChip).join('')
       +'</div></div>';
     }
     var evs=eventosDelDia(ds);
-    var evBody='<div class="day-ev"><div class="ev-head"><span>📅 MI DÍA</span><span><button class="ev-add" style="border-color:rgba(96,165,250,.5);color:var(--blue);margin-right:6px" onclick="calAbrir()">'+(CAL_CONECTADO?'📆 ✓':'📆 Conectar')+'</button><button class="ev-add" style="border-color:rgba(167,139,250,.55);color:#a78bfa;margin-right:6px" onclick="evAbrir(null,\''+ds+'\',\'actividad\')">🧘 + Actividad</button><button class="ev-add" onclick="evAbrir(null,\''+ds+'\')">+ Evento</button></span></div>'+externosDelDia(ds).map(extChip).join('')+evs.map(evChip).join('')+'</div>';
+    var evBody='<div class="day-ev"><div class="ev-head"><span>'+ui('cal',14)+' MI DÍA</span><span><button class="ev-add" style="border-color:rgba(96,165,250,.5);color:var(--blue);margin-right:6px" onclick="calAbrir()">'+(CAL_CONECTADO?ui('cal',14)+' Conectado':ui('cal',14)+' Conectar')+'</button><button class="ev-add" style="border-color:rgba(167,139,250,.55);color:#a78bfa;margin-right:6px" onclick="evAbrir(null,\''+ds+'\',\'actividad\')">+ Actividad</button><button class="ev-add" onclick="evAbrir(null,\''+ds+'\')">+ Evento</button></span></div>'+externosDelDia(ds).map(extChip).join('')+evs.map(evChip).join('')+'</div>';
     return '<div class="day-card'+(isToday?' today':'')+'" id="daycard-'+i+'">'+head+body+planBody+evBody+'</div>';
   }).join('');
 }
