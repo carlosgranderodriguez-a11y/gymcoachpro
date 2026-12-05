@@ -1732,8 +1732,9 @@ async function hsAbrir(){
     +'<li>Ábrela. En <b>Backend URL</b> pega esta dirección:<div class="hs-cp"><code id="hs-url">'+hsEsc(r.url)+'</code><button onclick="hsCopiar(\'hs-url\')">Copiar</button></div></li>'
     +'<li>En <b>Auth token</b> pega tu clave personal:<div class="hs-cp"><code id="hs-tok">'+hsEsc(r.token)+'</code><button onclick="hsCopiar(\'hs-tok\')">Copiar</button></div><div class="rl-sub" style="margin:6px 0 0">Es solo tuya: no la compartas.</div></li>'
     +'<li>Pulsa <b>Save</b> y luego <b>Test</b>. Debe salir que funciona (sin «token rejected»).</li>'
-    +'<li>En <b>Choose Health data</b> deja marcado <b>Core</b> y pulsa <b>Allow Health Access</b>. En la pantalla de Salud pulsa <b>Activar todo</b> y <b>Permitir</b>.</li>'
-    +'<li>¡Listo! La primera vez tarda un poco. Después el iPhone envía solo; si un día no ves tus datos, abre HealthSync un momento.</li>'
+    +'<li>En <b>Choose Health data</b> <b>no</b> marques Core. Baja a <b>Or pick by category</b> y marca solo esto:<br>· <b>Activity</b> → <b>Steps</b><br>· <b>Sleep</b> → <b>Sleep</b><br>· <b>Heart</b> → <b>Resting Heart Rate</b> y <b>Heart Rate Variability</b> (no marques «Heart Rate» a secas: son miles de datos y atasca el envío).<br>Pulsa <b>Allow Health Access</b> y en Salud pulsa <b>Permitir</b>.</li>'
+    +'<li>Deja HealthSync abierta con la pantalla encendida hasta que la cola llegue a 0 (unos minutos). En <b>Settings</b> pon la frecuencia en <b>Hourly best-effort</b> para que envíe sola.</li>'
+    +'<li>¡Listo! Si algún día no ves tus datos, abre HealthSync un momento.</li>'
     +'</ol><button class="rl-con" style="width:100%" onclick="hsCerrar()">Hecho</button></div>';
   document.body.appendChild(o);
 }
