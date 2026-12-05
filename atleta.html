@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>GymCoach Pro · Atleta</title>
-<meta name="theme-color" content="#0a0a0a">
+<meta name="theme-color" content="#f5f7f3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -21,7 +21,7 @@
 <script src="ciencia.js"></script>
 <script src="pdf-fichas.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
-<script>try{if(localStorage.getItem('gc_tema_atleta')==='claro')document.documentElement.setAttribute('data-tema','claro');}catch(e){}</script>
+<script>try{if(localStorage.getItem('gc_tema_atleta')!=='oscuro')document.documentElement.setAttribute('data-tema','claro');}catch(e){document.documentElement.setAttribute('data-tema','claro');}</script>
 <style>
 :root{
   --bg:#0a0a0a; --surface:#141414; --surface2:#1c1c1c; --border:#2a2a2a;
@@ -347,12 +347,72 @@ input[type=range]{width:100%;}
 .ex-detalle-nombre{font-weight:700;font-size:16px;margin-bottom:10px;}
 .ex-detalle-video-link{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;background:var(--accent);color:#0a0a0a;font-weight:700;font-size:13px;text-decoration:none;}
 
+/* ══ REDISEÑO «Tu semana, de un vistazo» (ComoEntrenarte) ══ */
+:root{--ce-hero:#16301f;--ce-soft:#151c16;--ce-soft-b:#2a3a2c;}
+.topbar.ce-top{padding:12px 18px;}
+.ce-brand{font-size:19px;font-weight:800;letter-spacing:-.2px;color:var(--text);}
+.ce-av{width:40px;height:40px;border-radius:50%;border:none;background:var(--ce-soft);color:var(--accent-ink);display:grid;place-items:center;cursor:pointer;}
+.ce-av svg{width:20px;height:20px}
+.ce-menu{position:absolute;right:14px;top:calc(100% + 6px);min-width:210px;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.14);padding:6px;display:none;z-index:40}
+.ce-menu.open{display:block}
+.ce-menu .who{padding:10px 12px 8px;font-size:12px;color:var(--text-dim);border-bottom:1px solid var(--border);margin-bottom:4px}
+.ce-menu .who b{display:block;color:var(--text);font-size:14px}
+.ce-menu button{display:flex;width:100%;align-items:center;gap:10px;background:none;border:none;color:var(--text);font-size:14px;padding:11px 12px;border-radius:10px;cursor:pointer;text-align:left}
+.ce-menu button:active,.ce-menu button:hover{background:var(--surface2)}
+.ce-hola{margin:4px 0 16px}.ce-hola h1{font-size:30px;font-weight:800;letter-spacing:-.4px;line-height:1.1}
+.ce-hola .f{font-size:14px;color:var(--text-dim);margin-top:4px}.ce-hola .f::first-letter{text-transform:uppercase}
+.ce-hoy{border-radius:20px;padding:20px 20px 22px;margin-bottom:22px;background:var(--ce-hero);color:#fff}
+.ce-hoy .t{font-size:12px;font-weight:800;letter-spacing:.8px;color:var(--accent)}
+.ce-hoy .n{font-size:26px;font-weight:800;line-height:1.15;margin:8px 0 6px;letter-spacing:-.3px}
+.ce-hoy .i{font-size:14px;color:rgba(255,255,255,.82)}
+.ce-hoy .b{display:block;width:100%;margin-top:20px;padding:15px;border:none;border-radius:14px;background:var(--accent);color:#122417;font-weight:800;font-size:16px;cursor:pointer}
+.ce-hoy.rest,.ce-hoy.done{background:var(--ce-soft);border:1px solid var(--ce-soft-b);color:var(--text)}
+.ce-hoy.rest .t,.ce-hoy.done .t{color:var(--accent-ink)}
+.ce-hoy.rest .i,.ce-hoy.done .i{color:var(--text-dim)}
+.ce-hoy.rest .b,.ce-hoy.done .b{display:inline-block;width:auto;padding:12px 18px;background:var(--surface);border:1px solid var(--border);color:var(--accent-ink);font-size:14.5px}
+.ce-hoy + .ce-hoy{margin-top:-10px}
+.ce-prog{margin-bottom:14px}
+.ce-prog .r{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.ce-prog .r b{font-size:15.5px}.ce-prog .r span{font-size:14px;color:var(--text-dim)}
+.ce-bar{height:6px;border-radius:4px;background:var(--surface2);overflow:hidden}.ce-bar i{display:block;height:100%;background:var(--accent-ink);border-radius:4px;transition:width .4s}
+.ce-racha{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:10px 16px 10px 10px;margin-bottom:26px}
+.ce-racha .ic{width:40px;height:40px;border-radius:10px;background:var(--ce-soft);display:grid;place-items:center;color:var(--accent-ink)}.ce-racha .ic svg{width:20px;height:20px}
+.ce-racha b{flex:1;font-size:15.5px}.ce-racha span{font-size:14.5px;font-weight:700;color:var(--accent-ink)}
+.ce-h{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px}
+.ce-h h2{font-size:22px;font-weight:800;letter-spacing:-.2px}
+.ce-wk{display:flex;align-items:center;gap:6px}
+.ce-wk button{background:none;border:none;color:var(--accent-ink);font-weight:800;font-size:15px;cursor:pointer;padding:4px 2px}
+.ce-wk .prev{font-size:18px;padding:0 6px;opacity:.85}
+#page-semana .day-strip{gap:6px;margin-bottom:24px}
+#page-semana .ds-pill{border-radius:12px;padding:10px 0 8px;gap:3px;background:var(--surface);border:1px solid var(--border)}
+#page-semana .ds-wd{font-size:11px;font-weight:700;color:var(--text-dim);letter-spacing:0}
+#page-semana .ds-num{font-family:'Inter',sans-serif;font-size:18px;font-weight:800}
+#page-semana .ds-pill.today{background:var(--ce-soft);border:1.5px solid var(--accent-dim)}
+#page-semana .ds-pill.today .ds-wd,#page-semana .ds-pill.today .ds-num{color:var(--accent-ink)}
+#page-semana .ds-dots{height:4px}#page-semana .ds-dot{width:4px;height:4px}
+.ce-list{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:0 18px;margin-bottom:26px}
+.ce-row{display:flex;align-items:center;gap:14px;padding:17px 0;border-top:1px solid var(--border);cursor:pointer}
+.ce-row:first-child{border-top:none}
+.ce-row .d{width:70px;flex-shrink:0;font-size:12px;font-weight:800;color:var(--accent-ink);letter-spacing:.3px;text-transform:uppercase}
+.ce-row .n{flex:1;font-size:15px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ce-row .ok{font-size:12px;color:var(--accent-ink);font-weight:700}
+.ce-row .c{color:var(--text-dim);font-size:18px}
+.ce-empty{padding:18px 0;color:var(--text-dim);font-size:14px}
+/* barra inferior */
+.nav.ce-nav{padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+.nav.ce-nav button{font-size:12px;font-weight:500;color:var(--text-dim);gap:5px;padding:4px 0}
+.nav.ce-nav button .ni{width:46px;height:34px;border-radius:12px;display:grid;place-items:center;font-size:0}
+.nav.ce-nav button .ni svg{width:24px;height:24px}
+.nav.ce-nav button.active{color:var(--accent-ink);font-weight:800}
+.nav.ce-nav button.active .ni{background:var(--ce-soft)}
+
 /* ── TEMA CLARO (botón ☀️/🌙 de la barra superior; se guarda en este móvil) ── */
 html[data-tema="claro"]{
-  --bg:#f4f5f7; --surface:#ffffff; --surface2:#eef0f3; --border:#dde1e7;
-  --accent:#a3e635; --accent-dim:#84cc16; --accent-ink:#3f6212;
+  --bg:#f5f7f3; --surface:#ffffff; --surface2:#eef3ea; --border:#dfe7da;
+  --accent:#c8f57a; --accent-dim:#a9e05a; --accent-ink:#2f6b33;
   --blue:#2563eb; --orange:#ea580c; --red:#e11d48; --green:#15803d;
-  --text:#111827; --text-dim:#4b5563; --text-muted:#8b93a1;
+  --text:#17241b; --text-dim:#5a685e; --text-muted:#8c998f;
+  --ce-hero:#163d2a; --ce-soft:#edf5e6; --ce-soft-b:#d6e8c8;
   color-scheme:light;
 }
 html[data-tema="claro"] #login{background:radial-gradient(120% 80% at 50% 0%,#eef7d9 0%,var(--bg) 60%);}
@@ -431,15 +491,16 @@ html[data-tema="claro"] .day-card.today .day-head{background:rgba(163,230,53,.22
 
 <!-- APP -->
 <div id="app">
-  <div class="topbar">
-    <div>
-      <div class="tb-hi">Atleta</div>
-      <div class="tb-name cond" id="who">—</div>
-    </div>
-    <div style="display:flex;gap:8px;">
-      <button class="tb-out tb-tema" id="tema-btn" onclick="cambiarTema()" title="Cambiar fondo claro / oscuro">☀️</button>
-      <button class="tb-out" onclick="abrirCambiarPin()">🔑 Contraseña</button>
-      <button class="tb-out" onclick="logout()">Salir</button>
+  <div class="topbar ce-top">
+    <div class="ce-brand">ComoEntrenarte</div>
+    <span id="who" style="display:none">—</span>
+    <button class="ce-av" id="ce-av" onclick="ceMenu(event)" aria-label="Mi perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg></button>
+    <div class="ce-menu" id="ce-menu">
+      <div class="who"><b id="ce-menu-nombre">—</b>Atleta</div>
+      <button onclick="ceMenuCerrar();showPage('hist',null)">📋 Mi historial</button>
+      <button onclick="ceMenuCerrar();cambiarTema()"><span id="tema-btn">🌙</span> <span id="tema-txt">Fondo oscuro</span></button>
+      <button onclick="ceMenuCerrar();abrirCambiarPin()">🔑 Contraseña</button>
+      <button onclick="ceMenuCerrar();logout()" style="color:var(--red)">↩ Salir</button>
     </div>
   </div>
 
@@ -464,17 +525,15 @@ html[data-tema="claro"] .day-card.today .day-head{background:rgba(163,230,53,.22
     <div class="wrap">
       <div id="sem-estado"></div>
       <div id="next-sessions"></div>
-      <div class="week-nav">
-        <button onclick="shiftWeek(-1)">‹</button>
-        <div class="week-range cond" id="week-range">—</div>
-        <button onclick="shiftWeek(1)">›</button>
-      </div>
+      <div class="ce-h"><h2>Calendario</h2><div class="ce-wk"><button class="prev" id="wk-prev" onclick="shiftWeek(-1)" aria-label="Semana anterior">‹</button><button id="week-range" onclick="shiftWeek(1)">—</button></div></div>
       <div class="day-strip" id="day-strip"></div>
+      <div class="ce-h"><h2>Próximas sesiones</h2></div>
+      <div id="ce-prox"></div>
+      <div class="ce-h" id="ce-plan-h"><h2>Planificación semanal</h2></div>
       <div id="week-days"></div>
     </div>
   </div>
 
-  <!-- DETALLE DE SESIÓN -->
   <div id="page-detalle" class="page">
     <div class="wrap">
       <div class="det-back" onclick="showPage('semana',document.getElementById('nav-semana'))">‹ Volver a mi semana</div>
@@ -556,13 +615,12 @@ html[data-tema="claro"] .day-card.today .day-head{background:rgba(163,230,53,.22
     <div class="wrap" id="wellness-content"></div>
   </div>
 
-  <div class="nav">
-    <button class="active" id="nav-semana" onclick="showPage('semana',this)"><span class="ni">📅</span>Semana</button>
-    <button id="nav-entreno" onclick="showPage('entreno',this)"><span class="ni">🏋️</span>Entreno</button>
-    <button id="nav-wellness" onclick="showPage('wellness',this)"><span class="ni">❤️</span>Wellness</button>
-    <button id="nav-progreso" onclick="showPage('progreso',this)"><span class="ni">📈</span>Progreso</button>
-    <button id="nav-reg" onclick="showPage('reg',this)"><span class="ni">➕</span>Registrar</button>
-    <button id="nav-hist" onclick="showPage('hist',this)"><span class="ni">📋</span>Historial</button>
+  <div class="nav ce-nav">
+    <button class="active" id="nav-semana" onclick="showPage('semana',this)"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2"/></svg></span>Semana</button>
+    <button id="nav-entreno" onclick="showPage('entreno',this)"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M6 8v8M3.5 9.5v5M18 8v8M20.5 9.5v5"/></svg></span>Entreno</button>
+    <button id="nav-wellness" onclick="showPage('wellness',this)"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg></span>Bienestar</button>
+    <button id="nav-reg" onclick="showPage('reg',this)"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>Registrar</button>
+    <button id="nav-progreso" onclick="showPage('progreso',this)"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M7.5 15l4-5 3 3 5-6"/></svg></span>Progreso</button>
   </div>
 </div>
 
@@ -745,7 +803,8 @@ function temaActual(){return document.documentElement.getAttribute('data-tema')=
 function pintarTema(){
   var claro=temaActual()==='claro';
   ['tema-btn','tema-btn-login'].forEach(function(id){var b=document.getElementById(id);if(b){b.textContent=claro?'🌙':'☀️';b.title=claro?'Cambiar a fondo oscuro':'Cambiar a fondo blanco';}});
-  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',claro?'#ffffff':'#0a0a0a');
+  var tt=document.getElementById('tema-txt');if(tt)tt.textContent=claro?'Fondo oscuro':'Fondo claro';
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',claro?'#f5f7f3':'#0a0a0a');
 }
 function cambiarTema(){
   var nuevo=temaActual()==='claro'?'oscuro':'claro';
@@ -754,6 +813,9 @@ function cambiarTema(){
   pintarTema();
 }
 document.addEventListener('DOMContentLoaded',pintarTema);
+function ceMenu(ev){ev.stopPropagation();var m=document.getElementById('ce-menu');m.classList.toggle('open');var n=document.getElementById('ce-menu-nombre');if(n)n.textContent=ATLETA||'—';}
+function ceMenuCerrar(){var m=document.getElementById('ce-menu');if(m)m.classList.remove('open');}
+document.addEventListener('click',function(e){var m=document.getElementById('ce-menu');if(m&&m.classList.contains('open')&&!m.contains(e.target))ceMenuCerrar();});
 function logout(){try{localStorage.removeItem('gc_atleta');}catch(e){}ATLETA=null;LOGIN_SECRET='';document.getElementById('app').style.display='none';document.getElementById('login').style.display='flex';document.getElementById('pin').value='';}
 function enterApp(){
   document.getElementById('login').style.display='none';
@@ -1091,6 +1153,12 @@ function heroMejora(){
   var mejor=null;Object.keys(act).forEach(function(id){if(rec[id]&&act[id]>rec[id]){var p=(act[id]-rec[id])/rec[id]*100;if(!mejor||p>mejor.p)mejor={id:id,p:p,kg:act[id]};}});
   return {mejor:mejor,semanas:semanas};
 }
+function ceNombre(nombre){
+  // "Plan · S3 · Fuerza B · Hip thrust" → {nombre:"Fuerza B · Hip thrust", plan:"Plan", semana:3}
+  var t=String(nombre||'Sesión'),m=t.match(/^(.*?)\s*·\s*S(\d+)\s*·\s*(.+)$/);
+  return m?{nombre:m[3],plan:m[1],semana:+m[2]}:{nombre:t,plan:'',semana:0};
+}
+function ceDiaCorto(iso){var d=new Date(iso+'T12:00:00');return d.toLocaleDateString('es-ES',{weekday:'short'}).replace('.','').slice(0,3).toUpperCase()+' '+d.getDate();}
 function renderHero(){
   var box=document.getElementById('next-sessions');if(!box)return;
   var hoy=fechaLocalISO(),todas=heroSesiones();
@@ -1100,60 +1168,45 @@ function renderHero(){
   var hechas=semana.filter(heroHecha).length,tot=semana.length,pct=tot?Math.round(hechas/tot*100):0;
   var racha=heroRacha(todas,hoy);
   var hoyS=todas.filter(function(x){return x.fecha===hoy;});
-  var pend=hoyS.filter(function(x){return !heroHecha(x);});
-  var prox=todas.filter(function(x){return x.fecha>hoy;}).slice(0,3);
+  var prox=todas.filter(function(x){return x.fecha>hoy;});
   var fechaTxt=new Date(hoy+'T12:00:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
-  var saludo=pend.length?'¡A por ello, '+escHtmlE(nombre)+'! 💪':(hoyS.length?'¡Trabajo hecho, '+escHtmlE(nombre)+'! 🙌':'Hola, '+escHtmlE(nombre)+' 👋');
-  var h='<div class="hx-hd"><div class="hx-fecha">'+fechaTxt+'</div><div class="hx-hola cond">'+saludo+'</div></div>';
-  // stats
-  var ring='<div class="hx-ring" style="background:conic-gradient(var(--accent) 0 '+pct+'%,var(--surface2) 0)"><div>'+hechas+'/'+tot+'</div></div>';
-  h+='<div class="hx-stats">'
-    +'<div class="hx-stat"><div class="hx-big">'+(racha?'🔥 '+racha:'—')+'</div><div class="hx-lbl">'+(racha===1?'sesión seguida':'sesiones seguidas')+'</div></div>'
-    +'<div class="hx-stat">'+ring+'<div class="hx-lbl">'+(tot?(hechas===tot?'¡semana completa!':'esta semana'):'sin sesiones esta semana')+'</div></div>'
-  +'</div>';
-  // hoy
+  var h='<div class="ce-hola"><h1>Hola'+(nombre?', '+escHtmlE(nombre.charAt(0).toUpperCase()+nombre.slice(1).toLowerCase()):'')+'</h1><div class="f">'+fechaTxt+'</div></div>';
   if(hoyS.length){
     hoyS.forEach(function(x){
-      var s=x.data,done=heroHecha(x);
-      var info='',barra='',thumbs='';
-      if(x.kind==='fuerza'){
-        var exs=s.ejercicios||[],bl=[],cnt={};
-        exs.forEach(function(e){var k=(e.bloque||'otros')+'::'+(e.bloqueInstancia||'');if(!(k in cnt)){cnt[k]=0;bl.push(k);}cnt[k]++;});
-        var series=exs.reduce(function(a,e){return a+(parseInt(e.sets||gpv(e,'series'))||3);},0);
-        info=bl.length+(bl.length===1?' bloque':' bloques')+' · '+exs.length+' ejercicios · ~'+Math.max(20,Math.round(series*2.2/5)*5)+' min';
-        barra='<div class="hx-bar">'+bl.map(function(k){var d=BLOQUES.find(function(b){return b.id===k.split('::')[0];})||{color:'#888'};return '<span style="flex:'+cnt[k]+';background:'+d.color+'"></span>';}).join('')+'</div>';
-        var imgs=[],vistos={};exs.forEach(function(e){var db=EJERCICIOS_DB[e.id];if(db&&db.imagen&&!vistos[db.imagen]&&imgs.length<4){vistos[db.imagen]=1;imgs.push(db.imagen);}});
-        thumbs=imgs.length?'<div class="hx-thumbs">'+imgs.map(function(u){return '<img src="'+u+'" referrerpolicy="no-referrer" loading="lazy">';}).join('')+(exs.length>imgs.length?'<span>+'+(exs.length-imgs.length)+'</span>':'')+'</div>':'';
-      } else {
-        info=escHtmlE(s.tipo||'Resistencia')+(s.duracion?' · '+s.duracion+' min':'');
-      }
-      h+='<div class="hx-hoy'+(done?' done':'')+'" onclick="abrirDetalle(\''+x.kind+'\',\''+s.id+'\')">'
-        +'<div class="hx-tag">'+(done?'✅ HECHA HOY':'SESIÓN DE HOY')+'</div>'
-        +'<div class="hx-nom cond">'+escHtmlE(String(s.nombre||'Sesión').replace(/^.*·\s*/,''))+'</div>'
-        +'<div class="hx-info">'+info+'</div>'+barra+thumbs
-        +'<button class="hx-btn" onclick="event.stopPropagation();abrirDetalle(\''+x.kind+'\',\''+s.id+'\')">'+(done?'Ver lo que hiciste':'▶ Empezar sesión')+'</button>'
+      var s=x.data,done=heroHecha(x),cn=ceNombre(s.nombre),info;
+      if(cn.plan)info=escHtmlE(cn.plan)+(cn.semana?' · Semana '+cn.semana:'');
+      else if(x.kind==='fuerza'){var exs=s.ejercicios||[];info=exs.length+' ejercicios';}
+      else info=escHtmlE(s.tipo||'Resistencia')+(s.duracion?' · '+s.duracion+' min':'');
+      h+='<div class="ce-hoy'+(done?' done':'')+'">'
+        +'<div class="t">'+(done?'HOY · HECHA ✓':'HOY')+'</div>'
+        +'<div class="n">'+escHtmlE(cn.nombre)+'</div>'
+        +'<div class="i">'+info+'</div>'
+        +'<button class="b" onclick="abrirDetalle(\''+x.kind+'\',\''+s.id+'\')">'+(done?'Ver lo que hiciste ›':'Empezar entreno')+'</button>'
       +'</div>';
     });
   } else {
     var sig=prox[0];
-    h+='<div class="hx-hoy rest"><div class="hx-tag">HOY</div><div class="hx-nom cond">Día de descanso 😌</div><div class="hx-info">'
-      +(sig?'Próxima: '+new Date(sig.fecha+'T12:00:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric'})+' · '+escHtmlE(String(sig.data.nombre||'Sesión').replace(/^.*·\s*/,'')):'Recupera bien, que se nota.')+'</div></div>';
-  }
-  // evolución
-  var ev=heroMejora(),mx=Math.max.apply(null,ev.semanas.concat([1]));
-  if(ev.semanas.some(function(v){return v>0;})||ev.mejor){
-    h+='<div class="hx-card"><div class="hx-card-h">Tu evolución <span>volumen últimas 4 semanas</span></div>'
-      +'<div class="hx-spark">'+ev.semanas.map(function(v,i){return '<span style="height:'+Math.max(8,Math.round(v/mx*100))+'%;'+(i===3?'background:var(--accent)':'')+'"></span>';}).join('')+'</div>'
-      +(ev.mejor?'<div class="hx-pr">🏆 +'+Math.round(ev.mejor.p)+'% de carga en '+escHtmlE((EJERCICIOS_DB[ev.mejor.id]||{}).nombre||ev.mejor.id)+' ('+ev.mejor.kg+' kg)</div>':'')
+    h+='<div class="ce-hoy rest"><div class="t">HOY</div><div class="n">Día de descanso</div><div class="i">'
+      +(sig?'Próximo entreno: '+new Date(sig.fecha+'T12:00:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric'})+' · '+escHtmlE(ceNombre(sig.data.nombre).nombre):'Recupera bien, que se nota.')+'</div>'
+      +(sig?'<button class="b" onclick="abrirDetalle(\''+sig.kind+'\',\''+sig.data.id+'\')">Ver próxima sesión ›</button>':'')
     +'</div>';
   }
-  // próximas
-  if(prox.length){
-    h+='<div class="hx-card"><div class="hx-card-h">Próximas</div>'+prox.map(function(p){var d=new Date(p.fecha+'T12:00:00');
-      return '<div class="hx-prox" onclick="abrirDetalle(\''+p.kind+'\',\''+p.data.id+'\')"><div class="nd"><b>'+d.getDate()+'</b><span>'+d.toLocaleDateString('es-ES',{weekday:'short'})+'</span></div><div class="nn">'+(p.kind==='fuerza'?'💪 ':'🏃 ')+escHtmlE(String(p.data.nombre||'Sesión').replace(/^.*·\s*/,''))+'</div><div style="color:var(--text-dim)">›</div></div>';}).join('')+'</div>';
+  h+='<div class="ce-prog"><div class="r"><b>Progreso semanal</b><span>'+(tot?hechas+' de '+tot+' completadas':'Sin sesiones esta semana')+'</span></div><div class="ce-bar"><i style="width:'+pct+'%"></i></div></div>';
+  h+='<div class="ce-racha"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-3.6 0-6-2.5-6-5.8 0-3.6 3-5.6 4-9.2 2.6 1.6 4 4 4.2 6.2.8-.6 1.3-1.5 1.5-2.6C17.4 11.2 18 13 18 15.2 18 18.5 15.6 21 12 21z"/><path d="M12 21c-1.5 0-2.5-1-2.5-2.4 0-1.5 1.2-2.4 2.5-4 1.3 1.6 2.5 2.5 2.5 4 0 1.4-1 2.4-2.5 2.4z"/></svg></div><b>Racha actual</b><span>'+racha+(racha===1?' sesión seguida':' sesiones seguidas')+'</span></div>';
+  box.innerHTML=h;
+  // Próximas sesiones
+  var px=document.getElementById('ce-prox');
+  if(px){
+    var lst=prox.slice(0,3);
+    px.innerHTML='<div class="ce-list">'
+      +(lst.length?lst.map(function(p){var cn=ceNombre(p.data.nombre);
+        return '<div class="ce-row" onclick="abrirDetalle(\''+p.kind+'\',\''+p.data.id+'\')"><div class="d">'+ceDiaCorto(p.fecha)+'</div><div class="n">'+escHtmlE(cn.nombre)+'</div>'+(heroHecha(p)?'<span class="ok">✓</span>':'')+'<div class="c">›</div></div>';}).join('')
+        :'<div class="ce-empty">Aún no hay más sesiones planificadas.</div>')
+      +'<div class="ce-row" onclick="cePlanSemanal()"><div class="d">Semana</div><div class="n">Ver planificación semanal</div><div class="c">›</div></div>'
+    +'</div>';
   }
-  box.innerHTML='<div class="hx">'+h+'</div>';
 }
+function cePlanSemanal(){var el=document.getElementById('ce-plan-h');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
 function renderSemana(){
 
   var monday=getMonday(new Date());
@@ -1161,19 +1214,20 @@ function renderSemana(){
   var days=[];
   for(var i=0;i<7;i++){var d=new Date(monday);d.setDate(d.getDate()+i);days.push(d);}
   var sunday=days[6];
-  document.getElementById('week-range').textContent=monday.toLocaleDateString('es-ES',{day:'numeric',month:'short'})+' – '+sunday.toLocaleDateString('es-ES',{day:'numeric',month:'short'});
+  var _m=function(d){return d.toLocaleDateString('es-ES',{month:'short'}).replace('.','');};
+  document.getElementById('week-range').textContent=(monday.getMonth()===sunday.getMonth()?monday.getDate()+'–'+sunday.getDate()+' '+_m(sunday):monday.getDate()+' '+_m(monday)+'–'+sunday.getDate()+' '+_m(sunday))+' ›';
   var todayISO=fechaLocalISO();
 
   try{renderHero();}catch(e){console.warn('hero',e);}
 
   // Selector de días horizontal (estilo app)
-  var stripWd=['LUN','MAR','MIÉ','JUE','VIE','SÁB','DOM'];
+  var stripWd=['L','M','X','J','V','S','D'];
   var strip=document.getElementById('day-strip');
   strip.innerHTML=days.map(function(d,i){
     var ds=fmtISO(d);
     var ses=sesionesDelDia(ds);
     var isToday=ds===todayISO;
-    var dots=ses.slice(0,3).map(function(x){return '<span class="ds-dot" style="background:'+(x.kind==='fuerza'?'#ccff66':'#60a5fa')+'"></span>';}).join('')
+    var dots=ses.slice(0,3).map(function(x){return '<span class="ds-dot" style="background:'+(x.kind==='fuerza'?'var(--accent-ink)':'#60a5fa')+'"></span>';}).join('')
       +(planExternoDelDia(ds).length?'<span class="ds-dot" style="background:#a78bfa"></span>':'')
       +(eventosDelDia(ds).length?'<span class="ds-dot" style="background:#fbbf24"></span>':'')+(externosDelDia(ds).length?'<span class="ds-dot" style="background:#60a5fa"></span>':'');
     return '<div class="ds-pill'+(isToday?' today':'')+'" onclick="jumpToDay('+i+')">'
@@ -1194,7 +1248,7 @@ function renderSemana(){
     else{
       body='<div class="day-body">'+ses.map(function(x){
         var done,nombre,color,icon;
-        if(x.kind==='fuerza'){done=fuerzaCompletada(x.data.id);nombre=x.data.nombre||'Sesión de fuerza';color='#ccff66';icon='💪';}
+        if(x.kind==='fuerza'){done=fuerzaCompletada(x.data.id);nombre=ceNombre(x.data.nombre||'Sesión de fuerza').nombre;color='var(--accent-dim)';icon='💪';}
         else{done=resistenciaCompletada(x.data);nombre=x.data.nombre||'Sesión de resistencia';color='#60a5fa';icon='🏃';}
         return '<div class="ses-chip" style="border-left-color:'+color+'" onclick="abrirDetalle(\''+x.kind+'\',\''+x.data.id+'\')">'
           +'<div class="nm">'+icon+' '+nombre+'</div>'
