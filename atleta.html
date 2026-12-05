@@ -351,7 +351,7 @@ input[type=range]{width:100%;}
 /* ══ REDISEÑO «Tu semana, de un vistazo» (ComoEntrenarte) ══ */
 :root{--ce-hero:#16301f;--ce-soft:#151c16;--ce-soft-b:#2a3a2c;}
 .topbar.ce-top{padding:12px 18px;}
-.ce-brand{font-size:19px;font-weight:800;letter-spacing:-.2px;color:var(--text);}
+.ce-brand{display:flex;align-items:center;height:34px;font-size:0;line-height:0}.ce-logo{height:30px;width:auto;display:block;animation:ceLogoIn .5s ease-out both}.ce-logo-claro{display:none}html[data-tema="claro"] .ce-logo-claro{display:block}html[data-tema="claro"] .ce-logo-oscuro{display:none}@keyframes ceLogoIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}@media (max-width:360px){.ce-logo{height:26px}}
 .ce-av{width:40px;height:40px;border-radius:50%;border:none;background:var(--ce-soft);color:var(--accent-ink);display:grid;place-items:center;cursor:pointer;}
 .ce-av svg{width:20px;height:20px}
 .ce-menu{position:absolute;right:14px;top:calc(100% + 6px);min-width:210px;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.14);padding:6px;display:none;z-index:40}
@@ -536,7 +536,7 @@ html:not([data-tema="claro"]) .pg-up{color:#7cc47f}
 <!-- APP -->
 <div id="app">
   <div class="topbar ce-top">
-    <div class="ce-brand">ComoEntrenarte</div>
+    <div class="ce-brand" aria-label="ComoEntrenarte · Zona atleta"><img class="ce-logo ce-logo-claro" src="icons/logo-cea-claro.png" alt="ComoEntrenarte · Zona atleta"><img class="ce-logo ce-logo-oscuro" src="icons/logo-cea-oscuro.png" alt="" aria-hidden="true"></div>
     <span id="who" style="display:none">—</span>
     <button class="ce-av" id="ce-av" onclick="ceMenu(event)" aria-label="Mi perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg></button>
     <div class="ce-menu" id="ce-menu">

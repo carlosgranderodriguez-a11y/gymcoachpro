@@ -1,7 +1,7 @@
 // GymCoach Pro — Service Worker
 // Cachea el "app shell" (HTML/CSS/JS/iconos) para que la app abra al instante
 // aunque haya poca cobertura, y deja pasar las llamadas a la API siempre a red.
-const CACHE_VERSION = 'gcp-v154';
+const CACHE_VERSION = 'gcp-v155';
 const APP_SHELL = [
   './atleta.html',
   './index.html',
@@ -19,7 +19,9 @@ const APP_SHELL = [
   './manifest-coach.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/apple-touch-icon.png'
+  './icons/apple-touch-icon.png',
+  './icons/logo-cea-claro.png',
+  './icons/logo-cea-oscuro.png'
 ];
 // Librerías externas que usa el panel: se guardan para que la app funcione sin conexión
 const CDN_LIBS = [
