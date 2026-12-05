@@ -6789,7 +6789,7 @@ function cxRival(p){if(p.rival)return p.rival;var pt=String(p.partido||'').split
 function cxFmt(v,d){d=d||0;var s=Number(v).toFixed(d),pr=s.split('.'),i=pr[0];if(i.length>=5)i=i.replace(/\B(?=(\d{3})+(?!\d))/g,'.');return pr[1]?i+','+pr[1]:i;}
 // ── render del calendario mensual ──
 // ── Actividades (yoga, pilates, crossfit…) guardadas como eventos del atleta con tipo 'actividad' ──
-var ACT_DEFAULT=['Yoga','Pilates','CrossFit','Movilidad / estiramientos','Fisio / recuperación','Otro deporte'];
+var ACT_DEFAULT=['Pádel','Tenis','Fútbol','Baloncesto','Natación libre','Bici libre','Senderismo','Esquí','Yoga','Pilates','CrossFit','Movilidad / estiramientos','Fisio / recuperación','Otro deporte'];
 var ACT_EMO={'yoga':'🧘','pilates':'🤸','crossfit':'🏋️','movilidad / estiramientos':'🙆','movilidad':'🙆','estiramientos':'🙆','fisio / recuperación':'💆','fisio':'💆','recuperación':'💆','otro deporte':'🏅'};
 function actTipos(){return (DB.config.tipos_actividad&&DB.config.tipos_actividad.length)?DB.config.tipos_actividad:ACT_DEFAULT;}
 function actEmo(n){return ACT_EMO[String(n||'').trim().toLowerCase()]||'🏅';}

@@ -1029,7 +1029,7 @@ function eventosDelDia(ds){
 }
 var EV_DEPORTE='';
 function evEsEsgrima(){return /esgrima/i.test(EV_DEPORTE);}
-var ACT_DEFAULT=['Yoga','Pilates','CrossFit','Movilidad / estiramientos','Fisio / recuperación','Otro deporte'];
+var ACT_DEFAULT=['Pádel','Tenis','Fútbol','Baloncesto','Natación libre','Bici libre','Senderismo','Esquí','Yoga','Pilates','CrossFit','Movilidad / estiramientos','Fisio / recuperación','Otro deporte'];
 var ACT_TIPOS=ACT_DEFAULT.slice();
 // Iconos de línea (sustituyen a los emoticonos en la vista de la semana)
 var UI_ICO={fuerza:'<path d="M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12"/>',
@@ -1063,7 +1063,7 @@ function evTipoCambia(){
 function evRellenaActividades(sel){
   var el=document.getElementById('ev-act'),lst=ACT_TIPOS.slice();
   if(sel&&lst.indexOf(sel)<0)lst.push(sel);
-  el.innerHTML=lst.map(function(n){return '<option value="'+escapeHtml(n)+'">'+actEmo(n)+' '+escapeHtml(n)+'</option>';}).join('');
+  el.innerHTML=lst.map(function(n){return '<option value="'+escapeHtml(n)+'">'+escapeHtml(n)+'</option>';}).join('');
   if(sel)el.value=sel;
 }
 var EV_TIPOS={actividad:['🧘','Actividad'],partido:['⚽','Partido'],clase:['🎓','Clase / colegio'],viaje:['✈️','Viaje'],descanso:['😴','Descanso'],medico:['🩺','Médico / fisio'],otro:['📌','Otro']};
