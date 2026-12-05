@@ -83,7 +83,8 @@ input,select,textarea,button{font-family:inherit;}
 .page{display:none;} .page.active{display:block;}
 
 /* DISC SELECTOR */
-.disc-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:18px;}
+.disc-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px;}.disc .em .uic{display:block;margin:0 auto 4px}
+#ce-plan-h{display:flex;align-items:center;justify-content:space-between;gap:10px}.cal-link{white-space:nowrap}
 .disc{padding:14px 6px;text-align:center;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text-dim);cursor:pointer;font-size:12px;font-weight:600;transition:all .15s;}
 .disc .em{font-size:26px;display:block;margin-bottom:3px;}
 .disc.active[data-d=swim]{border-color:var(--blue);color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset;}
@@ -577,9 +578,10 @@ html[data-tema="claro"] .day-card.today .day-head{background:rgba(163,230,53,.22
     <div class="wrap">
       <div class="sec-h cond">Registrar sesión</div>
       <div class="disc-row" id="disc-row">
-        <div class="disc" data-d="swim" onclick="setDisc('swim',this)"><span class="em">🏊</span>Natación</div>
-        <div class="disc" data-d="bike" onclick="setDisc('bike',this)"><span class="em">🚴</span>Bici</div>
-        <div class="disc active" data-d="run" onclick="setDisc('run',this)"><span class="em">🏃</span>Carrera</div>
+        <div class="disc" data-d="swim" onclick="setDisc('swim',this)"><span class="em" data-ui="natacion"></span>Natación</div>
+        <div class="disc" data-d="bike" onclick="setDisc('bike',this)"><span class="em" data-ui="bici"></span>Bici</div>
+        <div class="disc active" data-d="run" onclick="setDisc('run',this)"><span class="em" data-ui="carrera"></span>Carrera</div>
+        <div class="disc" onclick="evAbrir(null,fechaLocalISO(),'actividad')"><span class="em" data-ui="actividad"></span>Otra actividad</div>
       </div>
       <div class="card">
         <div class="row2">
@@ -1044,7 +1046,11 @@ var UI_ICO={fuerza:'<path d="M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12"/>',
   viaje:'<path d="M10.5 13.5L3 11l18-7-7 18-2.5-7.5z"/>',
   descanso:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
   medico:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',
+  natacion:'<path d="M2 17c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M2 21c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/><circle cx="16" cy="6" r="2"/><path d="M5 13l4-4 3 2 3-3"/>',
+  bici:'<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5L9 9h6l3.5 7.5M9 9l3 7.5h-6.5M15 9l-1.5-3H11"/>',
   otro:'<circle cx="12" cy="12" r="3.2"/>'};
+function uiPintar(r){(r||document).querySelectorAll('[data-ui]').forEach(function(el){if(!el.firstChild)el.innerHTML=ui(el.getAttribute('data-ui'),24);});}
+document.addEventListener('DOMContentLoaded',function(){uiPintar();});
 function ui(n,sz){return '<svg class="uic" width="'+(sz||16)+'" height="'+(sz||16)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(UI_ICO[n]||UI_ICO.otro)+'</svg>';}
 var ACT_EMO={'yoga':'🧘','pilates':'🤸','crossfit':'🏋️','movilidad / estiramientos':'🙆','movilidad':'🙆','estiramientos':'🙆','fisio / recuperación':'💆','fisio':'💆','recuperación':'💆','otro deporte':'🏅'};
 function actEmo(n){return ACT_EMO[String(n||'').trim().toLowerCase()]||'🏅';}
@@ -1262,6 +1268,7 @@ function renderSemana(){
   var todayISO=fechaLocalISO();
 
   try{renderHero();}catch(e){console.warn('hero',e);}
+  var ph=document.getElementById('ce-plan-h');if(ph)ph.innerHTML='<h2>Planificación semanal</h2><button class="ev-add cal-link" onclick="calAbrir()">'+ui('cal',14)+(CAL_CONECTADO?' Conectado':' Conectar')+'</button>';
 
   // Selector de días horizontal (estilo app)
   var stripWd=['L','M','X','J','V','S','D'];
@@ -1308,7 +1315,7 @@ function renderSemana(){
       +'</div></div>';
     }
     var evs=eventosDelDia(ds);
-    var evBody='<div class="day-ev"><div class="ev-head"><span>'+ui('cal',14)+' MI DÍA</span><span><button class="ev-add" style="border-color:rgba(96,165,250,.5);color:var(--blue);margin-right:6px" onclick="calAbrir()">'+(CAL_CONECTADO?ui('cal',14)+' Conectado':ui('cal',14)+' Conectar')+'</button><button class="ev-add" style="border-color:rgba(167,139,250,.55);color:#a78bfa;margin-right:6px" onclick="evAbrir(null,\''+ds+'\',\'actividad\')">+ Actividad</button><button class="ev-add" onclick="evAbrir(null,\''+ds+'\')">+ Evento</button></span></div>'+externosDelDia(ds).map(extChip).join('')+evs.map(evChip).join('')+'</div>';
+    var evBody='<div class="day-ev"><div class="ev-head"><span>'+ui('cal',14)+' MI DÍA</span><span><button class="ev-add" onclick="evAbrir(null,\''+ds+'\')">+ Añadir</button></span></div>'+externosDelDia(ds).map(extChip).join('')+evs.map(evChip).join('')+'</div>';
     return '<div class="day-card'+(isToday?' today':'')+'" id="daycard-'+i+'">'+head+body+planBody+evBody+'</div>';
   }).join('');
 }
