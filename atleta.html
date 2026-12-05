@@ -799,7 +799,7 @@ var BLOQUES=canonColores(DEFAULT_BLOQUES);
 async function api(p){var qs=Object.keys(p).map(function(k){return k+'='+encodeURIComponent(p[k]);}).join('&');return(await fetch(API+'?'+qs)).json();}
 async function apiPost(b){return(await fetch(API,{method:'POST',body:JSON.stringify(b)})).json();}
 
-function toast(m,t){var el=document.getElementById('toast');el.textContent=m;el.className='toast show '+(t||'');clearTimeout(el._t);el._t=setTimeout(function(){el.className='toast';},2600);}
+function toast(m,t){var el=document.getElementById('toast');el.textContent=m;el.className='toast show '+(t||'');clearTimeout(el._t);el._t=setTimeout(function(){el.className='toast';},Math.max(2600,String(m).length*65));}
 
 /* LOGIN */
 async function doLogin(){
@@ -1818,7 +1818,7 @@ function rwVista(soloApple,activas){
 function relojCardHtml(){
   var activas=RELOJ.con.filter(function(c){return c.estado==='active';});
   var h='<div class="card rl-card"><div class="rl-h"><span>Mi reloj</span>';
-  if(activas.some(function(c){return c.proveedor!=='apple';}))h+='<button class="mini" onclick="relojSincronizar()">↻ Actualizar</button>';
+  if(activas.length)h+='<button class="mini" onclick="relojSincronizar()">↻ Actualizar</button>';
   h+='</div>';
   if(!RELOJ.cargado){return h+'<div class="rl-sub">Cargando…</div></div>';}
   if(!activas.length){
@@ -1869,10 +1869,17 @@ async function hsAbrir(){
   document.body.appendChild(o);
 }
 async function relojSincronizar(silencio){
-  if(!silencio)toast('Pidiendo datos al reloj…');
-  try{var r=await apiPost({action:'relojSincronizar',atleta:ATLETA});if(!silencio&&!(r&&r.ok))toast((r&&r.error)||'No se pudo actualizar','err');}catch(e){if(!silencio)toast('Sin conexión','err');}
+  var act=RELOJ.con.filter(function(c){return c.estado==='active';}),marcas=act.some(function(c){return c.proveedor!=='apple';}),apple=act.some(function(c){return c.proveedor==='apple';});
+  var antes=relojUltimaAct();
+  if(!silencio)toast(marcas?'Pidiendo datos al reloj…':'Actualizando…');
+  if(marcas){try{var r=await apiPost({action:'relojSincronizar',atleta:ATLETA});if(!silencio&&!(r&&r.ok))toast((r&&r.error)||'No se pudo actualizar','err');}catch(e){if(!silencio)toast('Sin conexión','err');}}
   await relojCargar(true);
+  if(!silencio&&apple){var ahora=relojUltimaAct();
+    if(ahora&&ahora!==antes)toast('Datos actualizados');
+    else{var h=ahora?(Date.now()-ahora)/36e5:99;toast(h>3?'No hay datos nuevos del iPhone: abre HealthSync un momento y vuelve a pulsar Actualizar':'Ya tienes los últimos datos');}}
 }
+// momento del último dato recibido (columna «actualizado»)
+function relojUltimaAct(){var t=0;(RELOJ.datos||[]).forEach(function(d){var x=d.actualizado?new Date(d.actualizado).getTime():0;if(x>t)t=x;});return t||null;}
 async function relojDesconectar(m){
   if(!confirm('¿Desconectar '+(RELOJ_MARCAS[m]||m)+'? Dejarán de llegar tus datos.'))return;
   try{await apiPost(m==='apple'?{action:'hsDesconectar',atleta:ATLETA}:{action:'relojDesconectar',atleta:ATLETA,proveedor:m});}catch(e){}
