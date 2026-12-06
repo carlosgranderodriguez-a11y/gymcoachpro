@@ -8225,7 +8225,12 @@ function renderSesionEditor(){
   document.getElementById('btn-pdf-sesion').style.display=editingSesion.id?'inline-block':'none';
   document.getElementById('btn-muscular-sesion').style.display=editingSesion.id?'inline-block':'none';
   document.getElementById('sesion-modal-date').textContent=new Date(editingSesion.fecha+'T12:00:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  document.getElementById('sesion-atleta').innerHTML=DB.atletas.map(function(a){return '<option'+(a===editingSesion.atleta?' selected':'')+'>'+a+'</option>';}).join('');
+  // En una sesión nueva se puede elegir un equipo: se crea una copia para cada atleta del equipo
+  var optAt=DB.atletas.map(function(a){return '<option value="'+escAttr(a)+'"'+(a===editingSesion.atleta?' selected':'')+'>'+escapeHtml(a)+'</option>';}).join('');
+  var eqs=editingSesion.id?[]:(DB.equipos||[]).filter(function(e){return (e.jugadores||[]).length;});
+  document.getElementById('sesion-atleta').innerHTML=eqs.length
+    ?'<optgroup label="Atletas">'+optAt+'</optgroup><optgroup label="Equipos (una copia para cada atleta)">'+eqs.map(function(e){return '<option value="eq::'+escAttr(e.id)+'">Equipo · '+escapeHtml(e.nombre)+' ('+e.jugadores.length+')</option>';}).join('')+'</optgroup>'
+    :optAt;
   document.getElementById('sesion-nombre').value=editingSesion.nombre;
   var sm=(editingSesion.id&&DB.config['sesmeta::'+editingSesion.id])||{};
   document.getElementById('sesmeta-obj').value=sm.objetivo||'';document.getElementById('sesmeta-sec').value=(sm.secundarios||[]).join(', ');document.getElementById('sesmeta-md').value=sm.md||'';
@@ -8255,7 +8260,7 @@ function renderSesionBloqueExs(bloqueId){
     row.ondragover=function(e){e.preventDefault();row.classList.add('drag-over');};
     row.ondrop=function(e){e.preventDefault();row.classList.remove('drag-over');dropExSesion(bloqueId,idx);};
     var paramsHtml=stbChips(ex,function(p,pi){return buildSesionParamChip(p,bloqueId,idx,pi);});
-    var stbS=stbHtml(ex,{get:(function(b,i){return function(){return (editingSesion.bloques[b]||[])[i];};})(bloqueId,idx),atletas:function(){var a=(document.getElementById('sesion-atleta')||{}).value||editingSesion.atleta;return a?[a]:[];},fecha:function(){return editingSesion.fecha;},ponerKg:true,dirty:function(){try{renderSesionMuscleSummary();}catch(e){}},render:(function(b){return function(){renderSesionBloqueExs(b);};})(bloqueId)});
+    var stbS=stbHtml(ex,{get:(function(b,i){return function(){return (editingSesion.bloques[b]||[])[i];};})(bloqueId,idx),atletas:function(){var a=(document.getElementById('sesion-atleta')||{}).value||editingSesion.atleta;if(a&&a.indexOf('eq::')===0)return getEquipoJugadores(a.slice(4));return a?[a]:[];},fecha:function(){return editingSesion.fecha;},ponerKg:true,dirty:function(){try{renderSesionMuscleSummary();}catch(e){}},render:(function(b){return function(){renderSesionBloqueExs(b);};})(bloqueId)});
     var thumbHtml=db.imagen?'<img src="'+db.imagen+'" referrerpolicy="no-referrer" style="width:40px;height:40px;object-fit:cover;border-radius:7px;flex-shrink:0;">':'<div style="width:40px;height:40px;background:var(--surface2);border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px;">💪</div>';
     row.innerHTML='<div class="ex-drag-handle">⠿</div>'+thumbHtml+'<div class="ex-row-info"><div class="ex-row-name">'+db.nombre+'</div>'+stbS+'<div class="ex-params">'+paramsHtml+'<button class="param-add-btn" onclick="showSesionParamPicker(event,\''+bloqueId+'\','+idx+')">+ param</button></div></div><button class="btn btn-danger btn-xs" onclick="removeExFromSesion(\''+bloqueId+'\','+idx+')">✕</button>';
     list.appendChild(row);
@@ -8381,11 +8386,37 @@ async function guardarSesMeta(id){
   if(JSON.stringify(prev)===JSON.stringify(nuevo)||(!prev.objetivo&&!nuevo.objetivo&&!nuevo.secundarios.length&&!nuevo.md&&!(prev.secundarios||[]).length&&!prev.md))return;
   DB.config['sesmeta::'+id]=nuevo;await apiPost({action:'saveConfig',key:'sesmeta::'+id,value:nuevo});
 }
+// Sesión nueva para un equipo: una copia por atleta (cada uno la ve junto a sus otros programas)
+async function saveSesionEquipo(equipoId){
+  var eq=(DB.equipos||[]).find(function(e){return e.id===equipoId;});
+  var atletas=eq?(eq.jugadores||[]).filter(function(n){return DB.atletas.indexOf(n)>-1;}):[];
+  if(!atletas.length){toast('Ese equipo no tiene atletas','err');return;}
+  if(!confirm('Se creará «'+editingSesion.nombre+'» el '+editingSesion.fecha+' para los '+atletas.length+' atletas de '+eq.nombre+'. Cada uno la verá en su calendario junto a lo que ya tenga. ¿Continuar?'))return;
+  var ejercicios=[];
+  Object.keys(editingSesion.bloques).forEach(function(bId){(editingSesion.bloques[bId]||[]).forEach(function(ex){ejercicios.push(ejParaSesion(ex,bId,ex.bloqueNombre||(((editingSesion.bloques[bId]||[]).find(function(e){return e.bloqueNombre;})||{}).bloqueNombre)||''));});});
+  var btn=document.getElementById('btn-save-sesion');btn.disabled=true;btn.innerHTML='<span class="loading-inline"></span>';
+  var ok=0,fail=[];
+  for(var i=0;i<atletas.length;i++){
+    var a=atletas[i];
+    // si ya tiene esa misma sesión ese día (p. ej. por un doble clic), no se repite
+    if(DB.sesiones.some(function(s){return s.atleta===a&&s.fecha===editingSesion.fecha&&s.nombre===editingSesion.nombre;})){ok++;continue;}
+    try{
+      var r=await apiPost({action:'addSesion',atleta:a,fecha:editingSesion.fecha,nombre:editingSesion.nombre,ejercicios:JSON.parse(JSON.stringify(ejercicios))});
+      if(r&&r.ok){ok++;DB.sesiones.push({id:r.id,atleta:a,fecha:editingSesion.fecha,nombre:editingSesion.nombre,ejercicios:JSON.parse(JSON.stringify(ejercicios))});try{await guardarSesMeta(r.id);}catch(e){}}
+      else fail.push(a);
+    }catch(e){fail.push(a);}
+  }
+  btn.disabled=false;btn.textContent='Guardar';
+  closeModal('sesion');renderCalendar();renderAssignPanel();paRefrescaSesiones();
+  toast(fail.length?ok+' creadas · no se pudo para: '+fail.join(', '):'Sesión creada para los '+ok+' atletas de '+eq.nombre,fail.length?'err':'ok');
+}
 async function saveSesion(){
-  editingSesion.atleta=document.getElementById('sesion-atleta').value;
+  var selAt=document.getElementById('sesion-atleta').value||'';
   editingSesion.nombre=document.getElementById('sesion-nombre').value.trim();
-  if(!editingSesion.atleta){toast('Selecciona un atleta','err');return;}
+  if(!selAt){toast('Selecciona un atleta','err');return;}
   if(!editingSesion.nombre){toast('Ponle nombre','err');return;}
+  if(!editingSesion.id&&selAt.indexOf('eq::')===0){return saveSesionEquipo(selAt.slice(4));}
+  editingSesion.atleta=selAt;
   var ejercicios=[];
   Object.keys(editingSesion.bloques).forEach(function(bId){(editingSesion.bloques[bId]||[]).forEach(function(ex){ejercicios.push(ejParaSesion(ex,bId,ex.bloqueNombre||(((editingSesion.bloques[bId]||[]).find(function(e){return e.bloqueNombre;})||{}).bloqueNombre)||''));});});
   var btn=document.getElementById('btn-save-sesion');btn.disabled=true;btn.innerHTML='<span class="loading-inline"></span>';
