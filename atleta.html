@@ -492,7 +492,7 @@ html:not([data-tema="claro"]) .ses-chip{background:#2c3a30;border-color:#3a4a3e}
 .hs-ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:flex-end;justify-content:center}
 .hs-box{background:var(--surface,#1b1b1b);color:var(--text);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px 26px}
 .hs-box h3{margin:0 0 4px;font-size:18px}.hs-box ol{padding-left:20px;margin:12px 0}.hs-box li{margin-bottom:12px;font-size:14px;line-height:1.45}
-.hs-cp{display:flex;gap:6px;align-items:center;margin-top:6px}.hs-cp code{flex:1;min-width:0;overflow-wrap:anywhere;background:var(--surface2,rgba(127,127,127,.12));border-radius:8px;padding:8px;font-size:12.5px}
+.hs-cp{display:flex;gap:6px;align-items:center;margin-top:6px}.hs-cp code{-webkit-user-select:all;user-select:all;flex:1;min-width:0;overflow-wrap:anywhere;background:var(--surface2,rgba(127,127,127,.12));border-radius:8px;padding:8px;font-size:12.5px}
 .hs-cp button{border:0;border-radius:8px;padding:8px 12px;font-weight:700;background:var(--accent);color:#000;cursor:pointer;white-space:nowrap}
 .hs-x{float:right;background:none;border:0;color:var(--text-dim);font-size:22px;cursor:pointer}
 .rl-hint{font-size:11.5px;color:var(--accent);margin:-4px 0 10px}
@@ -1853,9 +1853,23 @@ async function relojConectar(m){
 }
 // ── iPhone · Apple Salud vía la app gratuita HealthSync ──
 function hsEsc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function hsCopiar(id){var t=(document.getElementById(id)||{}).textContent||'';
-  var ok=function(){toast('Copiado');},ko=function(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok();}catch(e){toast('Mantén pulsado para copiar','err');}a.remove();};
-  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,ko);else ko();}
+function hsCopiar(id,btn){
+  var t=((document.getElementById(id)||{}).textContent||'').trim();if(!t)return;
+  // 1) copia síncrona dentro del toque (lo único fiable en iPhone, también con la app instalada)
+  var ok=false,a=document.createElement('textarea');
+  a.value=t;a.setAttribute('readonly','');a.contentEditable='true';
+  a.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px';
+  document.body.appendChild(a);
+  try{var r=document.createRange();r.selectNodeContents(a);var sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);a.setSelectionRange(0,t.length);ok=document.execCommand('copy');}catch(e){}
+  a.remove();try{window.getSelection().removeAllRanges();}catch(e){}
+  var hecho=function(){toast('Copiado');if(btn){var o=btn.textContent;btn.textContent='Copiado ✓';setTimeout(function(){btn.textContent=o;},1800);}};
+  if(ok)return hecho();
+  // 2) API del portapapeles
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(hecho,function(){hsSeleccionar(id);});return;}
+  hsSeleccionar(id);
+}
+// último recurso: deja el texto seleccionado para que el atleta pulse «Copiar» en el menú del iPhone
+function hsSeleccionar(id){var el=document.getElementById(id);if(!el)return;try{var r=document.createRange();r.selectNodeContents(el);var s=window.getSelection();s.removeAllRanges();s.addRange(r);}catch(e){}toast('Mantén pulsado el texto seleccionado y elige Copiar','err');}
 function hsCerrar(){var o=document.getElementById('hs-ov');if(o)o.remove();relojCargar(true);}
 async function hsAbrir(){
   toast('Preparando tu clave…');
@@ -1866,8 +1880,8 @@ async function hsAbrir(){
   o.innerHTML='<div class="hs-box"><button class="hs-x" onclick="hsCerrar()">×</button><h3>Conectar iPhone</h3>'
     +'<div class="rl-sub">Tus pasos y tu sueño de Apple Salud (y los de tu reloj, si lo tienes enlazado con Salud) llegarán solos a GymCoach. Solo hay que hacerlo una vez.</div><ol>'
     +'<li>Descarga la app gratuita <b>HealthSync</b> en el App Store. <a href="https://healthysync.app" target="_blank" rel="noopener">Abrir web de HealthSync</a></li>'
-    +'<li>Ábrela. En <b>Backend URL</b> pega esta dirección:<div class="hs-cp"><code id="hs-url">'+hsEsc(r.url)+'</code><button onclick="hsCopiar(\'hs-url\')">Copiar</button></div></li>'
-    +'<li>En <b>Auth token</b> pega tu clave personal:<div class="hs-cp"><code id="hs-tok">'+hsEsc(r.token)+'</code><button onclick="hsCopiar(\'hs-tok\')">Copiar</button></div><div class="rl-sub" style="margin:6px 0 0">Es solo tuya: no la compartas.</div></li>'
+    +'<li>Ábrela. En <b>Backend URL</b> pega esta dirección:<div class="hs-cp"><code id="hs-url">'+hsEsc(r.url)+'</code><button onclick="hsCopiar(\'hs-url\',this)">Copiar</button></div></li>'
+    +'<li>En <b>Auth token</b> pega tu clave personal:<div class="hs-cp"><code id="hs-tok">'+hsEsc(r.token)+'</code><button onclick="hsCopiar(\'hs-tok\',this)">Copiar</button></div><div class="rl-sub" style="margin:6px 0 0">Es solo tuya: no la compartas.</div></li>'
     +'<li>Pulsa <b>Save</b> y luego <b>Test</b>. Debe salir que funciona (sin «token rejected»).</li>'
     +'<li>En <b>Choose Health data</b> <b>no</b> marques Core. Baja a <b>Or pick by category</b> y marca solo esto:<br>· <b>Activity</b> → <b>Steps</b><br>· <b>Sleep</b> → <b>Sleep</b><br>· <b>Heart</b> → <b>Resting Heart Rate</b> y <b>Heart Rate Variability</b> (no marques «Heart Rate» a secas: son miles de datos y atasca el envío).<br>Pulsa <b>Allow Health Access</b> y en Salud pulsa <b>Permitir</b>.</li>'
     +'<li>Deja HealthSync abierta con la pantalla encendida hasta que la cola llegue a 0 (unos minutos). En <b>Settings</b> pon la frecuencia en <b>Hourly best-effort</b> para que envíe sola.</li>'
