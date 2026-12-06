@@ -9,11 +9,11 @@
    ============================================================ */
 (function(root){
   var ZB=[ // mismas zonas y colores que carrera.js
-    {z:'Z1',nombre:'Recuperación',iff:0.70,color:'#22c55e'},
-    {z:'Z2',nombre:'Base aeróbica',iff:0.82,color:'#86c34a'},
-    {z:'Z3',nombre:'Tempo',iff:0.90,color:'#f59e0b'},
-    {z:'Z4',nombre:'Umbral',iff:0.98,color:'#f97316'},
-    {z:'Z5',nombre:'VO2máx',iff:1.06,color:'#ef4444'}
+    {z:'Z1',nombre:'Recuperación',iff:0.70,color:'#CFE6E3'},
+    {z:'Z2',nombre:'Base aeróbica',iff:0.82,color:'#E6CFA8'},
+    {z:'Z3',nombre:'Tempo',iff:0.90,color:'#F0B48F'},
+    {z:'Z4',nombre:'Umbral',iff:0.98,color:'#E07A5F'},
+    {z:'Z5',nombre:'VO2máx',iff:1.06,color:'#B23A48'}
   ];
   function CAR(){return root.CARRERA||(typeof CARRERA!=='undefined'?CARRERA:null);}
   function zonasBase(){var C=CAR();return (C&&C.ZONAS)||ZB;}

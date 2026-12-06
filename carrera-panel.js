@@ -17,7 +17,7 @@ function paRenderCarrera(nombre){
 
   // ── Perfil: umbral y zonas ──
   h+='<div class="pa-card pa-mb"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div class="pa-ct" style="margin:0">Umbral y zonas de carrera</div>'
-    +'<button class="btn btn-primary btn-sm" onclick="carToggleTest()">🧪 Nuevo test</button></div>'
+    +'<button class="btn btn-primary btn-sm" onclick="carToggleTest()"><i class=ic-flask></i> Nuevo test</button></div>'
     +'<div id="car-test" style="display:none;margin-top:12px"></div>';
   if(!p){
     h+='<div class="pa-empty" style="margin-top:10px">Sin test todavía. Haz uno (VT2, Cooper, desde sus carreras o valores a mano) y tendrás sus zonas de ritmo y FC para planificar.</div>';
@@ -105,7 +105,7 @@ function carToggleTest(){
     +'<div class="form-group"><label>FC máx (ppm)</label><input type="number" id="car-fcmax" value="'+(p.fc_max||'')+'"></div>'
     +'<div class="form-group"><label>FC reposo (ppm)</label><input type="number" id="car-fcrep" value="'+(p.fc_rep||'')+'"></div>'
     +'</div><div id="car-campos" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px"></div>'
-    +'<div style="display:flex;gap:8px;margin-top:6px"><button class="btn btn-secondary btn-sm" onclick="carCalcTest()">Calcular zonas</button><button class="btn btn-primary btn-sm" onclick="carGuardarTest()">💾 Guardar test</button></div>'
+    +'<div style="display:flex;gap:8px;margin-top:6px"><button class="btn btn-secondary btn-sm" onclick="carCalcTest()">Calcular zonas</button><button class="btn btn-primary btn-sm" onclick="carGuardarTest()"><i class=ic-save></i> Guardar test</button></div>'
     +'<div id="car-prev" style="margin-top:10px"></div></div>';
   carCamposTest();
 }
@@ -143,7 +143,7 @@ async function carGuardarTest(){
   var t=carTestPrev||carCalcTest();if(!t)return;
   var h=CARRERA.perfilDe(DB.config,paAtletaActual).historial.filter(function(x){return !(x.fecha===t.fecha&&x.metodo===t.metodo);});
   h.push(t);
-  if(await carGuardarPerfil(paAtletaActual,h)){toast('✅ Test guardado: zonas de carrera actualizadas');paRenderCarrera(paAtletaActual);}
+  if(await carGuardarPerfil(paAtletaActual,h)){toast('Test guardado: zonas de carrera actualizadas');paRenderCarrera(paAtletaActual);}
 }
 async function carBorrarTest(idx){
   if(!confirm('¿Borrar este test?'))return;

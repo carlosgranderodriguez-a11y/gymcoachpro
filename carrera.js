@@ -15,11 +15,11 @@
   // Zonas: ritmo en % del ritmo umbral (tiempo por km, Friel) y FC en % de la FC umbral
   // lento/rapido = límites de la zona en tiempo por km relativo al umbral (1,29 = 29 % más lento)
   var ZONAS=[
-    {z:'Z1',nombre:'Recuperación',  lento:null,rapido:1.29,fLo:null,fHi:0.85,iff:0.70,color:'#22c55e'},
-    {z:'Z2',nombre:'Base aeróbica', lento:1.29,rapido:1.14,fLo:0.85,fHi:0.90,iff:0.82,color:'#86c34a'},
-    {z:'Z3',nombre:'Tempo',         lento:1.14,rapido:1.06,fLo:0.90,fHi:0.95,iff:0.90,color:'#f59e0b'},
-    {z:'Z4',nombre:'Umbral',        lento:1.06,rapido:0.99,fLo:0.95,fHi:1.00,iff:0.98,color:'#f97316'},
-    {z:'Z5',nombre:'VO2máx',        lento:0.99,rapido:null,fLo:1.00,fHi:null,iff:1.06,color:'#ef4444'}
+    {z:'Z1',nombre:'Recuperación',  lento:null,rapido:1.29,fLo:null,fHi:0.85,iff:0.70,color:'#CFE6E3'},
+    {z:'Z2',nombre:'Base aeróbica', lento:1.29,rapido:1.14,fLo:0.85,fHi:0.90,iff:0.82,color:'#E6CFA8'},
+    {z:'Z3',nombre:'Tempo',         lento:1.14,rapido:1.06,fLo:0.90,fHi:0.95,iff:0.90,color:'#F0B48F'},
+    {z:'Z4',nombre:'Umbral',        lento:1.06,rapido:0.99,fLo:0.95,fHi:1.00,iff:0.98,color:'#E07A5F'},
+    {z:'Z5',nombre:'VO2máx',        lento:0.99,rapido:null,fLo:1.00,fHi:null,iff:1.06,color:'#B23A48'}
   ];
   var METODOS={vt2:'Test VT2',cooper:'Test de Cooper 12′',carreras:'Desde sus carreras',manual:'Valores a mano'};
 
