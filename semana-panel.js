@@ -47,9 +47,9 @@ function semDatos(nombre,lun){
     items.push({tipo:'fuerza',id:s.id,fecha:s.fecha,nombre:semNomSes(s),est:est,rpe:infNum(dt.rpe),pct:pct,mol:(dt.molestias||[]).length,nota:!!(dt.notas&&String(dt.notas).trim()),
       abrir:"informeSesion('"+semQ(s.id)+"')"});
     if(r){
-      if((dt.molestias||[]).length)coms.push({a:nombre,f:s.fecha,ic:'🩹',t:'Molestias: '+molTxt(dt),ctx:semNomSes(s),sid:s.id});
-      if(dt.notas&&String(dt.notas).trim())coms.push({a:nombre,f:s.fecha,ic:BDJ_DOLOR.test(dt.notas)?'🩹':'💬',t:String(dt.notas).trim(),ctx:semNomSes(s),sid:s.id});
-      (dt.ejercicios||[]).forEach(function(e){if(e&&e.nota_adaptacion){var en=((DB.ejercicios||{})[e.id]||{}).nombre||e.id;coms.push({a:nombre,f:s.fecha,ic:'🔧',t:String(e.nota_adaptacion).trim(),ctx:en+' · '+semNomSes(s),sid:s.id});}});
+      if((dt.molestias||[]).length)coms.push({a:nombre,f:s.fecha,ic:'<i class=ic-bandage></i>',t:'Molestias: '+molTxt(dt),ctx:semNomSes(s),sid:s.id});
+      if(dt.notas&&String(dt.notas).trim())coms.push({a:nombre,f:s.fecha,ic:BDJ_DOLOR.test(dt.notas)?'<i class=ic-bandage></i>':'<i class=ic-message></i>',t:String(dt.notas).trim(),ctx:semNomSes(s),sid:s.id});
+      (dt.ejercicios||[]).forEach(function(e){if(e&&e.nota_adaptacion){var en=((DB.ejercicios||{})[e.id]||{}).nombre||e.id;coms.push({a:nombre,f:s.fecha,ic:'<i class=ic-wrench></i>',t:String(e.nota_adaptacion).trim(),ctx:en+' · '+semNomSes(s),sid:s.id});}});
     }
   });
   // Resistencia (carrera, bici, natación…)
@@ -58,17 +58,17 @@ function semDatos(nombre,lun){
     var km=parseFloat(r.distancia_real)||null;
     items.push({tipo:'res',id:r.id,fecha:f,nombre:(r.nombre||r.disciplina||'Resistencia'),disc:r.disciplina||'',est:hecha?'ok':(f<hoy?'no':'pend'),rpe:infNum(r.rpe_real),km:km,
       nota:!!(r.notas_atleta&&String(r.notas_atleta).trim()),reloj:!!r.fuente_datos,abrir:"editResistencia('"+semQ(r.id)+"')"});
-    if(r.notas_atleta&&String(r.notas_atleta).trim())coms.push({a:nombre,f:f,ic:BDJ_DOLOR.test(r.notas_atleta)?'🩹':'💬',t:String(r.notas_atleta).trim(),ctx:(r.nombre||r.disciplina||'Resistencia')});
+    if(r.notas_atleta&&String(r.notas_atleta).trim())coms.push({a:nombre,f:f,ic:BDJ_DOLOR.test(r.notas_atleta)?'<i class=ic-bandage></i>':'<i class=ic-message></i>',t:String(r.notas_atleta).trim(),ctx:(r.nombre||r.disciplina||'Resistencia')});
   });
   // Actividades extra (yoga, pilates…) — no cuentan para el cumplimiento
   (CX.ev||[]).filter(function(e){return esActividad(e)&&enSem(e.fecha);}).forEach(function(e){
     var f=String(e.fecha).slice(0,10);
     items.push({tipo:'act',id:e.id,fecha:f,nombre:e.actividad||e.titulo||'Actividad',est:'ext',rpe:infNum(e.rpe),dur:infNum(e.duracion),nota:!!(e.nota&&e.autor!=='entrenador'),abrir:''});
-    if(e.nota&&e.autor!=='entrenador')coms.push({a:nombre,f:f,ic:'🧘',t:String(e.nota).trim(),ctx:e.actividad||'Actividad'});
+    if(e.nota&&e.autor!=='entrenador')coms.push({a:nombre,f:f,ic:'<i class=ic-stretch></i>',t:String(e.nota).trim(),ctx:e.actividad||'Actividad'});
   });
   // Wellness
   var well=(PA_SEM.well||[]).filter(function(w){return enSem(w.fecha);});
-  well.forEach(function(w){if(w.notas&&String(w.notas).trim())coms.push({a:nombre,f:String(w.fecha).slice(0,10),ic:BDJ_DOLOR.test(w.notas)?'🩹':'🌙',t:String(w.notas).trim(),ctx:'Wellness'});});
+  well.forEach(function(w){if(w.notas&&String(w.notas).trim())coms.push({a:nombre,f:String(w.fecha).slice(0,10),ic:BDJ_DOLOR.test(w.notas)?'<i class=ic-bandage></i>':'<i class=ic-moon></i>',t:String(w.notas).trim(),ctx:'Wellness'});});
   coms.sort(function(x,y){return x.f.localeCompare(y.f);});
   return {lun:lun,dom:dom,hoy:hoy,items:items,coms:coms,well:well};
 }
@@ -86,12 +86,12 @@ function paRenderSemana(nombre,well){
   var faltan=plan.filter(function(x){return x.est==='no';}).length,pend=plan.filter(function(x){return x.est==='pend';}).length;
   var pct=vencidas.length?Math.round(Math.min(hechas,vencidas.length)/vencidas.length*100):null;
   var col=pct==null?'var(--text-muted)':pct>=80?'#16a34a':pct>=50?'#f59e0b':'#ef4444';
-  var mol=D.coms.filter(function(c){return c.ic==='🩹';}).length;
+  var mol=D.coms.filter(function(c){return c.ic==='<i class=ic-bandage></i>';}).length;
   var wF=D.well.map(function(w){return parseFloat(w.fatiga);}).filter(function(n){return !isNaN(n);});
   var wS=D.well.map(function(w){return parseFloat(w.sueno);}).filter(function(n){return !isNaN(n);});
   var med=function(a){return a.length?(a.reduce(function(s,n){return s+n;},0)/a.length).toFixed(1).replace('.',','):'—';};
 
-  var h='<div class="pa-card psem-card"><div class="psem-top"><div><div class="psem-tit">📅 '+tit+'</div><div class="psem-sub">'+fmt(D.lun,{day:'numeric',month:'short'})+' – '+fmt(D.dom,{day:'numeric',month:'short'})+'</div></div>'
+  var h='<div class="pa-card psem-card"><div class="psem-top"><div><div class="psem-tit"><i class=ic-calendar></i> '+tit+'</div><div class="psem-sub">'+fmt(D.lun,{day:'numeric',month:'short'})+' – '+fmt(D.dom,{day:'numeric',month:'short'})+'</div></div>'
     +'<div class="psem-nav"><button onclick="semMover(-1)" title="Semana anterior">‹</button>'+(PA_SEM.off!==0?'<button onclick="semMover(0)" title="Esta semana" style="width:auto;padding:0 8px;font-size:12px">Hoy</button>':'')+'<button onclick="semMover(1)" title="Semana siguiente">›</button></div></div>';
 
   // Resumen en 4 cifras
@@ -110,7 +110,7 @@ function paRenderSemana(nombre,well){
     h+='<div class="psem-dia'+(f===D.hoy?' hoy':'')+'"><div class="psem-dh"><span>'+dias[i]+' '+f.slice(8).replace(/^0/,'')+'</span>'+(f===D.hoy?'<b style="color:var(--accent)">hoy</b>':'')+'</div>';
     if(!L.length)h+='<div class="psem-vacio">Descanso</div>';
     L.forEach(function(x){
-      var ic=x.est==='ok'?'✅':x.est==='par'?'🟠':x.est==='no'?'❌':x.est==='ext'?'🧘':'⏳';
+      var ic=x.est==='ok'?'<i class=ic-check></i>':x.est==='par'?'🟠':x.est==='no'?'<i class=ic-x-circle></i>':x.est==='ext'?'<i class=ic-stretch></i>':'<i class=ic-clock></i>';
       var meta=[];
       if(x.est==='no')meta.push('sin hacer');else if(x.est==='pend')meta.push(x.fecha===D.hoy?'hoy':'pendiente');
       if(x.est==='par')meta.push(x.pct!=null?x.pct+' % de las series':'empezada');
@@ -118,12 +118,12 @@ function paRenderSemana(nombre,well){
       if(x.dur)meta.push(x.dur+' min');
       if(x.rpe!=null)meta.push('RPE '+x.rpe);
       if(x.reloj)meta.push('⌚');
-      if(x.mol)meta.push('🩹');
-      if(x.nota)meta.push('💬');
+      if(x.mol)meta.push('<i class=ic-bandage></i>');
+      if(x.nota)meta.push('<i class=ic-message></i>');
       h+='<div class="psem-ses '+x.est+'"'+(x.abrir?' onclick="'+x.abrir+'"':' style="cursor:default"')+' title="'+escAttr(x.nombre)+'"><span class="n">'+ic+' '+escapeHtml(x.nombre)+'</span><span class="m">'+meta.join(' · ')+'</span></div>';
     });
     if(w){var fa=parseFloat(w.fatiga),su=parseFloat(w.sueno),mal=(fa>=4)||(su&&su<=2)||(parseFloat(w.dolor)>=4);
-      h+='<div class="psem-well" style="'+(mal?'color:#ef4444':'')+'">🫀 fatiga '+(isNaN(fa)?'—':fa)+' · sueño '+(isNaN(su)?'—':su)+'</div>';}
+      h+='<div class="psem-well" style="'+(mal?'color:#ef4444':'')+'"><i class=ic-heart-pulse></i> fatiga '+(isNaN(fa)?'—':fa)+' · sueño '+(isNaN(su)?'—':su)+'</div>';}
     h+='</div>';
   }
   h+='</div>';

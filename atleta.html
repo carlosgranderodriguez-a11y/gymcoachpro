@@ -16,6 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="carga.js"></script>
 <script src="carrera.js"></script>
+<script src="perfil-resistencia.js"></script>
 <script src="partidos.js"></script>
 <script src="metricas.js"></script>
 <script src="ciencia.js"></script>
@@ -1645,6 +1646,12 @@ function renderDetalleResistencia(r){
       html += '<div class="zone-row"><span>' + (z.nombre || '') + '</span><b>' + (z.hr || z.pace || '—') + '</b></div>';
     });
     html += '</div>';
+  }
+  if (r.estructura && r.estructura.length && window.PERFIL_RES) {
+    var perfRes = null;
+    try { if (window.CARRERA && CARRERA.esCarrera(r)) perfRes = CARRERA.perfilDe(CONFIG_ALL || {}, ATLETA).actual; } catch (e) {}
+    var perfHtml = PERFIL_RES.html(r.estructura, perfRes, { sinTSS: true, sinAviso: true, alto: 110, altoCss: 90 });
+    if (perfHtml) html += '<div class="bloque-h" style="background:var(--blue);">Así va la sesión</div><div class="card" style="color:var(--text)">' + perfHtml + '</div>';
   }
   if (r.estructura && r.estructura.length) {
     html += '<div class="bloque-h" style="background:var(--blue);">Estructura</div>';
