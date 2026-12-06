@@ -2428,7 +2428,7 @@ async function compartirGuardar(nombre){
 async function entCargar(){
   var r=await api({action:'getEntrenadores'});
   if(r&&r.ok){AUTH.entrenadores=r.entrenadores||[];AUTH.adminEmail=r.admin||'';}
-  var rf=await api({action:'getAtletasFull'});if(rf&&rf.ok)DB.atletasFull=rf.atletas||[];
+  var rf=await api({action:'getAtletasFull'});if(rf&&rf.ok)DB.atletasFull=atletasSinDuplicados(rf.atletas);
   entRender();
 }
 function entRender(){
@@ -2522,7 +2522,7 @@ window.onload=async function(){
   try{
     var [rA,rF,rEq,rE,rS,rC,rR,rPE,rP]=await Promise.all([api({action:'getAtletas'}),api({action:'getAtletasFull'}),api({action:'getEquipos'}),api({action:'getEjercicios'}),api({action:'getAllSesiones'}),api({action:'getConfig'}),api({action:'getResistencia'}),api({action:'getPlanExterno'}),api({action:'getPrograms'})]);
     if(rA.ok) DB.atletas=rA.atletas||[];
-    if(rF&&rF.ok) DB.atletasFull=rF.atletas||[];
+    if(rF&&rF.ok) DB.atletasFull=atletasSinDuplicados(rF.atletas);
     if(rEq&&rEq.ok) DB.equipos=rEq.equipos||[];
     if(rE.ok) DB.ejercicios=rE.ejercicios||{};
     if(rS.ok) DB.sesiones=rS.sesiones||[];
@@ -4327,6 +4327,8 @@ function atlCardHtml(a){
   +'</div>';
 }
 
+// Si un atleta está repetido en la hoja Atletas (p. ej. una fila mal guardada), nos quedamos con la ficha activa
+function atletasSinDuplicados(l){var vistos={},out=[];(l||[]).forEach(function(a){var k=String((a&&a.nombre)||'').trim();if(!k)return;var i=vistos[k];if(i==null){vistos[k]=out.length;out.push(a);}else if(out[i].activo===false&&a.activo!==false){out[i]=a;}});return out;}
 function renderAtletas(){
   var wrap=document.getElementById('atletas-cards');
   var summary=document.getElementById('atletas-cards-summary');
@@ -4479,7 +4481,7 @@ async function deleteAtletaConfirm(){
 async function refreshAtletas(){
   var [rA,rF]=await Promise.all([api({action:'getAtletas'}),api({action:'getAtletasFull'})]);
   if(rA.ok) DB.atletas=rA.atletas||[];
-  if(rF&&rF.ok) DB.atletasFull=rF.atletas||[];
+  if(rF&&rF.ok) DB.atletasFull=atletasSinDuplicados(rF.atletas);
   renderAtletas();
 }
 
