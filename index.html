@@ -1822,7 +1822,7 @@ function aplicarCodigoAcceso(){
     <div style="flex:1;overflow-y:auto;padding:18px 22px;">
       <!-- INFO PRINCIPAL -->
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
-        <div class="form-group" id="res-atleta-wrap"><label>Atleta</label><select id="res-atleta" onchange="try{resCarreraAyudas()}catch(e){}"></select></div>
+        <div class="form-group" id="res-atleta-wrap"><label>Atleta</label><select id="res-atleta" onchange="try{resCarreraAyudas();renderEstrSummary()}catch(e){}"></select></div>
         <div class="form-group" id="res-fecha-wrap"><label>Fecha</label><input type="date" id="res-fecha"></div>
       </div>
 
@@ -2078,6 +2078,7 @@ function aplicarCodigoAcceso(){
 <script src="ciencia.js"></script>
 <script src="pdf-fichas.js"></script>
 <script src="carrera.js"></script>
+<script src="perfil-resistencia.js"></script>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbzqXBcIAhrrXHXs2u1_jk8137QI17VxC_IKA3z15cm4ZKwlkTYFbB96zjKpoxk07B4yUA/exec';
 
@@ -10360,6 +10361,7 @@ function onResDisciplinaChange(){
   document.getElementById('res-distancia-wrap').style.display=showRun?'none':'';
   if(showRun) syncRunningFromStored();
   try{resCarreraAyudas();}catch(e){}
+  try{renderEstrSummary();}catch(e){}
 }
 
 // "5:30" o "1:05:00" -> segundos. Un número sin ":" se interpreta como minutos.
@@ -10465,8 +10467,8 @@ function renderEstructura(){
         +'<div><label>Tiempo total</label><input type="text" id="est-tiempo-'+i+'" value="'+(st.tiempo_total||'')+'" oninput="onEstStepInput('+i+',\'tiempo\')" placeholder="10:00"></div>'
       +'</div>'
       +'<div class="estr-fields" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">'
-        +'<div><label>Intensidad/Zona</label><input type="text" value="'+(st.zona||'')+'" oninput="editingRes.estructura['+i+'].zona=this.value" placeholder="Z2 o RPE 6"></div>'
-        +'<div><label>Descanso</label><input type="text" value="'+(st.descanso||'')+'" oninput="editingRes.estructura['+i+'].descanso=this.value" placeholder="2min"></div>'
+        +'<div><label>Intensidad/Zona</label><input type="text" value="'+(st.zona||'')+'" oninput="editingRes.estructura['+i+'].zona=this.value;renderEstrSummary();" placeholder="Z2 o RPE 6"></div>'
+        +'<div><label>Descanso</label><input type="text" value="'+(st.descanso||'')+'" oninput="editingRes.estructura['+i+'].descanso=this.value;renderEstrSummary();" placeholder="2min"></div>'
       +'</div>'
       +'<input type="text" style="width:100%;margin-top:6px;padding:6px 8px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:11px;outline:none;" placeholder="Notas del paso (opcional)" value="'+(st.notas||'')+'" oninput="editingRes.estructura['+i+'].notas=this.value">'
     +'</div>';
@@ -10513,19 +10515,24 @@ function renderEstrSummary(){
   var box=document.getElementById('res-estr-summary');
   if(!box) return;
   var steps=editingRes.estructura||[];
-  var totalKm=0,totalSec=0;
-  steps.forEach(function(st){
-    var reps=parseFloat(st.reps)||1;
-    var km=parseFloat(st.dist_km)||0;
-    var sec=parseClockToSec(st.tiempo_total);
-    totalKm+=km*reps;
-    totalSec+=sec*reps;
-  });
-  if(!totalKm && !totalSec){box.innerHTML='';return;}
-  box.innerHTML='<div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:12px;display:flex;gap:18px;">'
-    +'<div><strong>Total distancia:</strong> '+(Math.round(totalKm*100)/100)+' km</div>'
-    +'<div><strong>Total tiempo:</strong> '+secToClock(totalSec)+'</div>'
+  // Perfil de carrera del atleta (umbral) para sacar zona e IF desde el ritmo; en plantillas no hay atleta
+  var perfil=null;
+  try{var at=editingRes.tipo==='plantilla'?'':(document.getElementById('res-atleta')||{}).value;var disc=(document.getElementById('res-disciplina')||{}).value;
+    if(at&&window.CARRERA&&CARRERA.esCarrera({disciplina:disc}))perfil=CARRERA.perfilDe(DB.config,at).actual;}catch(e){}
+  if(!window.PERFIL_RES){box.innerHTML='';return;}
+  var R=PERFIL_RES.resumen(steps,perfil);
+  if(!R.sec&&!R.km){box.innerHTML='';return;}
+  var tssAct=(document.getElementById('res-tss')||{}).value;
+  box.innerHTML='<div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px;color:var(--text)">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">'
+      +'<div style="font-size:11px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase">Perfil de la sesión</div>'
+      +(R.tss>0?'<div style="font-size:12px">'+(String(tssAct)===String(R.tss)?'TSS aplicado ✓':'<a href="#" onclick="document.getElementById(\'res-tss\').value=\''+R.tss+'\';renderEstrSummary();try{resCarreraAyudas()}catch(e){};return false;">Usar '+R.tss+' TSS y '+secToClock(R.sec)+'</a>')+'</div>':'')
+    +'</div>'
+    +PERFIL_RES.html(steps,perfil,{alto:120,altoCss:110})
+    +'<div style="font-size:11px;color:var(--text-muted);margin-top:6px">Zona de cada paso: la que escribas (Z1-Z5 o RPE), si no la del ritmo frente al umbral del atleta'+(perfil?' ('+CARRERA.fmtRitmo(perfil.ritmo_umbral)+'/km)':'')+', y si no la típica del tipo de paso. Los descansos entre repeticiones cuentan como Z1.</div>'
     +'</div>';
+  // «Usar» también rellena la duración si estaba vacía
+  var lnk=box.querySelector('a');if(lnk)lnk.addEventListener('click',function(){var d=document.getElementById('res-duracion'),t=document.getElementById('res-tiempo'),k=document.getElementById('res-km');if(d&&!d.value)d.value=Math.round(R.sec/60);if(t&&!t.value)t.value=secToClock(R.sec);if(k&&!k.value&&R.km)k.value=R.km;});
 }
 
 async function saveResistencia(){
