@@ -2259,7 +2259,7 @@ async function authInit(){
   for(var i=0;i<6;i++){
     if(!AUTH.token)await authPedir(msg||'Entra con tu email y contraseña.');
     var r=await api({action:'whoami'});
-    if(r&&r.ok){AUTH.me=r;break;}
+    if(r&&r.ok){AUTH.me=r;if(r.token){AUTH.token=r.token;try{localStorage.setItem('gc_idtoken',r.token);}catch(e){}}break;}
     msg='Esa cuenta ya no tiene acceso. Pídeselo al administrador.';
     AUTH.token='';try{localStorage.removeItem('gc_idtoken');}catch(e){}
   }
@@ -2397,6 +2397,7 @@ async function api(p){
     var qs=function(q){return Object.keys(q).map(function(k){return k+'='+encodeURIComponent(q[k]);}).join('&');};
     var r=await(await offFetch(API+'?'+qs(p),{},30000)).json();
     if(AUTH.on&&r&&r.code==='AUTH'&&AUTH.me){p=Object.assign({},p,{idToken:await authToken(true)});r=await(await offFetch(API+'?'+qs(p),{},30000)).json();}
+    else if(!AUTH.on&&r&&r.code==='AUTH'){AUTH.on=true;p=Object.assign({},p,{idToken:await authToken()});r=await(await offFetch(API+'?'+qs(p),{},30000)).json();}
     if(r&&r.offline)throw new Error('offline');
     offEstado(true);
     if(r&&r.ok)gcIDB.set(key,{t:Date.now(),r:r});
@@ -2417,6 +2418,7 @@ async function apiPost(b){
     if(AUTH.on)b=Object.assign({},b,{idToken:await authToken()});
     r=await(await offFetch(API,{method:'POST',body:JSON.stringify(b)},45000)).json();
     if(AUTH.on&&r&&r.code==='AUTH'&&AUTH.me){b=Object.assign({},b,{idToken:await authToken(true)});r=await(await offFetch(API,{method:'POST',body:JSON.stringify(b)},45000)).json();}
+    else if(!AUTH.on&&r&&r.code==='AUTH'){AUTH.on=true;b=Object.assign({},b,{idToken:await authToken()});r=await(await offFetch(API,{method:'POST',body:JSON.stringify(b)},45000)).json();}
   }catch(e){return offEncolar(b);}
   if(r&&r.offline)return offEncolar(b);
   offEstado(true);
