@@ -758,6 +758,21 @@ i.gi-list{--gi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 .ps-day-head small{color:var(--text-muted);font-weight:500;font-size:11px;}
 .ps-mini-del{color:#dc2626 !important;}
 .ps-day-tpl{padding:8px 10px;border-bottom:1px solid var(--border);}
+.gm-card{margin-top:8px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface,#fff);}
+.gm-tit{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gm-tit span{font-weight:600;letter-spacing:0;text-transform:none;color:var(--text);}
+.gm-row{display:flex;align-items:center;gap:12px;}
+.gm-svg{flex:0 0 auto;display:block;}
+.gm-ley{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;}
+.gm-it{display:flex;align-items:center;gap:6px;font-size:12px;line-height:1.25;}
+.gm-it i{flex:0 0 9px;width:9px;height:9px;border-radius:2px;}
+.gm-it .gm-n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gm-it b{font-variant-numeric:tabular-nums;}
+.gm-compacta .gm-it{font-size:11px;}
+.gm-compacta .gm-row{gap:9px;}
+.gm-vacio{font-size:11px;color:var(--text-muted);}
+.gm-it.gm-top .gm-n{font-weight:700;}
+.gm-compacta .gm-tit{white-space:normal;line-height:1.35;}
 .ps-day-tpl select{width:100%;padding:6px 8px;background:var(--surface);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:12px;outline:none;}
 .ps-ses-row{display:flex;gap:6px;align-items:center;margin-top:6px;}
 .ps-ses-name{flex:1;min-width:0;padding:6px 8px;background:var(--surface);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:12px;outline:none;}
@@ -1933,7 +1948,7 @@ function aplicarCodigoAcceso(){
       <div id="sesion-bloques-container"></div>
       <button class="btn btn-secondary btn-sm" onclick="openNewBloque('sesion')" style="margin-top:10px">+ Añadir bloque</button> <button class="btn btn-secondary btn-sm" onclick="sesBlInsertar()" style="margin-top:10px">🧱 Insertar bloque guardado</button>
       <div id="sesion-muscle-summary-wrap" style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
-        <div style="font-size:10px;color:var(--text-dim);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;">💪 Resumen muscular</div>
+        <div style="font-size:10px;color:var(--text-dim);letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;">Grupos musculares</div>
         <div id="sesion-muscle-summary"></div>
       </div>
     </div>
@@ -2014,6 +2029,10 @@ function aplicarCodigoAcceso(){
           <div class="form-group" id="pdfopt-summary-wrap" style="display:flex;align-items:center;gap:8px;">
             <input type="checkbox" id="pdfopt-summary" onchange="refreshPdfPreview()">
             <label style="margin:0;">Mostrar tarjetas resumen</label>
+          </div>
+          <div class="form-group" style="display:flex;align-items:center;gap:8px;">
+            <input type="checkbox" id="pdfopt-gmpct" onchange="refreshPdfPreview()">
+            <label style="margin:0;">Círculo con el % de grupos musculares</label>
           </div>
           <div class="form-group" style="display:flex;align-items:center;gap:8px;">
             <input type="checkbox" id="pdfopt-muscular" onchange="refreshPdfPreview()">
@@ -6114,6 +6133,7 @@ function psDayHtml(wi,di){
       +(custom?'<span class="ps-badge" title="Copia propia de este día; la plantilla original no cambia"><i class=gi-pen></i> propia</span>':'<span class="ps-badge">plantilla</span>')
       +'</div>';
     if(custom&&ses.tplId&&psTpl(ses.tplId))h+='<div style="margin-top:6px"><button class="ps-mini" onclick="psRestore('+wi+','+dk+')"><i class=gi-undo></i> Volver a la plantilla original</button></div>';
+    if(total)h+=psGruposHtml(ses);
   }
   h+='</div>';
   if(!ses){h+='<div class="ps-rest">Descanso'+(PS_BLQ_CLIP?'<div style="margin-top:8px"><button class="btn btn-secondary btn-xs" onclick="psPasteBloque('+wi+','+dk+')"><i class=gi-clip></i> Pegar bloque «'+escapeHtml(PS_BLQ_CLIP.meta.name||'')+'»</button></div>':'')+'</div>';}
@@ -6145,6 +6165,11 @@ function psComentariosDia(wi,dk){
   });
   if(!filas.length)return '';
   return '<div class="ps-coms"><div class="ps-coms-h"><i class=gi-msg></i> Al terminar la sesión</div>'+filas.join('')+'</div>';
+}
+// Círculo con el % de cada grupo muscular de la sesión del día (los 4 que más + Otros)
+function psGruposHtml(ses){
+  var filas=[];Object.keys(ses.bloques||{}).forEach(function(b){(ses.bloques[b]||[]).forEach(function(ex){filas.push({ex:ex});});});
+  try{return gmTarjetaHtml(pctGruposMusculares(filas,4),{size:58,compacta:true,vacio:''});}catch(e){return '';}
 }
 // PDF del entreno de un día del plan (misma vista previa y ajustes que el PDF de los programas)
 function psPdf(wi,dk){
@@ -8291,6 +8316,10 @@ function renderSesionMuscleSummary(){
   try{renderSesionCargaSummary();}catch(e){}
   var wrap=document.getElementById('sesion-muscle-summary');
   if(!wrap)return;
+  // Círculo con el % de cada grupo muscular (lo que domina en la sesión)
+  var gm=pctGruposMusculares(flattenEditingSesionEjercicios().map(function(ex){return {ex:ex};}),5);
+  wrap.innerHTML=gmTarjetaHtml(gm,{size:84,titulo:'% de la sesión',vacio:'Ningún ejercicio de esta sesión tiene grupos musculares asignados todavía.'});
+  return;
   var zoneLoads=computeMuscleLoad({ejercicios:flattenEditingSesionEjercicios()},null,'tonelaje');
   var entries=Object.keys(zoneLoads).map(function(z){return {zone:z,label:MUSCLE_ZONE_LABELS[z]||z,val:zoneLoads[z]};}).filter(function(e){return e.val>0;});
   if(!entries.length){wrap.innerHTML='<div style="font-size:11px;color:var(--text-muted);">Ningún ejercicio de esta sesión tiene grupos musculares asignados todavía.</div>';return;}
@@ -8523,7 +8552,7 @@ var PDF_IMG_SIZE = {
   pequeno: {single:18, grid:16},
   oculta:  {single:0,  grid:0}
 };
-var DEFAULT_PDF_OPTS = {formato:'fichas', imgSize:'grande', density:'normal', maxCols:3, showNotes:true, showExec:true, showSummary:true, showMuscleReport:true};
+var DEFAULT_PDF_OPTS = {formato:'fichas', imgSize:'grande', density:'normal', maxCols:3, showNotes:true, showExec:true, showSummary:true, showMusclePct:true, showMuscleReport:true};
 function loadSavedPdfOpts(){
   try{
     var sv=JSON.parse(localStorage.getItem('gc_pdf_opts')||'{}');
@@ -8592,6 +8621,7 @@ async function buildFichasPDFDoc(d,imgCache,opts,muscleFn){
     ejecutivo:d.ejecutivo||null,titulo:d.titulo,atleta:d.atleta,fecha:d.fecha,estado:d.estado,estadoTxt:d.estadoTxt,
     marca:TRAINER_BRAND,pie:TRAINER_BRAND+'  ·  '+TRAINER_EMAIL,logo:LOGO_BASE64,
     resumen:opts.showSummary!==false?d.resumen:null,comentarios:opts.showExec!==false?d.comentarios:'',
+    musculos:opts.showMusclePct!==false?(function(){try{return pctGruposMusculares([].concat.apply([],(d.grupos||[]).map(function(g){return g.filas||[];})),5);}catch(e){return null;}})():null,
     opts:{cols:opts.maxCols||3,imgH:opts.imgSize||'grande',dens:opts.density||'normal',notas:opts.showNotes!==false,hecho:opts.showExec!==false},
     grupos:d.grupos.map(function(g){return {tipo:g.tipo||g.bid,nombre:g.nombre,color:g.color,filas:g.filas.map(function(f){
       var db=DB.ejercicios[f.ex.id]||{};
@@ -9282,6 +9312,57 @@ function muscleHeatColor(t){
   return 'rgb('+r+','+g+','+bl+')';
 }
 
+// ── % DE LA SESIÓN POR GRUPO MUSCULAR (círculo «qué domina») ──
+// Series por grupo muscular marcado en la ficha del ejercicio. En la Biblioteca solo se marcan los
+// grupos principales, así que todos pesan igual. La movilidad no cuenta como trabajo muscular.
+// Si hay registro se usan las series hechas; si no, las planificadas (mínimo 1 por ejercicio).
+// Colores: escala de un solo tono (el más oscuro es el que domina), para no chocar con los colores de bloque.
+var GM_COLORES=['#14171F','#34465F','#56718F','#7F98B5','#AABCD2','#CBD6E3'],GM_OTROS='#E3E6EB';
+function gmSeriesEx(ex,reg){
+  if(reg&&reg.sets&&reg.sets.length){
+    return reg.sets.filter(function(s){return s&&Object.keys(s).some(function(k){return String(s[k]==null?'':s[k]).trim()!=='';});}).length;
+  }
+  var s=parseFloat(String(getParamVal(ex,'series')||'').replace(',','.'));
+  return s>0?s:1;
+}
+function pctGruposMusculares(filas,max){
+  max=max||5;var acc={},orden=[],tot=0;
+  (filas||[]).forEach(function(f){
+    var ex=(f&&f.ex)||f;if(!ex||!ex.id)return;
+    var db=DB.ejercicios[ex.id];if(!db||esEjercicioMovilidad(db))return;
+    var gs=db.grupos_musculares||[];if(typeof gs==='string')gs=gs.split(',');
+    gs=gs.map(function(g){return String(g).trim();}).filter(Boolean);if(!gs.length)return;
+    var n=gmSeriesEx(ex,f&&f.reg);if(!n)return;
+    gs.forEach(function(g){if(!(g in acc)){acc[g]=0;orden.push(g);}acc[g]+=n;tot+=n;});
+  });
+  if(!tot)return [];
+  var l=orden.map(function(g){return {nombre:g,val:acc[g]};}).sort(function(a,b){return b.val-a.val;});
+  if(l.length>max+1){var resto=l.slice(max).reduce(function(a,b){return a+b.val;},0);l=l.slice(0,max);l.push({nombre:'Otros',val:resto,otros:true});}
+  // % redondeados que suman 100 (mayor resto)
+  var base=0;l.forEach(function(e){var x=e.val/tot*100;e.pct=Math.floor(x);e._r=x-e.pct;base+=e.pct;});
+  l.slice().sort(function(a,b){return b._r-a._r;}).slice(0,100-base).forEach(function(e){e.pct++;});
+  l.forEach(function(e,i){delete e._r;e.col=e.otros?GM_OTROS:GM_COLORES[Math.min(i,GM_COLORES.length-1)];});
+  return l;
+}
+function gmDomina(l){var r=l.filter(function(e){return !e.otros;});if(!r.length)return '';var t=r.filter(function(e){return e.pct===r[0].pct;}).slice(0,2);return t.map(function(e){return e.nombre;}).join(' y ');}
+function gmDonutSvg(l,sz){
+  sz=sz||64;var sw=Math.round(sz*0.2),r=(sz-sw)/2,c=2*Math.PI*r,off=0,h=sz/2;
+  var segs=l.filter(function(e){return e.pct>0;}).map(function(e,i,a){var len=c*e.pct/100,gap=a.length>1?Math.min(1.2,len*0.3):0;
+    var s='<circle r="'+r.toFixed(2)+'" cx="'+h+'" cy="'+h+'" fill="none" stroke="'+e.col+'" stroke-width="'+sw+'" stroke-dasharray="'+Math.max(0.01,len-gap).toFixed(2)+' '+c.toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'"><title>'+escapeHtml(e.nombre)+' '+e.pct+'%</title></circle>';off+=len;return s;}).join('');
+  return '<svg class="gm-svg" width="'+sz+'" height="'+sz+'" viewBox="0 0 '+sz+' '+sz+'" aria-hidden="true"><circle r="'+r.toFixed(2)+'" cx="'+h+'" cy="'+h+'" fill="none" stroke="#EEF0F3" stroke-width="'+sw+'"/><g transform="rotate(-90 '+h+' '+h+')">'+segs+'</g>'
+    +'<text x="'+h+'" y="'+h+'" text-anchor="middle" dominant-baseline="central" font-size="'+Math.round(sz*0.21)+'" font-weight="700" fill="#14171F">'+l[0].pct+'%</text></svg>';
+}
+// Tarjeta: círculo + leyenda con el % de cada grupo. o.size, o.titulo, o.vacio
+function gmTarjetaHtml(l,o){
+  o=o||{};
+  if(!l.length)return o.vacio?'<div class="gm-vacio">'+o.vacio+'</div>':'';
+  var dom=gmDomina(l),top=(l.find(function(e){return !e.otros;})||l[0]).pct;
+  return '<div class="gm-card'+(o.compacta?' gm-compacta':'')+'" title="'+escAttr(l.map(function(e){return e.nombre+' '+e.pct+'%';}).join(' · '))+'">'
+    +'<div class="gm-tit">'+(o.titulo||'Grupos musculares')+(dom?' <span>· domina '+escapeHtml(dom)+'</span>':'')+'</div>'
+    +'<div class="gm-row">'+gmDonutSvg(l,o.size||64)+'<div class="gm-ley">'
+    +l.map(function(e){return '<div class="gm-it'+(!e.otros&&e.pct===top?' gm-top':'')+'"><i style="background:'+e.col+'"></i><span class="gm-n">'+escapeHtml(e.nombre)+'</span><b>'+e.pct+'%</b></div>';}).join('')
+    +'</div></div></div>';
+}
 // Calcula la carga por zona muscular de una sesión.
 // metodo: 'tonelaje' (series x reps x kg, con reparto principal 1.0 / secundario 0.5)
 //      o  'series' (nº de series efectivas, mismo reparto, sin depender del kg)
@@ -9653,6 +9734,7 @@ function getPdfOptsFromForm(){
     showNotes:document.getElementById('pdfopt-notes').checked,
     showExec:document.getElementById('pdfopt-exec').checked,
     showSummary:document.getElementById('pdfopt-summary').checked,
+    showMusclePct:document.getElementById('pdfopt-gmpct').checked,
     showMuscleReport:document.getElementById('pdfopt-muscular').checked,
     muscleMetodo:document.getElementById('pdfopt-muscular-metodo').value
   };
@@ -9665,6 +9747,7 @@ function setPdfOptsToForm(opts){
   document.getElementById('pdfopt-notes').checked=opts.showNotes;
   document.getElementById('pdfopt-exec').checked=opts.showExec;
   document.getElementById('pdfopt-summary').checked=opts.showSummary;
+  document.getElementById('pdfopt-gmpct').checked=opts.showMusclePct!==false;
   document.getElementById('pdfopt-muscular').checked=opts.showMuscleReport!==false;
   document.getElementById('pdfopt-muscular-metodo').value=opts.muscleMetodo||'tonelaje';
 }

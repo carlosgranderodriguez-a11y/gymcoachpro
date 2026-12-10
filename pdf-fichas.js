@@ -630,6 +630,33 @@
     return y+17;
   }
 
+  // ═══ % DE LA SESIÓN POR GRUPO MUSCULAR (círculo «qué domina», página 1) ═══
+  function musculosResumen(doc,d,y){
+    var l=(d.musculos||[]).filter(function(e){return e&&e.pct>0;});if(!l.length)return y;
+    var h=31,x=M,w=W-2*M;
+    fill(doc,[255,255,255]);stroke(doc,LINE);doc.setLineWidth(0.3);doc.roundedRect(x,y,w,h,3.2,3.2,'FD');
+    var rr_=l.filter(function(e){return !e.otros;}),topP=rr_.length?rr_[0].pct:0,dom=rr_.filter(function(e){return e.pct===topP;}).slice(0,2).map(function(e){return e.nombre;}).join(' y ');
+    font(doc,'bold',7);ink(doc,FAINT);doc.text('GRUPOS MUSCULARES',x+5,y+6.4);
+    var tw=doc.getTextWidth('GRUPOS MUSCULARES');font(doc,'normal',7);ink(doc,SOFT);doc.text('% de las series de la sesión'+(dom?'  ·  domina '+dom:''),x+7+tw,y+6.4);
+    var cx=x+18,cy=y+18.5,R=10.5,r=6.6,a=-Math.PI/2;
+    fill(doc,[238,240,243]);doc.circle(cx,cy,R,'F');
+    l.forEach(function(e){var a1=a+2*Math.PI*e.pct/100;anillo(doc,cx,cy,r,R,a,a1-(l.length>1?0.03:0),hex(e.col));a=a1;});
+    fill(doc,[255,255,255]);doc.circle(cx,cy,r-0.15,'F');
+    font(doc,'bold',9.6);ink(doc,INK);doc.text(l[0].pct+'%',cx,cy+1.2,{align:'center'});
+    var lx=x+35,cols=3,gc=6,cw=(x+w-5-lx-gc*(cols-1))/cols,rows=Math.ceil(l.length/cols),rh=rows>1?9.5:11;
+    var ly0=y+(rows>1?13.2:16.5);
+    l.forEach(function(e,i){
+      var c=Math.floor(i/rows),rr=i%rows,ix=lx+c*(cw+gc),iy=ly0+rr*rh,col=hex(e.col);
+      fill(doc,col);if(e.otros){stroke(doc,[200,204,210]);doc.setLineWidth(0.2);doc.roundedRect(ix,iy-2.5,2.8,2.8,0.6,0.6,'FD');}else doc.roundedRect(ix,iy-2.5,2.8,2.8,0.6,0.6,'F');
+      var esTop=!e.otros&&e.pct===topP;font(doc,esTop?'bold':'normal',8);ink(doc,INK);
+      var nm=doc.splitTextToSize(String(e.nombre),cw-16)[0];doc.text(nm,ix+4.6,iy);
+      font(doc,'bold',8);ink(doc,esTop?INK:SOFT);doc.text(e.pct+'%',ix+cw,iy,{align:'right'});
+      fill(doc,[238,240,243]);doc.roundedRect(ix+4.6,iy+1.5,cw-4.6,1.3,0.65,0.65,'F');
+      fill(doc,e.otros?[190,195,202]:col);doc.roundedRect(ix+4.6,iy+1.5,Math.max(1.3,(cw-4.6)*e.pct/100),1.3,0.65,0.65,'F');
+    });
+    return y+h+6;
+  }
+
   window.pdfFichasDoc=function(d){
     var jsPDF=window.jspdf.jsPDF;
     var doc=new jsPDF({orientation:'p',unit:'mm',format:'a4'});
@@ -653,6 +680,7 @@
     else y=cabecera(doc,d);
     if(!d.ejecutivo&&cab!=='integrada'&&!/^int-/.test(cab))y=resumen(doc,d,y);
     if(d.resumenBloques!==false)y=resumenBloques(doc,d,y);
+    if(d.musculos&&d.musculos.length)y=musculosResumen(doc,d,y);
     var num=0;
 
     function medir(f){
