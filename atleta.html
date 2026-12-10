@@ -709,6 +709,9 @@ var SESIONES=[];
 var DISC={swim:{e:'',n:'Natación',metric:'Pace (min/100m)',col:'var(--blue)'},bike:{e:'',n:'Bici',metric:'Velocidad (km/h)',col:'var(--orange)'},run:{e:'',n:'Carrera',metric:'Pace (min/km)',col:'var(--red)'}};
 
 // ── DATOS DE SESIONES ASIGNADAS POR EL ENTRENADOR ──
+// «5 c/lado» (cada lado) → «5 por lado»: los atletas no entienden la «c»
+function txtLado(v){return String(v==null?'':v).replace(/\s*c\s*\/\s*lado/gi,' por lado');}
+function normLadoSesiones(arr){(arr||[]).forEach(function(s){(s&&s.ejercicios||[]).forEach(function(ex){if(!ex)return;if(ex.reps)ex.reps=txtLado(ex.reps);(ex.params||[]).forEach(function(p){if(p&&p.id==='reps'&&p.val)p.val=txtLado(p.val);});});});return arr;}
 var FUERZA_SESIONES=[];   // Sesiones (fuerza) del atleta
 var RES_SESIONES=[];      // Resistencia (tipo:'sesion') del atleta
 var EVENTOS=[];          // Eventos que el propio atleta apunta (partidos, clases, viajes...)
@@ -927,7 +930,7 @@ function semCacheGuardar(){
 function semCacheCargar(){
   try{
     var c=JSON.parse(localStorage.getItem(semCacheKey())||'null');if(!c||!c.t)return 0;
-    FUERZA_SESIONES=c.F||[];RES_SESIONES=c.R||[];REGISTROS=c.G||[];EJERCICIOS_DB=c.E||{};WELLNESS=c.W||[];PLAN_EXTERNO=c.P||[];EVENTOS=c.V||[];
+    FUERZA_SESIONES=normLadoSesiones(c.F||[]);RES_SESIONES=c.R||[];REGISTROS=c.G||[];EJERCICIOS_DB=c.E||{};WELLNESS=c.W||[];PLAN_EXTERNO=c.P||[];EVENTOS=c.V||[];
     if(c.D)EV_DEPORTE=c.D;if(c.B&&c.B.length)BLOQUES=canonColores(c.B);if(c.A&&c.A.length)ACT_TIPOS=c.A;CONFIG_ALL=c.C||{};try{window.cargarPartidosDeConfig(CONFIG_ALL);}catch(e){}
     return c.t;
   }catch(e){return 0;}
@@ -962,7 +965,7 @@ async function loadAsignadas(){
   // fase 1: lo imprescindible para ver la semana
   try{
     var r1=await Promise.all([pS,pEj,pR]);
-    if(r1[0]&&r1[0].ok) FUERZA_SESIONES=(r1[0].sesiones||[]).filter(function(s){return mismoAtleta(s.atleta,ATLETA);});else fallos++;
+    if(r1[0]&&r1[0].ok) FUERZA_SESIONES=normLadoSesiones((r1[0].sesiones||[]).filter(function(s){return mismoAtleta(s.atleta,ATLETA);}));else fallos++;
     if(r1[1]&&r1[1].ok) EJERCICIOS_DB=r1[1].ejercicios||{};
     if(r1[2]&&r1[2].ok) RES_SESIONES=(r1[2].items||[]).filter(function(r){return r.tipo==='sesion'&&mismoAtleta(r.atleta,ATLETA);});
     semRefrescarVistas();
@@ -1476,7 +1479,7 @@ function renderDetalleFuerza(s,activo){
       } else {
         var esUnilateral2=String(db.unilateral||'').toLowerCase().indexOf('s')===0;
         html+='<div class="ex-card">'+img+'<div style="flex:1;min-width:0"><div class="ex-name">'+exNombreHtml(ex,db,globalIdx)+'</div><div class="ex-meta">'
-          +(esCardioEx(ex)?escHtmlE(pautaCardio(ex)):((ex.sets||'—')+'×'+(ex.reps||'—')+(esUnilateral2?'/lado':'')+(ex.load&&ex.load!=='—'?' · '+ex.load:'')+escHtmlE(cargaTxt(ex,s.fecha))+' · Descanso '+(ex.rest||'—')))
+          +(esCardioEx(ex)?escHtmlE(pautaCardio(ex)):((ex.sets||'—')+'×'+(ex.reps||'—')+(esUnilateral2&&!/lado/i.test(ex.reps||'')?'/lado':'')+(ex.load&&ex.load!=='—'?' · '+ex.load:'')+escHtmlE(cargaTxt(ex,s.fecha))+' · Descanso '+(ex.rest||'—')))
         +'</div>'+exExplicacionHtml(ex,db)+(esCardioEx(ex)?'':cargaAvisoPrimera(ex,s.fecha))+'</div></div>';
       }
     });
