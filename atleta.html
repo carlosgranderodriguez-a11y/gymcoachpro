@@ -898,7 +898,7 @@ document.addEventListener('DOMContentLoaded',pintarTema);
 function ceMenu(ev){ev.stopPropagation();var m=document.getElementById('ce-menu');m.classList.toggle('open');var n=document.getElementById('ce-menu-nombre');if(n)n.textContent=ATLETA||'—';}
 function ceMenuCerrar(){var m=document.getElementById('ce-menu');if(m)m.classList.remove('open');}
 document.addEventListener('click',function(e){var m=document.getElementById('ce-menu');if(m&&m.classList.contains('open')&&!m.contains(e.target))ceMenuCerrar();});
-function logout(){try{localStorage.removeItem('gc_atleta');localStorage.removeItem('gc_atoken');}catch(e){}ATOKEN='';ATLETA=null;LOGIN_SECRET='';document.getElementById('app').style.display='none';document.getElementById('login').style.display='flex';document.getElementById('pin').value='';}
+function logout(){try{localStorage.removeItem('gc_atleta');localStorage.removeItem('gc_atoken');}catch(e){}ATOKEN='';ATLETA=null;LOGIN_SECRET='';window.PARTIDOS={};CONFIG_ALL={};document.getElementById('app').style.display='none';document.getElementById('login').style.display='flex';document.getElementById('pin').value='';}
 function enterApp(){
   document.getElementById('login').style.display='none';
   document.getElementById('app').style.display='block';
@@ -920,7 +920,7 @@ function semEstado(txt,tipo){
 function semCacheKey(){return 'gc_semana_v1_'+String(ATLETA||'').trim().toLowerCase();}
 function semCacheGuardar(){
   try{
-    var cfg={};Object.keys(CONFIG_ALL||{}).forEach(function(k){if(k==='bloques_ejercicio'||k==='tipos_actividad'||k==='relojes_activos'||(k.indexOf('rm::')===0&&mismoAtleta(k.slice(4),ATLETA))||(k.indexOf('carrera::')===0&&mismoAtleta(k.slice(9),ATLETA)))cfg[k]=CONFIG_ALL[k];});
+    var cfg={};Object.keys(CONFIG_ALL||{}).forEach(function(k){if(k==='bloques_ejercicio'||k==='tipos_actividad'||k==='relojes_activos'||(k.indexOf('rm::')===0&&mismoAtleta(k.slice(4),ATLETA))||(k.indexOf('partidos::')===0&&mismoAtleta(k.slice(10),ATLETA))||(k.indexOf('carrera::')===0&&mismoAtleta(k.slice(9),ATLETA)))cfg[k]=CONFIG_ALL[k];});
     localStorage.setItem(semCacheKey(),JSON.stringify({t:Date.now(),F:FUERZA_SESIONES,R:RES_SESIONES,G:REGISTROS,E:EJERCICIOS_DB,W:WELLNESS,P:PLAN_EXTERNO,V:EVENTOS,D:EV_DEPORTE,B:BLOQUES,A:ACT_TIPOS,C:cfg}));
   }catch(e){}
 }
@@ -928,7 +928,7 @@ function semCacheCargar(){
   try{
     var c=JSON.parse(localStorage.getItem(semCacheKey())||'null');if(!c||!c.t)return 0;
     FUERZA_SESIONES=c.F||[];RES_SESIONES=c.R||[];REGISTROS=c.G||[];EJERCICIOS_DB=c.E||{};WELLNESS=c.W||[];PLAN_EXTERNO=c.P||[];EVENTOS=c.V||[];
-    if(c.D)EV_DEPORTE=c.D;if(c.B&&c.B.length)BLOQUES=canonColores(c.B);if(c.A&&c.A.length)ACT_TIPOS=c.A;CONFIG_ALL=c.C||{};
+    if(c.D)EV_DEPORTE=c.D;if(c.B&&c.B.length)BLOQUES=canonColores(c.B);if(c.A&&c.A.length)ACT_TIPOS=c.A;CONFIG_ALL=c.C||{};try{window.cargarPartidosDeConfig(CONFIG_ALL);}catch(e){}
     return c.t;
   }catch(e){return 0;}
 }
@@ -942,6 +942,7 @@ function semAplicarConfig(rC){
   }
   if(rC.config.tipos_actividad&&rC.config.tipos_actividad.length) ACT_TIPOS=rC.config.tipos_actividad;
   CONFIG_ALL=rC.config||{};
+  try{window.cargarPartidosDeConfig(CONFIG_ALL);}catch(e){}
 }
 function semRefrescarVistas(){
   renderSemana();

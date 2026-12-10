@@ -7036,6 +7036,7 @@ function parSlug(n){return cxNorm(n).split(' ').filter(Boolean).join('-');}
 function parAplicarSubidos(){
   var sub=(DB.config&&DB.config.partidos_subidos)||{};
   window.PARTIDOS=window.PARTIDOS||{};
+  try{window.cargarPartidosDeConfig(DB.config);}catch(e){}
   Object.keys(window.PARTIDOS).forEach(function(k){var d=window.PARTIDOS[k];if(d&&d.partidos)d.partidos=d.partidos.filter(function(p){return !p._subido;});});
   Object.keys(sub).forEach(function(nombre){
     var lista=sub[nombre]||[];if(!lista.length)return;
