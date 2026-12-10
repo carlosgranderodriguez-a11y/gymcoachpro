@@ -48,7 +48,7 @@
       if(p.length||se)out.push({t:(se&&se!=='1'?se+' × ':'')+(p.join(' · ')||'–'),main:true});
       if(ri)out.push({t:ri+' /km'});
     }else{
-      if(re)re=String(re).replace(/\s*c\s*\/\s*lado/gi,' por lado');if(re&&f.unilateral&&!/lado/i.test(re))re+='/lado';
+      if(re)re=String(re).replace(/\s*c\s*\/\s*lado/gi,'/lado');if(re&&f.unilateral&&!/lado/i.test(re))re+='/lado';
       if(se||re)out.push({t:(se||'–')+' × '+(re||(du?conUnidad(du,'s'):'–')),main:true});
       else if(du)out.push({t:conUnidad(du,'s'),main:true});
       if(re&&du)out.push({t:conUnidad(du,'s')});

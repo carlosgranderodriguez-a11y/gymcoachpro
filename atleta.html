@@ -709,8 +709,8 @@ var SESIONES=[];
 var DISC={swim:{e:'',n:'Natación',metric:'Pace (min/100m)',col:'var(--blue)'},bike:{e:'',n:'Bici',metric:'Velocidad (km/h)',col:'var(--orange)'},run:{e:'',n:'Carrera',metric:'Pace (min/km)',col:'var(--red)'}};
 
 // ── DATOS DE SESIONES ASIGNADAS POR EL ENTRENADOR ──
-// «5 c/lado» (cada lado) → «5 por lado»: los atletas no entienden la «c»
-function txtLado(v){return String(v==null?'':v).replace(/\s*c\s*\/\s*lado/gi,' por lado');}
+// «5 c/lado» (cada lado) → «5/lado»: los atletas no entienden la «c»
+function txtLado(v){return String(v==null?'':v).replace(/\s*c\s*\/\s*lado/gi,'/lado');}
 function normLadoSesiones(arr){(arr||[]).forEach(function(s){(s&&s.ejercicios||[]).forEach(function(ex){if(!ex)return;if(ex.reps)ex.reps=txtLado(ex.reps);(ex.params||[]).forEach(function(p){if(p&&p.id==='reps'&&p.val)p.val=txtLado(p.val);});});});return arr;}
 var FUERZA_SESIONES=[];   // Sesiones (fuerza) del atleta
 var RES_SESIONES=[];      // Resistencia (tipo:'sesion') del atleta
