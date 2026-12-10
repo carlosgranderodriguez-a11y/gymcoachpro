@@ -1403,7 +1403,7 @@ function aplicarCodigoAcceso(){
     <div class="modal-title" id="atleta-modal-title">Nuevo atleta</div>
     <div class="form-group"><label>Nombre completo</label><input type="text" id="at-nombre"></div>
     <div class="form-group"><label>Email</label><input type="email" id="at-email" placeholder="atleta@email.com"></div>
-    <div class="form-group"><label>PIN (4 dígitos)</label><input type="text" id="at-pin" maxlength="4" inputmode="numeric"></div>
+    <div class="form-group"><label>PIN (4 a 6 cifras)</label><input type="text" id="at-pin" maxlength="6" inputmode="numeric" placeholder="Vacío = se genera uno"></div>
     <div style="display:flex;gap:12px;">
       <div class="form-group" style="flex:1;"><label>Deporte</label>
         <select id="at-deporte">
@@ -4430,7 +4430,7 @@ function openAtleta(){
   document.getElementById('atleta-modal-title').textContent='Nuevo atleta';
   document.getElementById('btn-del-atleta').style.display='none';
   ['at-nombre','at-email','at-pin','at-notas'].forEach(function(f){document.getElementById(f).value='';});
-  var _pl0=document.getElementById('at-pin').parentNode.querySelector('label');if(_pl0)_pl0.textContent='PIN (4 dígitos)';
+  var _pl0=document.getElementById('at-pin').parentNode.querySelector('label');if(_pl0)_pl0.textContent='PIN (vacío = se genera uno seguro de 6 cifras)';
   document.getElementById('at-deporte').value='futbol';
   document.getElementById('at-estado').value='disponible';
   document.getElementById('at-activo').checked=true;
@@ -4445,7 +4445,7 @@ function openEditAtleta(nombre){
   document.getElementById('at-nombre').value=nombre;
   document.getElementById('at-email').value=f?(f.email||''):'';
   document.getElementById('at-pin').value=f?(f.pin||''):'';
-  var _pl=document.getElementById('at-pin').parentNode.querySelector('label');if(_pl)_pl.textContent=(f&&f.tieneClave)?'PIN · el atleta ya tiene contraseña propia (si cambias el PIN, se restablece)':'PIN (4 dígitos)';
+  var _pl=document.getElementById('at-pin').parentNode.querySelector('label');if(_pl)_pl.textContent=(f&&f.tieneClave)?'PIN · el atleta ya tiene contraseña propia (si cambias el PIN, se restablece)':'PIN (4 a 6 cifras; 1234 y parecidos se cambian por uno seguro)';
   document.getElementById('at-notas').value=f?(f.notas||''):'';
   document.getElementById('at-deporte').value=f&&f.deporte?f.deporte:'futbol';
   document.getElementById('at-estado').value=f&&f.estado?f.estado:'disponible';
@@ -4456,7 +4456,7 @@ function openEditAtleta(nombre){
 async function saveAtleta(){
   var n=document.getElementById('at-nombre').value.trim(),em=document.getElementById('at-email').value.trim(),p=document.getElementById('at-pin').value.trim(),nt=document.getElementById('at-notas').value.trim(),activo=document.getElementById('at-activo').checked;
   var dep=document.getElementById('at-deporte').value,est=document.getElementById('at-estado').value;
-  if(!n||!em||p.length!==4){toast('Nombre, email y PIN de 4 dígitos requeridos','err');return;}
+  if(!n||!em||(p&&!/^\d{4,6}$/.test(p))){toast('Nombre y email requeridos; el PIN, de 4 a 6 cifras (o vacío)','err');return;}
   var r;
   if(editingAtletaOriginal){
     r=await apiPost({action:'updateAtleta',nombreOriginal:editingAtletaOriginal,nombre:n,email:em,pin:p,notas:nt,activo:activo,deporte:dep,estado:est});
@@ -4471,6 +4471,7 @@ async function saveAtleta(){
     }
     await refreshAtletas();
     closeModal('atleta');
+    if(r.pin&&r.pin!==p)alert('PIN de '+n+': '+r.pin+'\n\nEnvíaselo. La primera vez que entre tendrá que crear su propia contraseña.');
     toast(editingAtletaOriginal?'Atleta actualizado':'Atleta añadido');
   } else toast('Error: '+r.error,'err');
 }

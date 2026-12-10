@@ -808,11 +808,11 @@ function sesionCaducada(r){
 async function api(p){
   if(ATOKEN&&ATOKEN!=='-'&&p.action!=='loginAtleta')p=Object.assign({},p,{idToken:ATOKEN});
   var qs=Object.keys(p).map(function(k){return k+'='+encodeURIComponent(p[k]);}).join('&');
-  var r=await(await fetch(API+'?'+qs)).json();sesionCaducada(r);return r;
+  var r=await(await fetch(API+'?'+qs)).json();sesionCaducada(r);if(r&&r.code==='CLAVE')exigirClave();return r;
 }
 async function apiPost(b){
   if(ATOKEN&&ATOKEN!=='-')b=Object.assign({},b,{idToken:ATOKEN});
-  var r=await(await fetch(API,{method:'POST',body:JSON.stringify(b)})).json();sesionCaducada(r);return r;
+  var r=await(await fetch(API,{method:'POST',body:JSON.stringify(b)})).json();sesionCaducada(r);if(r&&r.code==='CLAVE'&&b.action!=='cambiarClaveAtleta')exigirClave();return r;
 }
 
 function toast(m,t){var el=document.getElementById('toast');el.textContent=m;el.className='toast show '+(t||'');clearTimeout(el._t);el._t=setTimeout(function(){el.className='toast';},Math.max(2600,String(m).length*65));}
@@ -830,14 +830,15 @@ async function doLogin(){
     if(r&&r.ok&&r.nombre){
       ATLETA=r.nombre;LOGIN_SECRET=pin;guardarToken(r.token);
       try{localStorage.setItem('gc_atleta',ATLETA);localStorage.setItem('gc_aemail',email);}catch(e){}
-      enterApp();
-      if(r.sinClave)setTimeout(function(){abrirCambiarPin(true);},700);
+      // Con el PIN del entrenador, lo primero es crear su contraseña (obligatorio)
+      if(r.sinClave)exigirClave();else enterApp();
     }else{err.textContent=(r&&r.error)||'Email o contraseña incorrectos';}
   }catch(e){err.textContent='Sin conexión. Reintenta.';}
   btn.disabled=false;btn.textContent='Entrar';
 }
 var LOGIN_SECRET=''; // PIN o contraseña con la que ha entrado en esta sesión (solo en memoria)
 function abrirCambiarPin(primera){
+  var pm=document.getElementById('pin-modal');if(pm.parentNode!==document.body)document.body.appendChild(pm); // visible también antes de entrar en la app
   ['pin-actual','pin-nuevo','pin-nuevo2'].forEach(function(id){document.getElementById(id).value='';});
   document.getElementById('pin-err').textContent='';
   var pre=primera===true&&LOGIN_SECRET;
@@ -847,7 +848,20 @@ function abrirCambiarPin(primera){
   document.getElementById('pin-cancel').textContent=pre?'Ahora no':'Cancelar';
   document.getElementById('pin-modal').style.display='flex';
 }
-function cerrarCambiarPin(){document.getElementById('pin-modal').style.display='none';}
+function cerrarCambiarPin(){
+  if(CLAVE_OBLIG){CLAVE_OBLIG=false;document.getElementById('pin-modal').style.display='none';logout();return;}
+  document.getElementById('pin-modal').style.display='none';
+}
+// Contraseña propia obligatoria: mientras entre con el PIN que le dio el entrenador, no puede usar la app
+var CLAVE_OBLIG=false;
+function exigirClave(){
+  if(CLAVE_OBLIG&&document.getElementById('pin-modal').style.display==='flex')return;
+  CLAVE_OBLIG=true;abrirCambiarPin(true);
+  document.getElementById('pin-tit').textContent='Crea tu contraseña';
+  document.getElementById('pin-sub').textContent='Por seguridad, antes de seguir crea tu propia contraseña (mínimo 6 caracteres). Desde ahora entrarás con ella y el PIN dejará de funcionar.';
+  var a=document.getElementById('pin-actual');a.placeholder='PIN que te dio tu entrenador';
+  document.getElementById('pin-cancel').textContent='Salir';
+}
 async function guardarNuevoPin(){
   var visible=document.getElementById('pin-actual').style.display!=='none';
   var a=visible?document.getElementById('pin-actual').value:LOGIN_SECRET;
@@ -861,7 +875,7 @@ async function guardarNuevoPin(){
   var btn=document.getElementById('pin-save');btn.disabled=true;btn.textContent='…';
   try{
     var r=await apiPost({action:'cambiarClaveAtleta',nombre:ATLETA,actual:a,nueva:n});
-    if(r&&r.ok){LOGIN_SECRET=n;guardarToken(r.token);cerrarCambiarPin();toast('Contraseña guardada','ok');}
+    if(r&&r.ok){LOGIN_SECRET=n;guardarToken(r.token);var eraOblig=CLAVE_OBLIG;CLAVE_OBLIG=false;cerrarCambiarPin();toast('Contraseña guardada','ok');if(eraOblig){if(document.getElementById('app').style.display==='none'||!document.getElementById('app').style.display)enterApp();else setTimeout(function(){location.reload();},600);}}
     else{err.textContent=(r&&r.error)||'No se pudo guardar la contraseña';}
   }catch(e){err.textContent='Sin conexión. Reintenta.';}
   btn.disabled=false;btn.textContent='Guardar';
@@ -2692,7 +2706,7 @@ async function delSession(id){
 // Alarga la sesión cada vez que se abre la app: solo caduca tras 60 días sin abrirla
 async function renovarSesion(){
   if(!navigator.onLine||!ATOKEN||ATOKEN==='-')return;
-  try{var r=await api({action:'renovarSesionAtleta'});if(r&&r.ok&&r.token)guardarToken(r.token);}catch(e){}
+  try{var r=await api({action:'renovarSesionAtleta'});if(r&&r.ok&&r.token)guardarToken(r.token);if(r&&r.ok&&r.sinClave)exigirClave();}catch(e){}
 }
 window.addEventListener('load',function(){
   var saved=null;try{saved=localStorage.getItem('gc_atleta');}catch(e){}
