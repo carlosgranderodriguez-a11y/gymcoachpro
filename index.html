@@ -6171,7 +6171,7 @@ function psComentariosDia(wi,dk){
 }
 // Círculo con el % de cada grupo muscular de la sesión del día (los 4 que más + Otros)
 function psGruposHtml(ses){
-  var filas=[];Object.keys(ses.bloques||{}).forEach(function(b){(ses.bloques[b]||[]).forEach(function(ex){filas.push({ex:ex});});});
+  var filas=[];Object.keys(ses.bloques||{}).forEach(function(b){(ses.bloques[b]||[]).forEach(function(ex){filas.push({ex:ex,bloque:b});});});
   try{return gmTarjetaHtml(pctGruposMusculares(filas,4),{size:58,compacta:true,vacio:''});}catch(e){return '';}
 }
 // PDF del entreno de un día del plan (misma vista previa y ajustes que el PDF de los programas)
@@ -9317,11 +9317,31 @@ function muscleHeatColor(t){
 }
 
 // ── % DE LA SESIÓN POR GRUPO MUSCULAR (círculo «qué domina») ──
-// Series por grupo muscular marcado en la ficha del ejercicio. En la Biblioteca solo se marcan los
-// grupos principales, así que todos pesan igual. La movilidad no cuenta como trabajo muscular.
+// Cada ejercicio aporta sus series × el factor de su bloque (mismo criterio que la carga:
+// activación 0,5, desplazamientos 0,7, fuerza/potencia/pliometría 1, movilidad 0).
+// Esas series se REPARTEN entre sus grupos: el principal cuenta el doble que cada secundario.
+// El principal lo marca el patrón (RD → cuádriceps, CD → glúteo/isquios, tracción → dorsal,
+// empuje → pectoral/deltoides…); si el patrón no lo deja claro, el primero de la ficha.
+// Las etiquetas de core se agrupan en «Core».
 // Si hay registro se usan las series hechas; si no, las planificadas (mínimo 1 por ejercicio).
 // Colores: escala de un solo tono (el más oscuro es el que domina), para no chocar con los colores de bloque.
 var GM_COLORES=['#14171F','#34465F','#56718F','#7F98B5','#AABCD2','#CBD6E3'],GM_OTROS='#E3E6EB';
+var GM_CORE=['oblicuos','core anti-rotacion','core anti-extension','core anti-flexion lateral','recto abdominal','transverso','transverso abdominal','cuadrado lumbar','abdominales','core'];
+var GM_PRINCIPAL={RD:['Cuádriceps'],CD:['Glúteos','Isquiotibiales'],EH:['Pectoral'],EV:['Deltoides'],TH:['Dorsal','Romboides'],TV:['Dorsal'],CAR:['Core anti-rotación','Oblicuos'],CAE:['Core anti-extensión','Recto abdominal','Oblicuos']};
+function gmNormGrupo(g){
+  var k=String(g).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  return GM_CORE.indexOf(k)>=0?'Core':String(g).trim();
+}
+function gmFactorBloque(b){
+  if(!b)return 1;b=String(b).split('::')[0];
+  if(window.CARGA&&CARGA.FACTOR_BLOQUE&&CARGA.FACTOR_BLOQUE.hasOwnProperty(b))return CARGA.FACTOR_BLOQUE[b];
+  var def=(typeof getBloques==='function'?getBloques():[]).find(function(x){return x.id===b;});
+  var n=String((def&&def.name)||'').toLowerCase();
+  if(/movilidad|calma|estiramiento/.test(n))return 0;
+  if(/activaci/.test(n))return 0.5;
+  if(/desplazamiento/.test(n))return 0.7;
+  return 1;
+}
 function gmSeriesEx(ex,reg){
   if(reg&&reg.sets&&reg.sets.length){
     return reg.sets.filter(function(s){return s&&Object.keys(s).some(function(k){return String(s[k]==null?'':s[k]).trim()!=='';});}).length;
@@ -9336,8 +9356,12 @@ function pctGruposMusculares(filas,max){
     var db=DB.ejercicios[ex.id];if(!db||esEjercicioMovilidad(db))return;
     var gs=db.grupos_musculares||[];if(typeof gs==='string')gs=gs.split(',');
     gs=gs.map(function(g){return String(g).trim();}).filter(Boolean);if(!gs.length)return;
-    var n=gmSeriesEx(ex,f&&f.reg);if(!n)return;
-    gs.forEach(function(g){if(!(g in acc)){acc[g]=0;orden.push(g);}acc[g]+=n;tot+=n;});
+    var fac=gmFactorBloque((f&&f.bloque)||ex.bloque);if(!fac)return;
+    var n=gmSeriesEx(ex,f&&f.reg)*fac;if(!n)return;
+    var pref=GM_PRINCIPAL[db.patron]||[],pi=gs.findIndex(function(g){return pref.indexOf(g)>=0;});if(pi<0)pi=0;
+    var partes={},po=[],sum=0;
+    gs.forEach(function(g,i){var k=gmNormGrupo(g),w=i===pi?2:1;if(!(k in partes)){partes[k]=0;po.push(k);}partes[k]+=w;sum+=w;});
+    po.forEach(function(g){var v=n*partes[g]/sum;if(!(g in acc)){acc[g]=0;orden.push(g);}acc[g]+=v;tot+=v;});
   });
   if(!tot)return [];
   var l=orden.map(function(g){return {nombre:g,val:acc[g]};}).sort(function(a,b){return b.val-a.val;});
