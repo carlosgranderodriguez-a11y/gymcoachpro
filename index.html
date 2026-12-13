@@ -6761,9 +6761,56 @@ function psAddParam(wi,dk,bid,ei,pid){
   document.getElementById('param-picker').style.display='none';
   markDirtyPrograma();renderProgramaBoard();
 }
+// ── Plan con varios atletas: al guardar cambios, ¿para todos o solo para uno? ──
+function pePreguntarA(atletas){
+  return new Promise(function(resolve){
+    var o=document.createElement('div');
+    o.style.cssText='position:fixed;inset:0;background:rgba(20,23,31,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
+    o.innerHTML='<div style="background:#fff;border-radius:14px;max-width:420px;width:100%;padding:20px 20px 16px;box-shadow:0 20px 60px rgba(0,0,0,.25)">'
+      +'<div style="font-weight:800;font-size:16px;margin-bottom:6px">¿A quién aplicas los cambios?</div>'
+      +'<div style="font-size:13px;color:var(--text-muted);margin-bottom:14px">Este plan lo tienen '+atletas.map(function(a){return '<b>'+escapeHtml(a)+'</b>';}).join(', ')+'. Si eliges solo a uno, se le crea su propio plan con estos cambios y los demás siguen con el plan como estaba.</div>'
+      +'<div style="display:flex;flex-direction:column;gap:8px">'
+      +'<button class="btn btn-primary" data-v="__todos">A todos</button>'
+      +atletas.map(function(a,i){return '<button class="btn btn-secondary" data-v="'+i+'">Solo a '+escapeHtml(a)+'</button>';}).join('')
+      +'<button class="btn btn-secondary btn-xs" style="margin-top:4px" data-v="__cancel">Cancelar</button></div></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){var b=e.target.closest('button[data-v]');if(!b&&e.target!==o)return;var v=b?b.dataset.v:'__cancel';o.remove();resolve(v==='__todos'?'todos':v==='__cancel'?null:atletas[+v]);});
+  });
+}
+// Separa a un atleta: plan propio «<Plan> · <Atleta>» con los cambios, y sus sesiones pasan a ese plan.
+// El plan original queda como estaba (guardado) para el resto.
+async function peSepararAtleta(atleta,name){
+  var orig=(DB.programas||[]).find(function(p){return p.id===currentPrograma.id;});
+  var viejo=orig?orig.name:name,nuevoNombre=name+' · '+atleta;
+  if((DB.programas||[]).some(function(p){return peNormNombre(p.name)===peNormNombre(nuevoNombre);}))nuevoNombre=nuevoNombre+' ('+fechaLocalISO().slice(5).split('-').reverse().join('/')+')';
+  var nuevo=JSON.parse(JSON.stringify(currentPrograma));nuevo.id='prog_'+Date.now();nuevo.name=nuevoNombre;
+  var pre=peNormNombre(viejo)+' · s',mias=(DB.sesiones||[]).filter(function(x){return cxMismo(x.atleta,atleta)&&peNormNombre(x.nombre).indexOf(pre)===0;});
+  toast('Separando a '+atleta.split(' ')[0]+'… pasando '+mias.length+' sesiones a su plan');
+  var fallos=0;
+  for(var i=0;i<mias.length;i++){var x=mias[i],nn=nuevoNombre+String(x.nombre).trim().slice(String(viejo).trim().length);
+    try{var u=await apiPost({action:'updateSesion',id:x.id,atleta:x.atleta,fecha:x.fecha,nombre:nn,ejercicios:x.ejercicios});if(u&&u.ok)x.nombre=nn;else fallos++;}catch(e){fallos++;}}
+  var r=await apiPost({action:'saveProgram',program:nuevo});
+  if(!r||!r.ok){toast('No se pudo crear el plan de '+atleta.split(' ')[0]+': '+((r&&r.error)||'error'),'err');return;}
+  DB.programas.push(JSON.parse(JSON.stringify(nuevo)));localStorage.setItem('gc_programas',JSON.stringify(DB.programas));
+  if(orig)currentPrograma=JSON.parse(JSON.stringify(orig));
+  await recargarSesionesTrasPlan();
+  var ni=DB.programas.findIndex(function(p){return p.id===nuevo.id;});isDirtyPrograma=false;
+  if(ni>=0)selectPrograma(ni);else renderProgramaList();
+  toast('Cambios aplicados solo a '+atleta.split(' ')[0]+' · nuevo plan «'+nuevoNombre+'»'+(fallos?' · '+fallos+' sesiones no se pudieron pasar':''),fallos?'err':undefined);
+}
 async function savePrograma(){
   var name=document.getElementById('pe-name').value.trim();
   if(!name){toast('Ponle nombre','err');return;}
+  // Si el plan lo tienen varios atletas y han cambiado las semanas, preguntar a quién se aplica
+  var _guard=(DB.programas||[]).find(function(p){return p.id===currentPrograma.id;});
+  if(_guard&&JSON.stringify(_guard.weeks||[])!==JSON.stringify(currentPrograma.weeks||[])){
+    var _atl=peAsignadosLocal(_guard).map(function(a){return a.nombre;});
+    if(_atl.length>1){
+      var _quien=await pePreguntarA(_atl);
+      if(!_quien)return;
+      if(_quien!=='todos'){await peSepararAtleta(_quien,name);return;}
+    }
+  }
   currentPrograma.name=name;
   var idx=DB.programas.findIndex(function(p){return p.id===currentPrograma.id;});
   if(idx>=0)DB.programas[idx]=JSON.parse(JSON.stringify(currentPrograma));else DB.programas.push(JSON.parse(JSON.stringify(currentPrograma)));
