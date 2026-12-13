@@ -2357,18 +2357,18 @@ async function syncGarminAhora(){
 function cargaEx(ex,fecha){try{return window.CARGA?CARGA.calc(ex,{config:CONFIG_ALL,nombre:ATLETA,fecha:fecha,registros:REGISTROS}):null;}catch(e){return null;}}
 function cargaTxt(ex,fecha){
   var c=cargaEx(ex,fecha);if(!c)return '';var rir=gpv(ex,'rir');
-  var kgs=c.rm?CARGA.juntar(c.series.map(function(x){return x.kg;})):'';
-  var dif=c.origen==='pct'?' · dificultad '+CARGA.juntar(c.series.map(function(x){return x.pct;}))+'%':' · RIR '+rir;
-  return (kgs&&!(ex.load&&ex.load!=='—')?' · '+(c.rm.estimado?'≈':'')+kgs+' kg':'')+dif;
+  // gama de peso: ±2,5 % alrededor de la dificultad sobre su máximo a esas reps
+  var gam=c.rm?CARGA.juntar(c.series.map(function(x){return x.kgMin==null?null:(String(x.kgMin)+'–'+String(x.kgMax)).replace(/\./g,',');})):'';
+  var rirs=CARGA.juntar(c.series.map(function(x){return x.rir;})),difs=CARGA.juntar(c.series.map(function(x){return x.dif;}));
+  return (gam&&!(ex.load&&ex.load!=='—')?' · entre '+(c.rm.estimado?'≈':'')+gam+' kg':'')+(difs?' · dificultad '+difs+'%':'')+(rirs?' · RIR '+rirs:'');
 }
 // Primera vez con un ejercicio que lleva % de dificultad: no hay máximo ni series registradas
 function cargaAvisoPrimera(ex,fecha){
   var c=cargaEx(ex,fecha);if(!c||c.rm||(ex.load&&ex.load!=='—'))return '';
-  var pcs=CARGA.juntar(c.series.map(function(x){return x.pct;}));
+  var pcs=CARGA.juntar(c.series.map(function(x){return x.dif;})),rirs=CARGA.juntar(c.series.map(function(x){return x.rir;})),reps=CARGA.juntar(c.series.map(function(x){return x.reps;}));
   if(!pcs)return '';
   return '<div style="margin:8px 0 2px;padding:9px 11px;border-radius:10px;background:#fff7e6;border:1px solid #f5d79a;color:#6b4500;font-size:12.5px;line-height:1.45">'
-    +'<b>Primera vez con este ejercicio.</b> Todavía no tenemos tus kilos, así que elige tú la carga: busca un peso que te suponga una dificultad del <b>'+escHtmlE(pcs)+'%</b>'
-    +(c.origen==='rir'?' (dejando unas '+escHtmlE(gpv(ex,'rir'))+' repeticiones en reserva)':'')
+    +'<b>Primera vez con este ejercicio.</b> Todavía no tenemos tus kilos, así que elige tú la carga: busca un peso con el que hagas las <b>'+escHtmlE(reps)+' reps</b> dejando <b>'+escHtmlE(rirs)+'</b> en reserva (dificultad del '+escHtmlE(pcs)+'% de tu máximo a esas reps)'
     +'. Apunta los kg que uses y la próxima vez te los calcularemos.</div>';
 }
 function gpv(ex,id){var p=((ex&&ex.params)||[]).find(function(q){return q.id===id;});return p?String(p.val==null?'':p.val):'';}

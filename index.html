@@ -5680,7 +5680,8 @@ function stbSet(k,pid,i,v){
   var arr=[];for(var j=0;j<n;j++)arr.push(valSerie(p.val,j));arr[i]=v;
   p.val=stbJoin(arr);
   if(pid==='tiempo'||pid==='distancia')cardioRitmo(ex,k);
-  if(pid==='reps'||pid==='rir'||pid==='kg'||pid==='pct_rm'||pid==='pct_dif'||/dificultad/i.test(pid)){cargaPctAuto(ex,k);cargaRefresca(k);}
+  if(pid==='reps'||pid==='rir'||pid==='pct_rm'||pid==='pct_dif'||/dificultad/i.test(pid)){cargaPctAuto(ex,k,pid==='rir'?'rir':'dif');}
+  if(pid==='reps'||pid==='rir'||pid==='kg'||pid==='pct_rm'||pid==='pct_dif'||/dificultad/i.test(pid))cargaRefresca(k);
   c.dirty();
 }
 
@@ -5694,14 +5695,21 @@ function cargaUnificaPct(ex){
   var dif=cargaColDif(ex),pr=(ex.params||[]).find(function(q){return q.id==='pct_rm';});
   if(dif&&pr){if(!String(dif.val==null?'':dif.val).trim())dif.val=pr.val;ex.params=ex.params.filter(function(q){return q!==pr;});}
 }
-function cargaPctAuto(ex,k){
-  cargaUnificaPct(ex);
-  var rir=getParamVal(ex,'rir');if(String(rir||'').trim()===''||!window.CARGA)return;
-  var n=stbN(ex),reps=getParamVal(ex,'reps')||ex.reps||'',arr=[],alguno=false;
-  for(var i=0;i<n;i++){var pc=CARGA.pct(valSerie(reps,i),valSerie(rir,i));arr.push(pc==null?'':String(pc));if(pc!=null)alguno=true;}
+// Dificultad (% del máximo a esas reps) ⇄ RIR: RIR = reps × (100 − dificultad) / 100 (90 % a 10 reps → RIR 1).
+// modo 'dif': se cambió la dificultad o las reps → se recalcula el RIR · 'rir': se cambió el RIR → se recalcula la dificultad
+// sin modo (al pintar): solo se rellena el que falte
+function cargaPctAuto(ex,k,modo){
+  cargaUnificaPct(ex);if(!window.CARGA||!CARGA.rirDe)return;
+  var difP=cargaColDif(ex)||(ex.params||[]).find(function(q){return q.id==='pct_rm';}),rirP=(ex.params||[]).find(function(q){return q.id==='rir';});
+  var hayDif=!!(difP&&String(difP.val==null?'':difP.val).trim()),hayRir=!!(rirP&&String(rirP.val==null?'':rirP.val).trim());
+  if(!hayDif&&!hayRir)return;
+  var n=stbN(ex),reps=getParamVal(ex,'reps')||ex.reps||'',arr=[],alguno=false,dest;
+  var deDif=hayDif&&(modo==='dif'||(!modo&&!hayRir)||(modo!=='rir'&&!hayRir));
+  if(modo==='rir'&&hayRir)deDif=false;else if(modo==='dif'&&hayDif)deDif=true;else if(!modo){if(hayDif&&hayRir)return;deDif=hayDif;}
+  for(var i=0;i<n;i++){var v=deDif?CARGA.rirDe(valSerie(reps,i),valSerie(difP.val,i)):CARGA.difDe(valSerie(reps,i),valSerie(rirP.val,i));arr.push(v==null?'':String(v));if(v!=null)alguno=true;}
   if(!alguno)return;
-  var p=cargaColDif(ex)||stbParam(ex,'pct_rm',true);p.val=stbJoin(arr);
-  if(k!=null)for(var j=0;j<n;j++){var el=document.querySelector('[data-stb="'+k+'|'+p.id+'|'+j+'"]');if(el){el.value=valSerie(p.val,j);el.style.width=Math.max(3,el.value.length+1)+'ch';}}
+  dest=deDif?stbParam(ex,'rir',true):(difP||stbParam(ex,'pct_dif',true));dest.val=stbJoin(arr);
+  if(k!=null)for(var j=0;j<n;j++){var el=document.querySelector('[data-stb="'+k+'|'+dest.id+'|'+j+'"]');if(el){el.value=valSerie(dest.val,j);el.style.width=Math.max(3,el.value.length+1)+'ch';}}
 }
 // atletas a los que se calcula: en un plan, los que lo tienen asignado; en una sesión, su atleta
 function cargaAtletas(ctx){
@@ -5717,10 +5725,8 @@ function cargaHint(ex,ctx,k){
   if(!window.CARGA)return '';
   var base=CARGA.calc(ex,{});if(!base)return '';
   var uniq=function(a){return a.filter(function(x,i){return a.indexOf(x)===i;});};
-  var pcts=uniq(base.series.map(function(x){return x.pct==null?'—':String(x.pct).replace('.',',')+'%';}));
-  var h=base.origen==='pct'
-    ?'<span class="stb-c-t">Dificultad '+pcts.join(' · ')+' del máximo de cada atleta</span>'
-    :'<span class="stb-c-t">RIR '+escapeHtml(getParamVal(ex,'rir'))+' → '+pcts.join(' · ')+' del máximo</span>';
+  var desc=uniq(base.series.map(function(x){return x.dif==null?'—':x.dif+'% a '+x.reps+' reps (RIR '+x.rir+')';}));
+  var h='<span class="stb-c-t">Dificultad '+escapeHtml(desc.join(' · '))+' de su máximo a esas reps</span>';
   var atl=cargaAtletas(ctx),fecha=cargaFecha(ctx);
   if(String(getParamVal(ex,'kg')||'').trim()!=='')h+='<span class="stb-c-m">Los kg puestos a mano mandan sobre el cálculo.</span>';
   atl.slice(0,8).forEach(function(n){
@@ -5730,9 +5736,10 @@ function cargaHint(ex,ctx,k){
       if(!reg&&!CARGA_REG_PEND[n]){CARGA_REG_PEND[n]=1;infRegistros(n).then(function(){cargaRefresca();}).catch(function(){});}
       h+='<span class="stb-c-a"><b>'+escapeHtml(n.split(' ')[0])+'</b> '+(reg?'primera vez: elegirá él la carga buscando esa dificultad':'buscando sus series…')+'</span>';return;
     }
-    var kgs=CARGA.juntar(r.series.map(function(x){return x.kg;}));
-    h+='<span class="stb-c-a" title="Máximo '+(r.rm.estimado?'estimado':'registrado')+': '+String(r.rm.kg).replace('.',',')+' kg'+(r.rm.fecha?' ('+r.rm.fecha+')':'')+'"><b>'+escapeHtml(n.split(' ')[0])+'</b> '+(r.rm.estimado?'≈':'')+kgs+' kg'
-      +' <small>· máx. '+(r.rm.estimado?'est. ':'')+String(r.rm.kg).replace('.',',')+'</small>'
+    var gam=uniq(r.series.map(function(x){return x.kgMin==null?'—':(String(x.kgMin)+'–'+String(x.kgMax)).replace(/\./g,',');}));
+    var nrms=uniq(r.series.map(function(x){return x.nrm==null?'':String(x.nrm).replace('.',',')+' kg a '+x.reps;})).filter(Boolean);
+    h+='<span class="stb-c-a" title="Máximo (1RM) '+(r.rm.estimado?'estimado':'registrado')+': '+String(r.rm.kg).replace('.',',')+' kg'+(r.rm.fecha?' ('+r.rm.fecha+')':'')+'"><b>'+escapeHtml(n.split(' ')[0])+'</b> entre '+(r.rm.estimado?'≈':'')+gam.join(' · ')+' kg'
+      +' <small>· máx. '+(r.rm.estimado?'est. ':'')+escapeHtml(nrms.join(' · '))+' reps</small>'
       +(ctx&&ctx.ponerKg&&k!=null?' <button type="button" class="btn btn-secondary btn-xs" onclick="cargaPonerKg('+k+')" title="Escribir estos kg en la columna Kg de la sesión">↓ Kg</button>':'')+'</span>';
   });
   return h;
@@ -5759,7 +5766,7 @@ function stbKgTxt(v,i){
   var s=v.r.series[i]||v.r.series[v.r.series.length-1];
   if(s&&s.kgMano)return '<span class="stb-kgv" title="Kg puestos a mano">'+escapeHtml(s.kgMano)+'</span>';
   if(!s||s.kg==null)return '<span class="stb-kgv mut">—</span>';
-  return '<span class="stb-kgv" title="Máximo '+(v.r.rm.estimado?'estimado':'registrado')+': '+String(v.r.rm.kg).replace('.',',')+' kg">'+(v.r.rm.estimado?'≈':'')+String(s.kg).replace('.',',')+'</span>';
+  return '<span class="stb-kgv" title="Entre '+String(s.kgMin).replace('.',',')+' y '+String(s.kgMax).replace('.',',')+' kg · máximo a '+escAttr(s.reps)+' reps: '+String(s.nrm).replace('.',',')+' kg">'+(v.r.rm.estimado?'≈':'')+(String(s.kgMin)+'–'+String(s.kgMax)).replace(/\./g,',')+'</span>';
 }
 function stbKgCeldas(ex,ctx,k,i){
   if(!stbKgAplica(ex))return '';

@@ -57,18 +57,37 @@
 
   // ejercicio → una fila por serie con %, kg y RIR. El % sale de reps + RIR o, si no hay RIR, del
   // «% de dificultad» que pone el entrenador (pct_rm / pct_dif). Los kg puestos a mano mandan.
+  // ── DIFICULTAD DE LA CARGA (criterio de Carlos, 13 dic 2026) ──
+  // La dificultad es el % del máximo del atleta PARA ESAS MISMAS REPETICIONES (90 % a 10 reps = 90 % de lo
+  // máximo que mueve a 10 reps), no un % del 1RM. RIR = reps × (100 − dificultad) / 100, redondeado
+  // (90 % a 10 reps → RIR 1). Al atleta se le propone una gama de ±2,5 % alrededor de ese peso.
+  var GAMA=2.5;
+  function fallo(n){n=Math.round(n);if(!(n>=1))n=1;if(n>20)n=20;return PCT[n];}           // % del 1RM que es su máximo a n reps
+  function rirDe(reps,dif){var r=numReps(reps),d=numPct(dif);if(!(r>0)||d==null)return null;return Math.max(0,Math.round(r*(100-d)/100));}
+  function difDe(reps,rir){var r=numReps(reps),q=numRir(rir);if(!(r>0)||q==null||q<0)return null;return Math.max(1,Math.min(100,Math.round(100-q*100/r)));}
   function numPct(v){var m=String(v==null?'':v).replace(',','.').match(/\d+(\.\d+)?/);if(!m)return null;var x=parseFloat(m[0]);return (x>0&&x<=110)?x:null;}
+  // Serie → {dif (% del máximo a esas reps), rir, pct (equivalente en % del 1RM, para volumen e intensidad)}
+  function difSerie(repsV,rirV,difV,i){
+    var reps=serie(repsV,i),d=numPct(serie(difV,i)),q=serie(rirV,i);
+    if(d==null&&String(q).trim()!=='')d=difDe(reps,q);
+    if(d==null)return null;
+    var r=String(q).trim()!==''?q:rirDe(reps,d),n=numReps(reps)||1;
+    return {reps:reps,dif:d,rir:r==null?'':String(r),pct:Math.round(d*fallo(n)/100*10)/10,n:n};
+  }
   function calc(ex,ctx){
-    var rirV=pv(ex,'rir'),pctV=pv(ex,'pct_rm')||pvDif(ex),conRir=String(rirV).trim()!=='';
-    if(!conRir&&String(pctV).trim()==='')return null;
-    var repsV=pv(ex,'reps')||(ex&&ex.reps)||'',n=parseInt(pv(ex,'series')||(ex&&ex.sets),10)||Math.max(1,String(repsV).split('/').length,String(pctV).split('/').length);
+    var rirV=pv(ex,'rir'),difV=pv(ex,'pct_rm')||pvDif(ex),conDif=String(difV).trim()!=='';
+    if(!conDif&&String(rirV).trim()==='')return null;
+    var repsV=pv(ex,'reps')||(ex&&ex.reps)||'',n=parseInt(pv(ex,'series')||(ex&&ex.sets),10)||Math.max(1,String(repsV).split('/').length,String(difV).split('/').length);
     n=Math.min(n,20);
     var m=ctx&&ctx.nombre?rm(ctx,ex.id):null,kgMano=pv(ex,'kg'),series=[];
     for(var i=0;i<n;i++){
-      var p=conRir?pct(serie(repsV,i),serie(rirV,i)):numPct(serie(pctV,i)),km=serie(kgMano,i);
-      series.push({reps:serie(repsV,i),rir:conRir?serie(rirV,i):'',pct:p,kg:(m&&p!=null)?redondea(m.kg*p/100):null,kgMano:km});
+      var d=difSerie(repsV,rirV,difV,i),km=serie(kgMano,i);
+      if(!d){series.push({reps:serie(repsV,i),rir:serie(rirV,i),dif:null,pct:null,kg:null,kgMin:null,kgMax:null,nrm:null,kgMano:km});continue;}
+      var nrm=m?m.kg*fallo(d.n)/100:null; // máximo del atleta a esas reps
+      series.push({reps:d.reps,rir:d.rir,dif:d.dif,pct:d.pct,nrm:nrm!=null?redondea(nrm):null,
+        kg:nrm!=null?redondea(nrm*d.dif/100):null,kgMin:nrm!=null?redondea(nrm*Math.max(1,d.dif-GAMA)/100):null,kgMax:nrm!=null?redondea(nrm*Math.min(100,d.dif+GAMA)/100):null,kgMano:km});
     }
-    return {rm:m,series:series,origen:conRir?'rir':'pct'};
+    return {rm:m,series:series,origen:conDif?'pct':'rir'};
   }
   // «62,5» o «60/62,5/65» (mismo formato que el resto de parámetros por serie)
   function juntar(arr){var a=arr.map(function(x){return x==null?'':String(x).replace('.',',');});if(a.every(function(x){return x===a[0];}))return a[0]||'';return a.join('/');}
@@ -83,17 +102,17 @@
   function factorBloque(tipo){tipo=String(tipo||'').split('::')[0];return FACTOR_BLOQUE.hasOwnProperty(tipo)?FACTOR_BLOQUE[tipo]:1;}
   // % del máximo → repeticiones al fallo (inverso de la tabla)
   function repsAlFallo(p){if(!(p>0))return null;if(p>=100)return 1;for(var r=1;r<20;r++){if(p<=PCT[r]&&p>=PCT[r+1])return r+(PCT[r]-p)/(PCT[r]-PCT[r+1]);}return 20;}
+  // % del 1RM equivalente (para volumen relativo e intensidad): dificultad × máximo a esas reps
   function pctEj(ex){
-    var rirV=pv(ex,'rir'),repsV=pv(ex,'reps')||(ex&&ex.reps)||'';
-    if(String(rirV).trim()!==''){var q=pct(repsV,rirV);if(q)return q;}
-    return numPct(pv(ex,'pct_rm')||pvDif(ex));
+    var d=difSerie(pv(ex,'reps')||(ex&&ex.reps)||'',pv(ex,'rir'),pv(ex,'pct_rm')||pvDif(ex),0);
+    return d?d.pct:null;
   }
   function rpeEjercicio(ex){
     var r=parseFloat(String(pv(ex,'rpe')).replace(',','.'));if(r>0)return Math.min(10,r);
     var q=numRir(pv(ex,'rir'));if(q!=null)return Math.max(1,Math.min(10,10-q));
-    var p=pctEj(ex),reps=numReps(pv(ex,'reps')||(ex&&ex.reps));
-    // con cargas ligeras y pocas reps (potencia) la tabla daría RPE muy bajos: mínimo 5, porque se ejecuta a máxima intención
-    if(p&&reps){var f=repsAlFallo(p);if(f!=null){var rir=Math.max(0,f-reps);return Math.max(5,Math.min(10,Math.round((10-rir)*10)/10));}}
+    // solo dificultad: RIR = reps × (100 − dificultad) / 100 → RPE = 10 − RIR (mínimo 5: se ejecuta a máxima intención)
+    var d=difSerie(pv(ex,'reps')||(ex&&ex.reps)||'','',pv(ex,'pct_rm')||pvDif(ex),0);
+    if(d&&d.rir!==''){return Math.max(5,Math.min(10,10-Number(d.rir)));}
     return null;
   }
   function volumenRelativo(ex){
@@ -120,6 +139,6 @@
     orden.forEach(function(k){var b=map[k];b.ua=Math.round(b.ua);out.ua+=b.ua;out.bloques.push(b);});
     out.vol=Math.round(out.vol*10)/10;return out;
   }
-  root.CARGA={esDif:esDif,pct:pct,rm:rm,calc:calc,juntar:juntar,numReps:numReps,numRir:numRir,factorBloque:factorBloque,FACTOR_BLOQUE:FACTOR_BLOQUE,rpeEjercicio:rpeEjercicio,volumenRelativo:volumenRelativo,repsAlFallo:repsAlFallo,pctEj:pctEj,minutosEj:minutosEj,cargaSesion:cargaSesion};
+  root.CARGA={esDif:esDif,pct:pct,rirDe:rirDe,difDe:difDe,fallo:fallo,GAMA:GAMA,rm:rm,calc:calc,juntar:juntar,numReps:numReps,numRir:numRir,factorBloque:factorBloque,FACTOR_BLOQUE:FACTOR_BLOQUE,rpeEjercicio:rpeEjercicio,volumenRelativo:volumenRelativo,repsAlFallo:repsAlFallo,pctEj:pctEj,minutosEj:minutosEj,cargaSesion:cargaSesion};
   if(typeof module!=='undefined')module.exports=root.CARGA;
 })(typeof window!=='undefined'?window:this);
