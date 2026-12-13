@@ -79,7 +79,7 @@
   //    (tabla RTS: reps al fallo con ese % − reps hechas = RIR).
   //  · Factor por tipo de bloque (movilidad no cuenta).
   // Volumen relativo (solo fuerza/potencia): series × reps × % del máximo / 100.
-  var FACTOR_BLOQUE={'vuelta-calma':0,movilidad:0,activacion:0.5,desplazamientos:0.7,especifico:0.8,fuerza:1,potencia:1,pliometria:1,'pot-resistida':1,resistencia:1};
+  var FACTOR_BLOQUE={'vuelta-calma':0,movilidad:0,activacion:0.5,desplazamientos:0.7,especifico:0.8,campo:1,fuerza:1,potencia:1,pliometria:1,'pot-resistida':1,resistencia:1};
   function factorBloque(tipo){tipo=String(tipo||'').split('::')[0];return FACTOR_BLOQUE.hasOwnProperty(tipo)?FACTOR_BLOQUE[tipo]:1;}
   // % del máximo → repeticiones al fallo (inverso de la tabla)
   function repsAlFallo(p){if(!(p>0))return null;if(p>=100)return 1;for(var r=1;r<20;r++){if(p<=PCT[r]&&p>=PCT[r+1])return r+(PCT[r]-p)/(PCT[r]-PCT[r+1]);}return 20;}
@@ -102,7 +102,9 @@
   }
   // Minutos estimados de un ejercicio (igual que el panel): duración, o series × (45 s + descanso)
   // «duracion» es Duración(s) por serie (no minutos totales): min = series × (trabajo + descanso) / 60
-  function minutosEj(ex){var se=parseInt(pv(ex,'series')||(ex&&ex.sets),10)||3,de=parseInt(pv(ex,'descanso')||(ex&&ex.rest),10);if(!(de>=0))de=90;if(/min/i.test(pv(ex,'descanso')))de*=60;var d=parseInt(pv(ex,'duracion'),10);return se*((d>0?d:45)+de)/60;}
+  // «tiempo» (tareas de campo y cardio): «4 min» · «4» (min) · «90 s» · «1:30» — por serie
+  function segTiempo(v){v=String(v==null?'':v).trim().toLowerCase().replace(',','.');if(!v)return 0;if(/^\d+(\.\d+)?\s*s(eg)?$/.test(v))return parseFloat(v);if(/^\d+(\.\d+)?\s*(min|')?$/.test(v))return parseFloat(v)*60;var q=v.split(':').map(Number);if(q.some(isNaN))return 0;if(q.length===2)return q[0]*60+q[1];if(q.length===3)return q[0]*3600+q[1]*60+q[2];return 0;}
+  function minutosEj(ex){var se=parseInt(pv(ex,'series')||(ex&&ex.sets),10)||3,de=parseInt(pv(ex,'descanso')||(ex&&ex.rest),10);if(!(de>=0))de=90;if(/min/i.test(pv(ex,'descanso')))de*=60;var d=parseInt(pv(ex,'duracion'),10);if(!(d>0)){var t=segTiempo(serie(pv(ex,'tiempo'),0));if(t>0){if(!(parseInt(pv(ex,'descanso'),10)>=0))de=0;d=t;}}return se*((d>0?d:45)+de)/60;}
   // Carga prevista de una sesión: {ua, vol, series, bloques:[{key,tipo,ua,series,ej}]}. esMov(ex) → true si es movilidad (no cuenta)
   function cargaSesion(ejercicios,esMov){
     var map={},orden=[],out={ua:0,vol:0,series:0,bloques:[]};
