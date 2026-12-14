@@ -2141,7 +2141,7 @@ var currentTemplate=null, isDirty=false, dragSrc=null;
 function tipoDeBloqueKey(key){return key.indexOf('::')>-1?key.split('::')[0]:key;}
 function getParamsCatalog(){var base=(DB.config.parametros_ejercicio&&DB.config.parametros_ejercicio.length)?DB.config.parametros_ejercicio:DEFAULT_PARAMS_CATALOG;var faltan=PARAMS_CARDIO.filter(function(p){return !base.some(function(b){return b.id===p.id;});});return faltan.length?base.concat(faltan):base;}
 // ── CARDIO / RESISTENCIA: tiempo + distancia → ritmo automático ──
-var PARAMS_CARDIO=[{id:'tiempo',label:'Tiempo',unidad:'min · mm:ss · s',type:'text'},{id:'distancia',label:'Distancia',unidad:'m · km',type:'text'},{id:'ritmo',label:'Ritmo',unidad:'min/km',type:'text'}];
+var PARAMS_CARDIO=[{id:'tiempo',label:'Tiempo',unidad:'min · mm:ss · s',type:'text'},{id:'distancia',label:'Distancia',unidad:'m · km',type:'text'},{id:'ritmo',label:'Ritmo',unidad:'min/km',type:'text'},{id:'hsr',label:'Metros HSR',unidad:'m',type:'number'},{id:'sprint',label:'Metros sprint',unidad:'m',type:'number'}];
 var CARDIO_PRESETS={'carrera-continua':{series:'1',tiempo:'30',distancia:'',rpe:'6',descanso:''},'sprints':{series:'6',tiempo:'',distancia:'30',rpe:'9',descanso:'2min'},'bicicleta-spinning':{series:'1',tiempo:'30',distancia:'',rpe:'6',descanso:''}};
 function esCardio(id){var e=(DB.ejercicios||{})[id]||{};return /cardio|resistencia/i.test(e.categoria||'');}
 function parseTiempoSeg(v){v=String(v||'').trim().toLowerCase().replace(',','.');if(!v)return 0;if(/^\d+(\.\d+)?\s*s(eg)?$/.test(v))return parseFloat(v);if(/^\d+(\.\d+)?\s*(min|')?$/.test(v))return parseFloat(v)*60;var q=v.split(':').map(Number);if(q.some(isNaN))return 0;if(q.length===2)return q[0]*60+q[1];if(q.length===3)return q[0]*3600+q[1]*60+q[2];return 0;}
@@ -2603,7 +2603,7 @@ window.onload=async function(){
     if(rEq&&rEq.ok) DB.equipos=rEq.equipos||[];
     if(rE.ok) DB.ejercicios=rE.ejercicios||{};
     if(rS.ok) DB.sesiones=rS.sesiones||[];
-    if(rC.ok){DB.config=Object.assign(DB.config,rC.config||{});try{asegurarBloquesNuevos();}catch(e){}try{asegurarCategoriaCampo();}catch(e){}try{parAplicarSubidos();}catch(e){}}
+    if(rC.ok){DB.config=Object.assign(DB.config,rC.config||{});try{if(window.CARGA&&CARGA.setAltaVel)CARGA.setAltaVel(DB.config.carga_alta_vel);}catch(e){}try{asegurarBloquesNuevos();}catch(e){}try{asegurarCategoriaCampo();}catch(e){}try{parAplicarSubidos();}catch(e){}}
     if(rR&&rR.ok) DB.resistencia=rR.items||[];
     if(rPE&&rPE.ok) DB.planExterno=rPE.items||[];
     await aplicarProgramasDelServidor(rP);
@@ -7019,7 +7019,7 @@ function cxBloques(s){
     b.rpe=rp.length?rp.reduce(function(a,c){return a+c;},0)/rp.length:(rpeSes||6);
     b.est=!rp.length;
     b.factor=C.factorBloque?C.factorBloque(b.id):1;
-    b.ua=Math.round(durC*b.rpe*b.factor);
+    b.ua=Math.round(durC*b.rpe*b.factor+(C.uaAltaVelLista?C.uaAltaVelLista(exC):0));
     b.volRel=Math.round(exC.reduce(function(a,ex){return a+(C.volumenRelativo?C.volumenRelativo(ex):0);},0)*10)/10;
     return b;
   });
@@ -8322,7 +8322,9 @@ function calcSessionLoad(s){
   var dur=calcSessionDuration(s);
   var rpes=(s.ejercicios||[]).map(function(ex){return parseFloat(getParamVal(ex,'rpe'))||0;}).filter(Boolean);
   var rpe=rpes.length?rpes.reduce(function(a,b){return a+b;},0)/rpes.length:6;
-  return Math.round(dur*rpe);
+  // + carga de alta velocidad (metros HSR y sprint de las tareas de campo)
+  var av=(window.CARGA&&CARGA.uaAltaVelLista)?CARGA.uaAltaVelLista(s.ejercicios||[]):0;
+  return Math.round(dur*rpe+av);
 }
 function calcResistenciaLoad(r){
   var dur=parseFloat(r.duracion_real||r.duracion_min)||0;

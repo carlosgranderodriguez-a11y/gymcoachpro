@@ -125,6 +125,14 @@
   function segTiempo(v){v=String(v==null?'':v).trim().toLowerCase().replace(',','.');if(!v)return 0;if(/^\d+(\.\d+)?\s*s(eg)?$/.test(v))return parseFloat(v);if(/^\d+(\.\d+)?\s*(min|')?$/.test(v))return parseFloat(v)*60;var q=v.split(':').map(Number);if(q.some(isNaN))return 0;if(q.length===2)return q[0]*60+q[1];if(q.length===3)return q[0]*3600+q[1]*60+q[2];return 0;}
   function minutosEj(ex){var se=parseInt(pv(ex,'series')||(ex&&ex.sets),10)||3,de=parseInt(pv(ex,'descanso')||(ex&&ex.rest),10);if(!(de>=0))de=90;if(/min/i.test(pv(ex,'descanso')))de*=60;var d=parseInt(pv(ex,'duracion'),10);if(!(d>0)){var t=segTiempo(serie(pv(ex,'tiempo'),0));if(t>0){if(!(parseInt(pv(ex,'descanso'),10)>=0))de=0;d=t;}}return se*((d>0?d:45)+de)/60;}
   // Carga prevista de una sesión: {ua, vol, series, bloques:[{key,tipo,ua,series,ej}]}. esMov(ex) → true si es movilidad (no cuenta)
+  // ── CARGA DE ALTA VELOCIDAD (tareas de campo, dic 2026) ──
+  // UA extra = metros HSR (>19,8 km/h) × peso HSR + metros sprint (>25 km/h) × peso sprint.
+  // Pesos por defecto 0,2 y 0,5 UA/m; los manda la app de fútbol (config «carga_alta_vel»).
+  var ALTA_VEL={hsr:0.2,sprint:0.5};
+  function setAltaVel(o){if(!o||typeof o!=='object')return;var h=parseFloat(o.hsr),s=parseFloat(o.sprint);if(h>=0)ALTA_VEL.hsr=h;if(s>=0)ALTA_VEL.sprint=s;}
+  function metrosPar(v){var m=String(v==null?'':v).replace(',','.').match(/\d+(\.\d+)?/);return m?parseFloat(m[0]):0;}
+  function uaAltaVel(ex){return metrosPar(pv(ex,'hsr'))*ALTA_VEL.hsr+metrosPar(pv(ex,'sprint'))*ALTA_VEL.sprint;}
+  function uaAltaVelLista(ejs,esMov){return (ejs||[]).reduce(function(a,ex){return a+((esMov&&esMov(ex))?0:uaAltaVel(ex));},0);}
   function cargaSesion(ejercicios,esMov){
     var map={},orden=[],out={ua:0,vol:0,series:0,bloques:[]};
     (ejercicios||[]).forEach(function(ex){
@@ -134,11 +142,12 @@
       if(esMov&&esMov(ex))return;
       var f=factorBloque(tipo),rpe=rpeEjercicio(ex);
       if(rpe&&f>0){b.ua+=minutosEj(ex)*rpe*f;b.conIntensidad=true;}
+      var av=uaAltaVel(ex);if(av>0){b.ua+=av;b.conIntensidad=true;}
       if(f>0)out.vol+=volumenRelativo(ex);
     });
     orden.forEach(function(k){var b=map[k];b.ua=Math.round(b.ua);out.ua+=b.ua;out.bloques.push(b);});
     out.vol=Math.round(out.vol*10)/10;return out;
   }
-  root.CARGA={esDif:esDif,pct:pct,rirDe:rirDe,difDe:difDe,fallo:fallo,GAMA:GAMA,rm:rm,calc:calc,juntar:juntar,numReps:numReps,numRir:numRir,factorBloque:factorBloque,FACTOR_BLOQUE:FACTOR_BLOQUE,rpeEjercicio:rpeEjercicio,volumenRelativo:volumenRelativo,repsAlFallo:repsAlFallo,pctEj:pctEj,minutosEj:minutosEj,cargaSesion:cargaSesion};
+  root.CARGA={esDif:esDif,pct:pct,rirDe:rirDe,difDe:difDe,fallo:fallo,GAMA:GAMA,rm:rm,calc:calc,juntar:juntar,numReps:numReps,numRir:numRir,factorBloque:factorBloque,FACTOR_BLOQUE:FACTOR_BLOQUE,rpeEjercicio:rpeEjercicio,volumenRelativo:volumenRelativo,repsAlFallo:repsAlFallo,pctEj:pctEj,minutosEj:minutosEj,cargaSesion:cargaSesion,ALTA_VEL:ALTA_VEL,setAltaVel:setAltaVel,uaAltaVel:uaAltaVel,uaAltaVelLista:uaAltaVelLista};
   if(typeof module!=='undefined')module.exports=root.CARGA;
 })(typeof window!=='undefined'?window:this);

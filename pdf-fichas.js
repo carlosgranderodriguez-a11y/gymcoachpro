@@ -307,9 +307,9 @@
     return c;
   }
   // UA previstas con la fórmula acordada (carga.js): minutos × RPE × factor del bloque
-  function uaFila(f,tipo){var C=window.CARGA;if(!C||!C.rpeEjercicio)return 0;var ex=f.ex||{},rpe=C.rpeEjercicio(ex);if(!rpe)return 0;
+  function uaFila(f,tipo){var C=window.CARGA;if(!C||!C.rpeEjercicio)return 0;var ex=f.ex||{},rpe=C.rpeEjercicio(ex),av=C.uaAltaVel?C.uaAltaVel(ex):0;if(!rpe)return av;
     var d=parseFloat(gp(ex,'duracion'));var se=parseInt(gp(ex,'series')||ex.sets,10)||3,de=parseInt(gp(ex,'descanso')||ex.rest,10)||90;
-    var min=d>0?d:se*(45+de)/60;return min*rpe*C.factorBloque(tipo);}
+    var min=d>0?d:se*(45+de)/60;return min*rpe*C.factorBloque(tipo)+av;}
   function cargaSesion(d){var ua=0,vol=0,C=window.CARGA;(d.grupos||[]).forEach(function(g){(g.filas||[]).forEach(function(f){ua+=uaFila(f,g.tipo||claveBloque(g.nombre));if(C&&C.volumenRelativo&&C.factorBloque(g.tipo||'')>0)vol+=C.volumenRelativo(f.ex||{});});});return {ua:Math.round(ua),vol:Math.round(vol*10)/10};}
   function fmtN(n){n=Math.round(n);return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
   function resumenBloques(doc,d,y){
