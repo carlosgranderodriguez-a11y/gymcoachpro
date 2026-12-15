@@ -1000,12 +1000,13 @@ function aplicarCodigoAcceso(){
     <div class="tab" onclick="switchTab('atletas',this)"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Atletas / Equipos</span></div>
     <div class="tab" onclick="switchTab('calendario',this)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Calendario</span></div>
     <div class="tab" onclick="switchTab('semequipo',this)"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg><span>Semana del equipo</span></div>
+    <div class="tab" onclick="switchTab('resultados',this)"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg><span>Resultados</span></div>
     <div class="sb-group">Entrenamiento</div>
     <div class="tab" onclick="switchTab('biblioteca',this)"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>Biblioteca</span></div>
     <div class="sb-group">Sistema</div>
     <div class="tab" onclick="switchTab('ajustes',this)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Ajustes</span></div>
   </nav>
-  <div class="sb-foot"><div id="auth-chip" style="display:none;font-size:12px;color:#cbd5e1;margin-bottom:10px;line-height:1.4"></div><div style="font-size:10px;color:#64748b;margin-bottom:6px">versión 126</div><div class="status-badge" id="status">⏳ Conectando...</div></div>
+  <div class="sb-foot"><div id="auth-chip" style="display:none;font-size:12px;color:#cbd5e1;margin-bottom:10px;line-height:1.4"></div><div style="font-size:10px;color:#64748b;margin-bottom:6px">versión 127</div><div class="status-badge" id="status">⏳ Conectando...</div></div>
 </aside>
 <div class="sb-backdrop" onclick="closeSidebar()"></div>
 <div class="main">
@@ -1087,6 +1088,14 @@ function aplicarCodigoAcceso(){
   </div>
 
   <!-- SEMANA DEL EQUIPO -->
+  <!-- RESULTADOS (gamificación) -->
+  <div id="page-resultados" class="page">
+    <div class="section-header">
+      <div><div class="section-title">Resultados</div><div style="font-size:13px;color:var(--text-muted);margin-top:2px">Puntos, niveles, rachas, retos y cumplimiento de tus atletas</div></div>
+    </div>
+    <div id="gp-root"></div>
+  </div>
+
   <div id="page-semequipo" class="page">
     <div class="section-header">
       <div><div class="section-title">Semana del equipo</div><div id="se-sub" style="font-size:13px;color:var(--text-muted);margin-top:2px"></div></div>
@@ -2638,6 +2647,7 @@ function switchTab(tab,el){
   if(tab==='calendario') renderCalendar();
   if(tab==='generador') initGenerador();
   if(tab==='semequipo') seRender();
+  if(tab==='resultados'&&window.gpRender) gpRender();
   if(tab==='ajustes'&&((AUTH.on&&AUTH.me&&AUTH.me.rol==='admin')||AUTH.libre)) entCargar();
   if(tab==='programas'||tab==='generador'||tab==='biblioteca'){
     if(tab!=='biblioteca')bibActual=(tab==='programas'?'planes':tab);
@@ -10926,5 +10936,6 @@ handleImageSelect=conSubida(handleImageSelect);handleVideoSelect=conSubida(handl
 <script src="carrera-panel.js"></script>
 <script src="semana-panel.js"></script>
 <script src="copiar-semana.js"></script>
+<script src="gami-panel.js"></script>
 </body>
 </html>

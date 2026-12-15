@@ -21,6 +21,7 @@
 <script src="metricas.js"></script>
 <script src="ciencia.js"></script>
 <script src="pdf-fichas.js"></script>
+<script src="gami-atleta.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 <script>try{if(localStorage.getItem('gc_tema_atleta')!=='oscuro')document.documentElement.setAttribute('data-tema','claro');}catch(e){document.documentElement.setAttribute('data-tema','claro');}</script>
 <style>
@@ -549,6 +550,7 @@ html:not([data-tema="claro"]) .ses-chip{background:#2c3a30;border-color:#3a4a3e}
     <button class="ce-av" id="ce-av" onclick="ceMenu(event)" aria-label="Mi perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg></button>
     <div class="ce-menu" id="ce-menu">
       <div class="who"><b id="ce-menu-nombre">—</b>Atleta</div>
+      <button onclick="ceMenuCerrar();showPage('resultados',null)">Mis resultados</button>
       <button onclick="ceMenuCerrar();showPage('hist',null)">Mi historial</button>
       <button onclick="ceMenuCerrar();cambiarTema()"><span id="tema-btn"></span> <span id="tema-txt">Fondo oscuro</span></button>
       <button onclick="ceMenuCerrar();abrirCambiarPin()">Contraseña</button>
@@ -583,6 +585,15 @@ html:not([data-tema="claro"]) .ses-chip{background:#2c3a30;border-color:#3a4a3e}
       <div id="ce-prox"></div>
       <div class="ce-h" id="ce-plan-h"><h2>Planificación semanal</h2></div>
       <div id="week-days"></div>
+    </div>
+  </div>
+
+  <!-- RESULTADOS (gamificación) -->
+  <div id="page-resultados" class="page">
+    <div class="wrap">
+      <div class="det-back" onclick="showPage('semana',document.getElementById('nav-semana'))">‹ Volver a mi semana</div>
+      <div class="ce-h"><h2>Mis resultados</h2></div>
+      <div id="resultados-content"></div>
     </div>
   </div>
 
@@ -816,7 +827,7 @@ async function api(p){
 }
 async function apiPost(b){
   if(ATOKEN&&ATOKEN!=='-')b=Object.assign({},b,{idToken:ATOKEN});
-  var r=await(await fetch(API,{method:'POST',body:JSON.stringify(b)})).json();sesionCaducada(r);if(r&&r.code==='CLAVE'&&b.action!=='cambiarClaveAtleta')exigirClave();return r;
+  var r=await(await fetch(API,{method:'POST',body:JSON.stringify(b)})).json();sesionCaducada(r);if(r&&r.ok&&window.gamiMarcar&&/^(guardarRegistro|saveWellness|saveEventoAtleta|deleteEventoAtleta|updateResistencia)$/.test(b.action))gamiMarcar();if(r&&r.code==='CLAVE'&&b.action!=='cambiarClaveAtleta')exigirClave();return r;
 }
 
 function toast(m,t){var el=document.getElementById('toast');el.textContent=m;el.className='toast show '+(t||'');clearTimeout(el._t);el._t=setTimeout(function(){el.className='toast';},Math.max(2600,String(m).length*65));}
@@ -988,6 +999,7 @@ async function loadAsignadas(){
     semEstado(enCache?'Sin conexión con el servidor: estás viendo lo último guardado en tu móvil':'No se pudo cargar tu semana. Comprueba la conexión y vuelve a abrir la app.','err');
     if(!enCache)toast('No se pudo cargar tu semana','err');
   }else{semEstado('');semCacheGuardar();}
+  if(window.gamiCargar)gamiCargar();
 }
 
 /* NAV */
@@ -1001,6 +1013,7 @@ function showPage(p,el){
   if(p==='progreso')renderProgreso();
   if(p==='entreno')renderEntreno();
   if(p==='wellness')renderWellness();
+  if(p==='resultados'&&window.gamiRender){gamiRender();gamiCargar();}
   window.scrollTo(0,0);
 }
 
@@ -1303,8 +1316,9 @@ function renderHero(){
     +'</div>';
   }
   h+='<div class="ce-prog"><div class="r"><b>Progreso semanal</b><span>'+(tot?hechas+' de '+tot+' completadas':'Sin sesiones esta semana')+'</span></div><div class="ce-bar"><i style="width:'+pct+'%"></i></div></div>';
-  h+='<div class="ce-racha"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-3.6 0-6-2.5-6-5.8 0-3.6 3-5.6 4-9.2 2.6 1.6 4 4 4.2 6.2.8-.6 1.3-1.5 1.5-2.6C17.4 11.2 18 13 18 15.2 18 18.5 15.6 21 12 21z"/><path d="M12 21c-1.5 0-2.5-1-2.5-2.4 0-1.5 1.2-2.4 2.5-4 1.3 1.6 2.5 2.5 2.5 4 0 1.4-1 2.4-2.5 2.4z"/></svg></div><b>Racha actual</b><span>'+racha+(racha===1?' sesión seguida':' sesiones seguidas')+'</span></div>';
+  h+='<div id="gami-card"></div>';
   box.innerHTML=h;
+  if(window.gamiTarjeta)gamiTarjeta();
   // Próximas sesiones
   var px=document.getElementById('ce-prox');
   if(px){
