@@ -58,7 +58,7 @@ window.gpSet=function(k,v){if(k==='grupo'){GP_GRUPO=v;GP_SEL='';}if(k==='rango')
 window.gpRender=function(){
   var box=document.getElementById('gp-root');if(!box)return;
   if(!GP){window.gpCargar();return;}
-  var grupos=GP.grupos||[];
+  var grupos=(GP.grupos||[]).slice().sort(function(x,y){function t(g,k){return g.filas.reduce(function(s,f){return s+(f.puntos[k]||0);},0);}return t(y,'semana')-t(x,'semana')||t(y,'total')-t(x,'total');});
   if(!GP_GRUPO||!grupos.some(function(g){return g.id===GP_GRUPO;}))GP_GRUPO=grupos.length?grupos[0].id:'';
   var g=grupos.filter(function(x){return x.id===GP_GRUPO;})[0];
   var ats=Object.keys(GP.atletas||{}).map(function(k){return GP.atletas[k];});
