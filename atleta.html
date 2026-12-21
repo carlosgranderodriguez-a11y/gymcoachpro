@@ -772,7 +772,7 @@ function verEjercicioDetalle(id,idx){
     : (db.imagen?'<img class="ex-detalle-img" src="'+db.imagen+'" referrerpolicy="no-referrer">':'<div class="ex-detalle-ph">'+ui('fuerza',34)+'</div>');
   var desc=String(db.descripcion||'').trim(), nota=exNotaSesion(ex);
   var body='<div class="ex-detalle-nombre">'+escHtmlE(db.nombre||id)+'</div>';
-  if(ex)body+='<div class="ex-detalle-pauta">'+escHtmlE(esCardioEx(ex)?pautaCardio(ex):((ex.sets||'—')+' × '+(ex.reps||'—')+(ex.load&&ex.load!=='—'?' · '+ex.load+(/kg/i.test(ex.load)?'':' kg'):'')+' · Descanso '+(ex.rest||'—')))+'</div>';
+  if(ex)body+='<div class="ex-detalle-pauta">'+escHtmlE(esCardioEx(ex)?pautaCardio(ex):((ex.sets||'—')+' × '+(ex.reps||'—')+(exLoad(ex)?' · '+exLoad(ex)+(/kg/i.test(exLoad(ex))?'':' kg'):'')+' · Descanso '+(ex.rest||'—')))+'</div>';
   if(desc)body+='<div class="ex-explica"><b>Cómo se hace</b>'+escHtmlE(desc)+'</div>';
   if(nota&&nota!==desc)body+='<div class="ex-explica nota"><b>Nota del entrenador</b>'+escHtmlE(nota)+'</div>';
   if(!desc&&!nota)body+='<div style="font-size:12.5px;color:var(--text-muted)">Tu entrenador todavía no ha escrito la explicación de este ejercicio.</div>';
@@ -1040,7 +1040,7 @@ function renderEntreno(){
         return '<div style="border-left:4px solid '+def.color+';padding:2px 0 2px 10px;margin:8px 0"><div style="font-size:12px;font-weight:800;color:'+def.color+';text-transform:uppercase;letter-spacing:.5px">'+escHtmlE(def.name)+'</div>'
           +bl[k].map(function(ex){
             var db=EJERCICIOS_DB[ex.id]||{nombre:ex.id};
-            var det=esCardioEx(ex)?pautaCardio(ex):[(ex.sets||ex.reps)?((ex.sets||'')+'×'+(ex.reps||'')):'',(ex.load&&ex.load!=='—')?ex.load+' kg':''].filter(Boolean).join(' · ');
+            var det=esCardioEx(ex)?pautaCardio(ex):[(ex.sets||ex.reps)?((ex.sets||'')+'×'+(ex.reps||'')):'',exLoad(ex)?exLoad(ex)+' kg':''].filter(Boolean).join(' · ');
             return '<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0"><span>'+escHtmlE(db.nombre)+'</span><span style="color:var(--text-dim);white-space:nowrap">'+det+'</span></div>';
           }).join('')+'</div>';
       }).join('');
@@ -1460,7 +1460,7 @@ function renderDetalleFuerza(s,activo){
       if(activo&&!done){
         var setsCount=parseInt(ex.sets)||1;
         var plannedReps=ex.reps||'';
-        var plannedKg=(ex.load&&ex.load!=='—')?ex.load:'';
+        var plannedKg=exLoad(ex),sinKgEx=!plannedKg&&exSinKg(ex);
         var esUnilateral=String(db.unilateral||'').toLowerCase().indexOf('s')===0;
         var repsLabel=esUnilateral?'reps/lado':'reps';
         var rows='',cardio=esCardioEx(ex);
@@ -1477,7 +1477,7 @@ function renderDetalleFuerza(s,activo){
           rows+='<div style="display:flex;gap:6px;margin-top:5px;align-items:center;">'
             +'<span style="font-size:10px;color:var(--text-muted);width:16px;">'+(si+1)+'</span>'
             +'<input type="number" class="inp set-reps" value="'+rN+'" placeholder="'+(rN===''&&rS?rS:repsLabel)+'" style="flex:1;padding:7px;font-size:12px;">'
-            +'<input type="number" step="0.5" class="inp set-kg" value="'+kN+'" placeholder="'+(kN===''&&kS?kS+' kg':'kg')+'" style="flex:1;padding:7px;font-size:12px;">'
+            +(sinKgEx?'<input type="hidden" class="set-kg" value="">':'<input type="number" step="0.5" class="inp set-kg" value="'+kN+'" placeholder="'+(kN===''&&kS?kS+' kg':'kg')+'" style="flex:1;padding:7px;font-size:12px;">')
           +'</div>';
         }
         var videoLink='';
@@ -1494,7 +1494,7 @@ function renderDetalleFuerza(s,activo){
       } else {
         var esUnilateral2=String(db.unilateral||'').toLowerCase().indexOf('s')===0;
         html+='<div class="ex-card">'+img+'<div style="flex:1;min-width:0"><div class="ex-name">'+exNombreHtml(ex,db,globalIdx)+'</div><div class="ex-meta">'
-          +(esCardioEx(ex)?escHtmlE(pautaCardio(ex)):((ex.sets||'—')+'×'+(ex.reps||'—')+(esUnilateral2&&!/lado/i.test(ex.reps||'')?'/lado':'')+(ex.load&&ex.load!=='—'?' · '+ex.load:'')+escHtmlE(cargaTxt(ex,s.fecha))+' · Descanso '+(ex.rest||'—')))
+          +(esCardioEx(ex)?escHtmlE(pautaCardio(ex)):((ex.sets||'—')+'×'+(ex.reps||'—')+(esUnilateral2&&!/lado/i.test(ex.reps||'')?'/lado':'')+(exLoad(ex)?' · '+exLoad(ex):'')+escHtmlE(cargaTxt(ex,s.fecha))+' · Descanso '+(ex.rest||'—')))
         +'</div>'+exExplicacionHtml(ex,db)+(esCardioEx(ex)?'':cargaAvisoPrimera(ex,s.fecha))+'</div></div>';
       }
     });
@@ -2368,7 +2368,10 @@ async function syncGarminAhora(){
 // Valores distintos por serie: "40/45/50" → serie 1 = 40, serie 2 = 45, serie 3 = 50 (si faltan, se repite el último)
 // ── Cardio / resistencia: tiempo + distancia → ritmo ──
 // kg de trabajo calculados con reps + RIR y el máximo del atleta (carga.js); null si el ejercicio no lleva RIR
-function cargaEx(ex,fecha){try{return window.CARGA?CARGA.calc(ex,{config:CONFIG_ALL,nombre:ATLETA,fecha:fecha,registros:REGISTROS}):null;}catch(e){return null;}}
+// Movilidad y peso corporal (push up, planchas, puentes…): sin kg (criterio de Carlos, 21 dic 2026)
+function exSinKg(ex){try{return !!(window.CARGA&&CARGA.sinKg&&ex&&CARGA.sinKg(EJERCICIOS_DB[ex.id]));}catch(e){return false;}}
+function exLoad(ex){return (ex&&ex.load&&ex.load!=='—')?ex.load:'';} // kg puestos a mano por el entrenador: se respetan
+function cargaEx(ex,fecha){try{if(exSinKg(ex))return null;return window.CARGA?CARGA.calc(ex,{config:CONFIG_ALL,nombre:ATLETA,fecha:fecha,registros:REGISTROS,ejercicios:EJERCICIOS_DB}):null;}catch(e){return null;}}
 function cargaTxt(ex,fecha){
   var c=cargaEx(ex,fecha);if(!c)return '';var rir=gpv(ex,'rir');
   // gama de peso: ±2,5 % alrededor de la dificultad sobre su máximo a esas reps

@@ -31,6 +31,29 @@
   function redondea(kg){return Math.round(kg*2)/2;} // al medio kilo
   function epley(kg,reps){return (kg>0&&reps>0&&reps<=12)?kg*(1+reps/30):0;}
 
+
+  // ── EJERCICIOS SIN CARGA EXTERNA (criterio de Carlos, 21 dic 2026) ──
+  // Movilidad / estiramientos nunca llevan kg. Peso corporal (push up, planchas, puentes, dead bug…),
+  // activación, core, desplazamientos y pliometría tampoco, salvo que el ejercicio use material con carga
+  // (mancuerna, barra, kettlebell, landmine, polea, máquina, balón medicinal, chaleco, trineo…).
+  var MAT_CARGA=/mancuerna|barra|kettlebell|pesa rusa|landmine|polea|m[aá]quina|bal[oó]n medicinal|chaleco|lastr|disco|trineo|saco|iso-?inercial|sandbag/;
+  var NOM_CARGA=/mancuerna|dumb+b?ell|kettlebell|barra|landmine|polea|chaleco|lastr|disco|trineo|goblet|press|remo|row|tracci|snatch|swing|clean|curl/;
+  var NOM_SIN_CARGA=/push ?-?ups?|flexi[oó]n|flexiones|plancha|plank|dead ?bug|bird ?dog|sin peso|n[oó]rdico|nordic|wall drill|lateral walk|estiramiento|stretch|foam roll|movilidad|mobility|cars\b/;
+  function sinKg(db){
+    if(!db)return false;
+    var cat=norm(db.categoria),pt=String(db.patron||'').toUpperCase(),nom=norm(db.nombre);
+    var mat=(Array.isArray(db.material)?db.material:String(db.material||'').split(/[|,]/)).map(norm).filter(Boolean);
+    if(cat==='movilidad'||cat.indexOf('estiramiento')>=0||pt==='MOV'||pt==='MO')return true;
+    if(/cardio|resistencia|campo/.test(cat))return false; // cardio y campo no usan kg de todas formas
+    var matCarga=mat.some(function(m){return MAT_CARGA.test(m);});
+    if(!matCarga&&/remo invertido|trx|suspension/.test(nom+' '+mat.join(' ')))return true;
+    if(matCarga||NOM_CARGA.test(nom))return false;
+    if(NOM_SIN_CARGA.test(nom))return true;
+    if(/activacion|core|desplazamiento|pliometria/.test(cat))return true;
+    if(mat.length&&mat.every(function(m){return /peso corporal|banda|goma|miniband|mini banda|fitball|trx|suspension|bosu|cajon|banco|valla|cono|slide/.test(m);}))return true;
+    return false;
+  }
+
   // máximo del atleta en el ejercicio → {kg, estimado, origen}
   function rm(ctx,exId){
     var cfg=ctx.config||{},nombre=norm(ctx.nombre),fecha=ctx.fecha||'9999-12-31';
@@ -74,7 +97,10 @@
     var r=String(q).trim()!==''?q:rirDe(reps,d),n=numReps(reps)||1;
     return {reps:reps,dif:d,rir:r==null?'':String(r),pct:Math.round(d*fallo(n)/100*10)/10,n:n};
   }
+  function catalogo(ctx){return (ctx&&ctx.ejercicios)||(root.DB&&root.DB.ejercicios)||root.EJERCICIOS_DB||null;}
+  function exSinKg(ex,ctx){var c=catalogo(ctx);return !!(c&&ex&&sinKg(c[ex.id]));}
   function calc(ex,ctx){
+    if(exSinKg(ex,ctx))return null; // movilidad / peso corporal: nunca se calculan kg
     var rirV=pv(ex,'rir'),difV=pv(ex,'pct_rm')||pvDif(ex),conDif=String(difV).trim()!=='';
     if(!conDif&&String(rirV).trim()==='')return null;
     var repsV=pv(ex,'reps')||(ex&&ex.reps)||'',n=parseInt(pv(ex,'series')||(ex&&ex.sets),10)||Math.max(1,String(repsV).split('/').length,String(difV).split('/').length);
@@ -148,6 +174,6 @@
     orden.forEach(function(k){var b=map[k];b.ua=Math.round(b.ua);out.ua+=b.ua;out.bloques.push(b);});
     out.vol=Math.round(out.vol*10)/10;return out;
   }
-  root.CARGA={esDif:esDif,pct:pct,rirDe:rirDe,difDe:difDe,fallo:fallo,GAMA:GAMA,rm:rm,calc:calc,juntar:juntar,numReps:numReps,numRir:numRir,factorBloque:factorBloque,FACTOR_BLOQUE:FACTOR_BLOQUE,rpeEjercicio:rpeEjercicio,volumenRelativo:volumenRelativo,repsAlFallo:repsAlFallo,pctEj:pctEj,minutosEj:minutosEj,cargaSesion:cargaSesion,ALTA_VEL:ALTA_VEL,setAltaVel:setAltaVel,uaAltaVel:uaAltaVel,uaAltaVelLista:uaAltaVelLista};
+  root.CARGA={sinKg:sinKg,exSinKg:exSinKg,esDif:esDif,pct:pct,rirDe:rirDe,difDe:difDe,fallo:fallo,GAMA:GAMA,rm:rm,calc:calc,juntar:juntar,numReps:numReps,numRir:numRir,factorBloque:factorBloque,FACTOR_BLOQUE:FACTOR_BLOQUE,rpeEjercicio:rpeEjercicio,volumenRelativo:volumenRelativo,repsAlFallo:repsAlFallo,pctEj:pctEj,minutosEj:minutosEj,cargaSesion:cargaSesion,ALTA_VEL:ALTA_VEL,setAltaVel:setAltaVel,uaAltaVel:uaAltaVel,uaAltaVelLista:uaAltaVelLista};
   if(typeof module!=='undefined')module.exports=root.CARGA;
 })(typeof window!=='undefined'?window:this);
