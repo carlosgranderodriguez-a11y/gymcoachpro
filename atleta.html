@@ -17,6 +17,7 @@
 <script src="carga.js"></script>
 <script src="carrera.js"></script>
 <script src="perfil-resistencia.js"></script>
+<script src="ficha-carrera.js"></script>
 <script src="partidos.js"></script>
 <script src="metricas.js"></script>
 <script src="ciencia.js"></script>
@@ -162,6 +163,21 @@ input[type=range]{width:100%;}
 
 /* DETALLE SESIÓN */
 .det-back{font-size:12px;color:var(--accent);cursor:pointer;margin-bottom:10px;display:inline-block;}
+/* Ficha de una sesión de resistencia hecha (ficha-carrera.js) */
+.fc{display:flex;flex-direction:column;gap:12px;margin-bottom:14px}
+.fc-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.fc-h{margin:0;font-size:15px;font-weight:700}.fc-lab{font-size:12px;color:var(--text-dim);line-height:1.4}
+.fc-big{font-size:52px;font-weight:800;line-height:1;letter-spacing:-1.5px}.fc-big span{font-size:19px;font-weight:600;color:var(--text-dim);letter-spacing:0;margin-left:7px}
+.fc-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.fc-tiles.fc-n2{grid-template-columns:repeat(2,minmax(0,1fr))}.fc-tiles.fc-n1{grid-template-columns:1fr}
+.fc-tile{background:var(--surface2);border-radius:13px;padding:11px}.fc-val{font-size:19px;font-weight:700;margin-top:2px}.fc-val span{font-size:12px;font-weight:500;color:var(--text-dim)}
+.fc-dos{display:flex;gap:12px;border-top:1px solid var(--border);padding-top:12px}.fc-dos>div{flex:1}
+.fc-fila{display:flex;justify-content:space-between;align-items:baseline}.fc-pulso{display:flex;gap:20px}.fc-pulso b{font-size:22px;font-weight:700}
+.fc-svg{width:100%;height:auto;display:block}.fc-svg text{font-family:Inter,system-ui,sans-serif}
+.fc-nota{font-size:13px;line-height:1.45;background:var(--surface2);border-radius:12px;padding:11px}
+.fc-zbar{display:flex;height:16px;border-radius:8px;overflow:hidden;gap:2px}
+.fc-z{display:flex;align-items:center;gap:10px;font-size:14px}.fc-z i{width:12px;height:12px;border-radius:4px;flex:none}.fc-z b:first-of-type{width:26px}.fc-z span{flex:1;color:var(--text-dim)}
+.fc-prev{display:flex;gap:10px;font-size:14px}.fc-prev span:first-child{flex:1;color:var(--text-dim)}.fc-prev span:nth-child(2){width:84px;color:var(--text-dim)}.fc-prev b{width:70px;text-align:right}.fc-prev-h{font-size:11px}.fc-prev-h b{font-weight:500;color:var(--text-dim)}
+.fc-pend{border:1px dashed var(--text-muted);border-radius:18px;padding:14px 16px;font-size:13px;line-height:1.45;color:var(--text-dim)}.fc-pend b{display:block;color:var(--text);margin-bottom:4px}
 .det-title{font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:700;margin-bottom:2px;}
 .det-sub{font-size:12px;color:var(--text-dim);margin-bottom:16px;}
 .bloque-h{font-size:11px;color:#000;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:5px 10px;border-radius:6px;margin:14px 0 8px;display:inline-block;}
@@ -1636,6 +1652,11 @@ function renderDetalleResistencia(r){
   var dur = durReal !== null ? durReal : durPlan;
   var dist = distReal !== null ? distReal : distPlan;
 
+  var fichaNueva = done && window.FICHA_CARRERA;
+  if (fichaNueva) {
+    try { html += FICHA_CARRERA.html(r, RES_SESIONES); } catch (e) { fichaNueva = false; }
+  }
+  if (!fichaNueva) {
   // ── Cifras principales ──
   html += '<div class="hero-stats">'
     + '<div class="hero-stat"><div class="hs-v">' + fmtMin(dur) + '<span class="hs-u">min</span></div><div class="hs-l">Duración</div></div>'
@@ -1685,6 +1706,8 @@ function renderDetalleResistencia(r){
     if (String(r.rpe_estimado).toLowerCase().indexOf('s') === 0) {
       html += '<div class="nota-est">El RPE está estimado a partir del tiempo en cada zona. Si tu sensación fue distinta, edítalo — tu percepción manda sobre la fórmula.</div>';
     }
+  }
+
   }
 
   // ── Lo que estaba planificado ──
