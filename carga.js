@@ -47,6 +47,8 @@
     if(/cardio|resistencia|campo/.test(cat))return false; // cardio y campo no usan kg de todas formas
     var matCarga=mat.some(function(m){return MAT_CARGA.test(m);});
     if(!matCarga&&/remo invertido|trx|suspension/.test(nom+' '+mat.join(' ')))return true;
+    // banda elástica / goma / miniband / tubing sin otro material con carga: la resistencia es la banda, no kg
+    if(!matCarga&&/banda|goma|miniband|mini band|tubing|band(ed)?\b/.test(nom+' '+mat.join(' '))&&!/mancuerna|dumb+b?ell|kettlebell|barra|landmine|polea|disco|chaleco|lastr|trineo/.test(nom))return true;
     if(matCarga||NOM_CARGA.test(nom))return false;
     if(NOM_SIN_CARGA.test(nom))return true;
     if(/activacion|core|desplazamiento|pliometria/.test(cat))return true;
