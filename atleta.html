@@ -23,6 +23,7 @@
 <script src="ciencia.js"></script>
 <script src="pdf-fichas.js"></script>
 <script src="gami-atleta.js"></script>
+<script src="resumen-inicio.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 <script>try{if(localStorage.getItem('gc_tema_atleta')!=='oscuro')document.documentElement.setAttribute('data-tema','claro');}catch(e){document.documentElement.setAttribute('data-tema','claro');}</script>
 <style>
@@ -1332,8 +1333,10 @@ function renderHero(){
     +'</div>';
   }
   h+='<div class="ce-prog"><div class="r"><b>Progreso semanal</b><span>'+(tot?hechas+' de '+tot+' completadas':'Sin sesiones esta semana')+'</span></div><div class="ce-bar"><i style="width:'+pct+'%"></i></div></div>';
+  h+='<div id="ri-card"></div>';
   h+='<div id="gami-card"></div>';
   box.innerHTML=h;
+  if(window.resumenInicioRender)resumenInicioRender();
   if(window.gamiTarjeta)gamiTarjeta();
   // Próximas sesiones
   var px=document.getElementById('ce-prox');
