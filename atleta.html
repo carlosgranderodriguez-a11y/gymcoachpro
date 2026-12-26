@@ -614,6 +614,14 @@ html:not([data-tema="claro"]) .ses-chip{background:#2c3a30;border-color:#3a4a3e}
     </div>
   </div>
 
+  <!-- SESIONES REALIZADAS (se abre desde las fichas de «Mi resumen») -->
+  <div id="page-hechas" class="page">
+    <div class="wrap">
+      <div class="det-back" onclick="showPage('semana',document.getElementById('nav-semana'))">‹ Volver a mi semana</div>
+      <div id="hechas-content"></div>
+    </div>
+  </div>
+
   <div id="page-detalle" class="page">
     <div class="wrap">
       <div class="det-back" onclick="showPage('semana',document.getElementById('nav-semana'))">‹ Volver a mi semana</div>
@@ -982,6 +990,7 @@ function semRefrescarVistas(){
 }
 async function loadAsignadas(){
   var enCache=semCacheCargar();
+  window.RI_HISTORIAL_OK=!!enCache; // sin datos guardados, el resumen espera al historial en vez de enseñar un 0
   if(enCache){semRefrescarVistas();semEstado('Actualizando tu semana…','sutil');}
   else{
     semEstado('Cargando tu semana… puede tardar unos segundos','cargando');
@@ -1003,7 +1012,7 @@ async function loadAsignadas(){
   // fase 2: el resto (historial, wellness, máximos, planificación externa, eventos)
   try{
     var r2=await Promise.all([pReg,pW,pC,pPE,pEV]);
-    if(r2[0]&&r2[0].ok) REGISTROS=r2[0].registros||[];
+    if(r2[0]&&r2[0].ok){REGISTROS=r2[0].registros||[];window.RI_HISTORIAL_OK=true;}
     if(r2[1]&&r2[1].ok) WELLNESS=r2[1].items||[];
     semAplicarConfig(r2[2]);
     if(r2[3]&&r2[3].ok) PLAN_EXTERNO=(r2[3].items||[]).filter(function(p){return mismoAtleta(p.atleta,ATLETA);});
@@ -2569,7 +2578,7 @@ async function guardarCompletar(){
       var datosReg={ejercicios:ejerciciosDatos,rpe:rpe,notas:notas,duracion:duracion,molestias:molestias};
       var r=await apiPost({action:'guardarRegistro',atleta:ATLETA,fecha:s.fecha,sesion_id:s.id,datos:datosReg,completada:true});
       if(!r||!r.ok){toast('Error al guardar','err');return;}
-      REGISTROS.push({id:r.id,atleta:ATLETA,fecha:s.fecha,sesion_id:s.id,datos:datosReg,completada:true});
+      REGISTROS.push({id:r.id,atleta:ATLETA,fecha:s.fecha,sesion_id:s.id,datos:datosReg,completada:true,timestamp:new Date().toISOString()});try{semCacheGuardar();}catch(e){}
     } else {
       var km=document.getElementById('cp-km').value;
       var tiempo=document.getElementById('cp-tiempo').value;

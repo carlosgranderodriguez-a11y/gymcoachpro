@@ -18,10 +18,20 @@ let r=R.calc(D,'semana',hoy);
 assert.strictEqual(r.km.total,43.7,'8,2 + 5 + 30,5; la planificada sin hacer no cuenta');
 assert.strictEqual(r.km.sesiones,3);assert.strictEqual(r.km.min,110);
 assert.deepStrictEqual(r.km.lista.map(x=>x.id+x.km),['bici30.5','carrera13.2']);
-assert.deepStrictEqual(r.fuerza,{hechas:1,previstas:3},'registro duplicado cuenta una vez; la registrada a mano no es fuerza');
+assert.deepStrictEqual([r.fuerza.hechas,r.fuerza.previstas],[1,3],'registro duplicado cuenta una vez; la registrada a mano no es fuerza');
+assert.strictEqual(r.fuerza.items[0].id,'f1');assert.strictEqual(r.km.items.length,3);assert.strictEqual(r.km.items[0].fecha,'2026-12-26','lo más reciente primero');assert.strictEqual(r.otros.items.length,2);
 assert.strictEqual(r.otros.total,2,'fisio y viaje fuera; partido futuro fuera');assert.strictEqual(r.otros.min,150);
 r=R.calc(D,'mes',hoy);
-assert.strictEqual(r.km.total,45.2);assert.deepStrictEqual(r.fuerza,{hechas:2,previstas:4});
+assert.strictEqual(r.km.total,45.2);assert.deepStrictEqual([r.fuerza.hechas,r.fuerza.previstas],[2,4]);
 assert.deepStrictEqual(r.otros.lista.map(x=>x.nombre+x.veces),['Pádel2','Partido1','Yoga1']);
-r=R.calc({},'semana',hoy);assert.strictEqual(r.km.total,0);assert.deepStrictEqual(r.fuerza,{hechas:0,previstas:0});assert.strictEqual(r.otros.total,0);
+r=R.calc({},'semana',hoy);assert.strictEqual(r.km.total,0);assert.deepStrictEqual([r.fuerza.hechas,r.fuerza.previstas,r.fuerza.items.length],[0,0,0]);assert.strictEqual(r.otros.total,0);
+// Cuenta el día en que se hizo (cuándo se registró), no el día planificado
+const D2={fuerza:[{id:'a',fecha:'2026-12-14',nombre:'Plan · S4 · Sesión B',ejercicios:[{id:'sq'}]},{id:'b',fecha:'2026-12-23',ejercicios:[{id:'sq'}]},{id:'c',fecha:'2026-12-24',ejercicios:[{id:'sq'}]},{id:'d',fecha:'2026-12-22',ejercicios:[{id:'sq'}]}],
+ reg:[{sesion_id:'a',fecha:'2026-12-14',completada:true,timestamp:'2026-12-21T19:16:21.934Z',datos:{rpe:7,duracion:50}},{sesion_id:'a',fecha:'2026-12-14',completada:true,timestamp:'2026-12-21T19:16:22.889Z'},
+  {sesion_id:'b',fecha:'2026-12-23',completada:true,timestamp:'2026-12-26T12:35:09.265Z'},{sesion_id:'c',fecha:'2026-12-24',completada:true,timestamp:'2026-12-26T12:33:52.016Z'}]};
+r=R.calc(D2,'semana',hoy);
+assert.deepStrictEqual([r.fuerza.hechas,r.fuerza.previstas],[3,3],'la planificada el 14 y hecha el 21 cuenta esta semana');
+assert.deepStrictEqual(r.fuerza.items.map(x=>x.id+x.fecha),['c2026-12-24','b2026-12-23','a2026-12-21'],'apuntada tarde en la misma semana: conserva su día');
+assert.strictEqual(r.fuerza.items[2].planificada,'2026-12-14');assert.strictEqual(r.fuerza.items[2].min,50);
+r=R.calc(D2,'semana','2026-12-16');assert.strictEqual(r.fuerza.hechas,0,'y no cuenta la semana en que estaba planificada');
 console.log('resumen-inicio OK');
