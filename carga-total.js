@@ -8,7 +8,8 @@
        · esfuerzo   = 1 − 0,1 × RIR (mínimo 0,5); el RIR sale de lo prescrito o del RPE de la sesión
        · dificultad = factor por tipo de ejercicio (tabla DIF)
        · isométricos: 5 s = 1 repetición
-     carga de la sesión = puntos × K_FUERZA.   Sin series apuntadas: minutos × RPE.
+     carga de la sesión = puntos × K_FUERZA (3,7: ajustado el 30 dic 2026 con 74 sesiones reales de 13 atletas
+     para que, de media, dé lo mismo que minutos × RPE).   Sin series apuntadas: minutos × RPE.
    RESISTENCIA (carrera, bici, natación…):
      corazón = minutos × ΔFC × 0,64 × e^(1,92 × ΔFC) × K_FC,  ΔFC = (FC media − reposo) ÷ (máx − reposo)
      rpe     = minutos × RPE
@@ -18,7 +19,7 @@
    El cálculo no toca la pantalla: node tests/carga-total.test.js
    ============================================================ */
 (function(root){
-  var K_FUERZA=3.5,K_FC=3,RES_ID='__resist__';
+  var K_FUERZA=3.7,K_FC=3,RES_ID='__resist__';
   var DIF={pesado:1.4,potencia:1.2,unilateral:1.1,superior:1.0,accesorio:0.8,core:0.6,analitico:0.5};
   function num(v){var n=parseFloat(String(v==null?'':v).replace(',','.'));return isNaN(n)?0:n;}
   function norm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();}

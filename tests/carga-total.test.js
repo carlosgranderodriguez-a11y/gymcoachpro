@@ -10,16 +10,16 @@ const ejDB={sq:{nombre:'Sentadilla',patron:'RD',rol:'Principal',categoria:'Fuerz
   pl:{nombre:'Plancha frontal',patron:'CAE',categoria:'Core'},cmj:{nombre:'Salto vertical',categoria:'Pliometría'}};
 const ses={id:'s1',ejercicios:[{id:'sq',bloque:'fuerza',params:P({series:4,reps:6,rir:2})}]};
 let r=T.fuerzaSesion({datos:{rpe:7,duracion:60,ejercicios:[{id:'sq',sets:[1,2,3,4].map(()=>({reps:'6',load:'100'}))}]}},ses,{ejDB,rm:()=>125});
-assert.strictEqual(r.fuente,'series');near(r.ua,75,1,'sentadilla 4×6 con 100 kg (máx 125), RIR 2:');
+assert.strictEqual(r.fuente,'series');near(r.ua,80,1,'sentadilla 4×6 con 100 kg (máx 125), RIR 2:');
 // sin máximo conocido: intensidad 0,7
-r=T.fuerzaSesion({datos:{ejercicios:[{id:'sq',sets:[{reps:6,load:100}]}]}},ses,{ejDB,rm:()=>null});near(r.ua,Math.round(6*0.7*0.8*1.4*3.5),1);
+r=T.fuerzaSesion({datos:{ejercicios:[{id:'sq',sets:[{reps:6,load:100}]}]}},ses,{ejDB,rm:()=>null});near(r.ua,Math.round(6*0.7*0.8*1.4*T.K_FUERZA),1);
 // dificultad por tipo de ejercicio
 assert.strictEqual(T.dificultad(ejDB.sq,'dinamico',{}),1.4);assert.strictEqual(T.dificultad(ejDB.curl,'dinamico',{}),0.5);
 assert.strictEqual(T.dificultad(ejDB.zan,'dinamico',{}),1.1);assert.strictEqual(T.dificultad(ejDB.pl,'isometrico',{}),0.6);
 assert.strictEqual(T.dificultad(ejDB.cmj,'pliometria',{}),1.2);assert.strictEqual(T.dificultad(ejDB.mov,'movilidad',{}),0);
 // la movilidad no cuenta; isométrico: 5 s = 1 repetición; pliometría: intensidad 1
 r=T.fuerzaSesion({datos:{rpe:8,ejercicios:[{id:'mov',sets:[{reps:10},{reps:10}]},{id:'pl',sets:[{tiempo:'0:30'},{tiempo:'0:30'}]},{id:'cmj',sets:[{reps:5},{reps:5}]}]}},null,{ejDB});
-near(r.ua,Math.round((12*0.6*0.8*0.6+10*1*0.8*1.2)*3.5),1,'plancha + saltos:');assert.strictEqual(r.series,4);
+near(r.ua,Math.round((12*0.6*0.8*0.6+10*1*0.8*1.2)*T.K_FUERZA),1,'plancha + saltos:');assert.strictEqual(r.series,4);
 // sin series apuntadas: minutos × RPE
 r=T.fuerzaSesion({datos:{rpe:6,duracion:50,ejercicios:[]}},ses,{ejDB});assert.deepStrictEqual([r.ua,r.fuente],[300,'rpe']);
 r=T.fuerzaSesion({datos:{}},ses,{ejDB});assert.strictEqual(r.ua,0);
@@ -45,7 +45,7 @@ const R=T.calc(D,hoy);
 assert.deepStrictEqual(R.actividades.map(a=>a.id),['fuerza','carrera','bici','ev:padel']);
 const A=id=>R.actividades.find(a=>a.id===id);
 assert.strictEqual(A('fuerza').items.length,1,'registro duplicado cuenta una vez');
-near(A('fuerza').aguda,Math.round(24*(100/125)*0.8*1.4*3.5),8,'fuerza con máximo estimado de las propias series:');
+near(A('fuerza').aguda,Math.round(24*(100/125)*0.8*1.4*T.K_FUERZA),8,'fuerza con máximo estimado de las propias series:');
 near(A('carrera').aguda,276,3,'FC máxima = la más alta vista (190), reposo 60 por defecto:');assert.strictEqual(A('bici').aguda,240);assert.strictEqual(A('ev:padel').aguda,300);
 assert.strictEqual(A('ev:padel').nombre,'Pádel');
 assert.strictEqual(R.aguda,R.actividades.reduce((s,a)=>s+a.aguda,0));
