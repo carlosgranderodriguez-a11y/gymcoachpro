@@ -2542,7 +2542,14 @@ function abrirCompletar(){
   document.querySelector('.complete-btn').style.display='none';
 }
 
+var GUARDANDO_REG=false;
 async function guardarCompletar(){
+  if(GUARDANDO_REG)return;
+  var btnG=document.querySelector('#detalle-content button.save');
+  GUARDANDO_REG=true;if(btnG){btnG.disabled=true;btnG._txt=btnG.textContent;btnG.textContent='Guardando…';}
+  try{await guardarCompletar_();}finally{GUARDANDO_REG=false;if(btnG&&document.body.contains(btnG)){btnG.disabled=false;btnG.textContent=btnG._txt||'Guardar y ver resumen';}}
+}
+async function guardarCompletar_(){
   var rpe=document.getElementById('cp-rpe').value;
   var notas=document.getElementById('cp-notas').value.trim();
   var molestias=molRecoger();MOL_ULT=molestias;
@@ -2579,6 +2586,7 @@ async function guardarCompletar(){
       var datosReg={ejercicios:ejerciciosDatos,rpe:rpe,notas:notas,duracion:duracion,molestias:molestias};
       var r=await apiPost({action:'guardarRegistro',atleta:ATLETA,fecha:s.fecha,sesion_id:s.id,datos:datosReg,completada:true});
       if(!r||!r.ok){toast('Error al guardar','err');return;}
+      REGISTROS=REGISTROS.filter(function(x){return x.sesion_id!==s.id;});
       REGISTROS.push({id:r.id,atleta:ATLETA,fecha:s.fecha,sesion_id:s.id,datos:datosReg,completada:true,timestamp:new Date().toISOString()});try{semCacheGuardar();}catch(e){}
     } else {
       var km=document.getElementById('cp-km').value;
