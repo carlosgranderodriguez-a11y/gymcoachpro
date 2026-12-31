@@ -1815,7 +1815,7 @@ function wellnessPromedios(n){
 
 /* ── RELOJ (Open Wearables): sueño, HRV, FC en reposo y recuperación ── */
 var RELOJ={cargado:false,cargando:false,datos:[],con:[],err:''};
-var RELOJ_MARCAS={polar:'Polar',garmin:'Garmin',oura:'Oura',whoop:'Whoop',suunto:'Suunto',apple:'iPhone (Apple Salud)'};
+var RELOJ_MARCAS={polar:'Polar',garmin:'Garmin',oura:'Oura',whoop:'Whoop',suunto:'Suunto',google_health:'Fitbit / Pixel Watch',apple:'iPhone (Apple Salud)'};
 // Marcas que se pueden conectar (config «relojes_activos», p. ej. ["polar"]). Vacío = la tarjeta no se muestra.
 // El iPhone (Apple Salud vía la app HealthSync) está siempre disponible.
 function relojActivos(){var a=CONFIG_ALL&&CONFIG_ALL.relojes_activos;a=Array.isArray(a)?a.slice():[];if(a.indexOf('apple')<0)a.push('apple');return a;}
