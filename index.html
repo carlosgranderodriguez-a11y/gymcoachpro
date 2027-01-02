@@ -68,6 +68,8 @@ body{background:var(--bg);color:var(--text);font-family:'Inter','Segoe UI',syste
 .btn{padding:9px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all 0.15s;}
 .btn-primary{background:var(--accent);color:#000;}
 .btn-primary:hover{background:var(--accent-dim);}
+#res-parciales .fc-card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:9px}#res-parciales .fc-h{margin:0;font-size:14px;font-weight:700}#res-parciales .fc-nota{font-size:12.5px;line-height:1.45;background:var(--surface);border-radius:10px;padding:10px}
+.fc-par{display:flex;align-items:center;gap:10px;font-size:13.5px}.fc-par>span:first-child{width:28px;color:var(--text-dim);font-variant-numeric:tabular-nums}.fc-parb{flex:1;height:9px;border-radius:5px;background:var(--surface);overflow:hidden}.fc-parb i{display:block;height:100%;border-radius:5px;background:var(--text-muted)}.fc-par b{width:44px;text-align:right;font-variant-numeric:tabular-nums}.fc-par em{width:36px;text-align:right;font-style:normal;color:var(--text-dim);font-variant-numeric:tabular-nums}.fc-par-r .fc-parb i{background:var(--text)}.fc-parh{flex:1}.fc-par-h{font-size:11px;color:var(--text-dim)}.fc-par-h b{font-weight:500}
 .btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
 .btn-secondary:hover{border-color:var(--accent);color:var(--accent-ink);}
 .btn-danger{background:transparent;color:var(--red);border:1px solid var(--danger-bd);}
@@ -1937,9 +1939,7 @@ function aplicarCodigoAcceso(){
           <label>Notas del atleta</label>
           <textarea id="res-notas-atleta" rows="3"></textarea>
         </div>
-        <div style="background:var(--surface2);border:1px dashed var(--border);border-radius:8px;padding:10px;font-size:12px;color:var(--text-muted);text-align:center;">
-          🔗 Próximamente: importar automáticamente desde Garmin / Strava
-        </div>
+        <div id="res-parciales"></div>
       </div>
 
     </div>
@@ -10692,6 +10692,10 @@ function renderResistenciaEditor(){
   document.getElementById('res-fc-media').value=editingRes.fc_media||'';
   document.getElementById('res-fc-max').value=editingRes.fc_max||'';
   document.getElementById('res-notas-atleta').value=editingRes.notas_atleta||'';
+  // Parciales por km que manda el reloj (solo lectura)
+  var rp=document.getElementById('res-parciales'),hp='';
+  try{if(window.FICHA_CARRERA&&FICHA_CARRERA.tarjetaParciales)hp=FICHA_CARRERA.tarjetaParciales(editingRes);}catch(e){}
+  if(rp)rp.innerHTML=hp;
 
   renderZonas();renderEstructura();
   onResDisciplinaChange();
@@ -10933,6 +10937,7 @@ if('serviceWorker' in navigator){
 
 handleImageSelect=conSubida(handleImageSelect);handleVideoSelect=conSubida(handleVideoSelect);handleQuickImageSelect=conSubida(handleQuickImageSelect);handleQuickVideoSelect=conSubida(handleQuickVideoSelect);
 </script>
+<script src="ficha-carrera.js"></script>
 <script src="carrera-panel.js"></script>
 <script src="semana-panel.js"></script>
 <script src="copiar-semana.js"></script>

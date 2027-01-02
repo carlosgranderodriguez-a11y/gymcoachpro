@@ -251,7 +251,7 @@
     return h + '</div>';
   }
 
-  var API = { html: html, segundos: segundos, reloj: reloj, ritmoSeg: ritmoSeg, anterior: anterior, frasePulso: frasePulso, serie: serie, parciales: parciales, fraseParciales: fraseParciales };
+  var API = { html: html, segundos: segundos, reloj: reloj, ritmoSeg: ritmoSeg, anterior: anterior, frasePulso: frasePulso, serie: serie, parciales: parciales, fraseParciales: fraseParciales, tarjetaParciales: tarjetaParciales };
   root.FICHA_CARRERA = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);
