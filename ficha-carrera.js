@@ -51,6 +51,50 @@
     return (z || []).map(function (x) { return { z: x.z, min: num(x.min) || 0 }; });
   }
 
+  // Parciales por km que manda el reloj: [[km, segundos, ppm, cadencia], …]
+  function parciales(r) {
+    var p = r.parciales;
+    if (typeof p === 'string') { try { p = JSON.parse(p); } catch (e) { p = null; } }
+    return (p || []).map(function (x) { return { km: num(x[0]), seg: num(x[1]), fc: num(x[2]), cad: num(x[3]) }; })
+      .filter(function (x) { return x.km > 0 && x.seg > 0; });
+  }
+  function fraseParciales(p) {
+    var c = p.filter(function (x) { return x.km >= 0.95; });
+    if (c.length < 2) return '';
+    var rap = 0; c.forEach(function (x, i) { if (x.seg < c[rap].seg) rap = i; });
+    var f = 'Tu kilómetro más rápido fue el ' + (p.indexOf(c[rap]) + 1) + ' (' + ritmoTxt(Math.round(c[rap].seg)) + ').';
+    if (c.length >= 4) {
+      var m = Math.floor(c.length / 2), med = function (a) { return a.reduce(function (x, y) { return x + y.seg; }, 0) / a.length; };
+      var d = Math.round(med(c.slice(c.length - m)) - med(c.slice(0, m)));
+      if (d <= -5) f += ' La segunda mitad te salió ' + (-d) + ' s/km más rápida que la primera: bien repartido.';
+      else if (d >= 10) f += ' La segunda mitad te salió ' + d + ' s/km más lenta: prueba a salir un poco más suave.';
+      else f += ' Ritmo muy parejo de principio a fin.';
+    }
+    return f;
+  }
+  function tarjetaParciales(r) {
+    var p = parciales(r).filter(function (x) { return x.km >= 0.1; });
+    if (p.length < 2) return '';
+    var rit = p.map(function (x) { return x.seg / x.km; }), ent = [];
+    p.forEach(function (x, i) { if (x.km >= 0.95) ent.push(rit[i]); });
+    if (!ent.length) ent = rit;
+    var lo = Math.min.apply(null, ent), hi = Math.max.apply(null, ent), rapido = -1, acum = 0;
+    p.forEach(function (x, i) { if (x.km >= 0.95 && rit[i] === lo && rapido < 0) rapido = i; });
+    var conFc = p.some(function (x) { return x.fc !== null; });
+    var h = '<div class="fc-card"><h3 class="fc-h">Parciales por kilómetro</h3>'
+      + '<div class="fc-par fc-par-h"><span>Km</span><span class="fc-parh"></span><b>Ritmo</b>' + (conFc ? '<em>Pulso</em>' : '') + '</div>';
+    p.forEach(function (x, i) {
+      acum += x.km;
+      var ancho = hi > lo ? Math.round(35 + 65 * (hi - rit[i]) / (hi - lo)) : 100;
+      ancho = Math.max(20, Math.min(100, ancho));
+      h += '<div class="fc-par' + (i === rapido ? ' fc-par-r' : '') + '"><span>' + (x.km >= 0.95 ? (i + 1) : coma(acum, 1)) + '</span>'
+        + '<span class="fc-parb"><i style="width:' + ancho + '%"></i></span><b>' + ritmoTxt(Math.round(rit[i])) + '</b>'
+        + (conFc ? '<em>' + (x.fc !== null ? Math.round(x.fc) : '—') + '</em>' : '') + '</div>';
+    });
+    var fr = fraseParciales(p);
+    return h + (fr ? '<div class="fc-nota">' + fr + '</div>' : '') + '</div>';
+  }
+
   // Sesión anterior comparable: misma disciplina, ya hecha y con distancia
   function anterior(r, lista) {
     var c = (lista || []).filter(function (x) {
@@ -178,6 +222,10 @@
       h += '</div>';
     }
 
+    // ── Parciales ──
+    var par = tarjetaParciales(r);
+    h += par;
+
     // ── Zonas ──
     var z = zonas(r), tot = z.reduce(function (a, x) { return a + x.min; }, 0);
     if (tot > 0) {
@@ -197,13 +245,13 @@
     h += previsto(r);
 
     // ── Lo que el reloj aún no comparte ──
-    if (/apple salud/i.test(String(r.descripcion || '')) && cad === null) {
+    if (/apple salud/i.test(String(r.descripcion || '')) && cad === null && !par) {
       h += '<div class="fc-pend"><b>Aún no disponible con tu reloj</b>Parciales por kilómetro, cadencia y recorrido. Llegarán cuando el reloj comparta la sesión completa.</div>';
     }
     return h + '</div>';
   }
 
-  var API = { html: html, segundos: segundos, reloj: reloj, ritmoSeg: ritmoSeg, anterior: anterior, frasePulso: frasePulso, serie: serie };
+  var API = { html: html, segundos: segundos, reloj: reloj, ritmoSeg: ritmoSeg, anterior: anterior, frasePulso: frasePulso, serie: serie, parciales: parciales, fraseParciales: fraseParciales };
   root.FICHA_CARRERA = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

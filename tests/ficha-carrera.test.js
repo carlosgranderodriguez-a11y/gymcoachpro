@@ -20,4 +20,10 @@ assert.ok(h2.includes('6:15'));
 // Con plan del entrenador
 const h3=F.html(Object.assign({},b,{estructura:[{type:'serie'}],duracion_min:30,distancia_km:5,rpe_objetivo:5}),[]);
 assert.ok(h3.includes('Previsto y hecho')&&h3.includes('30 min'));
+// Parciales por km
+const h4=F.html(Object.assign({},b,{parciales:[[1,372,128,168],[1,365,134,170],[1,358,139,170],[1,350,146,172],[1,341,152,174],[0.01,4,158,'']]}),[]);
+assert.ok(h4.includes('Parciales por kilómetro')&&h4.includes('6:12')&&h4.includes('5:41')&&h4.includes('Tu kilómetro más rápido fue el 5 (5:41).')&&h4.includes('más rápida que la primera'));
+assert.ok(!h4.includes('Aún no disponible')&&!h4.includes('NaN')&&!h4.includes('undefined'));
+assert.ok(!h.includes('fc-par'));
+assert.strictEqual(F.parciales({parciales:'[[1,300,140,170],[0.5,160,150,172]]'}).length,2);
 console.log('ficha-carrera OK');
